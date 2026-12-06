@@ -57,8 +57,10 @@
 [data-slide].in .backdrop { animation: bd-drift var(--bd-drift) ease-in-out calc(var(--lead-backdrop) + var(--dur-wipe)) infinite; }
 @keyframes bd-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--bd-drift-by))); } }
 
-/* Top 5: faint real-volume bars, low on the right, rising one at a time. */
-.backdrop-bars { -webkit-mask-image: none; mask-image: none; inset: auto 4% 0 auto; width: 44%; height: 42%; opacity: 0.4; }
+/* Top 5: faint real-volume bars in a low strip under both lists (owner, 2026-12-06: with sources and
+   destinations side by side, tall bars ran behind the destination rows), rising one at a time. The
+   slide pads its lists clear of the strip (slides.css .s-top). */
+.backdrop-bars { -webkit-mask-image: none; mask-image: none; inset: auto var(--art-right) 0 10vw; width: auto; height: var(--bars-h); opacity: 0.4; }
 @media (max-width: 820px) { .backdrop-bars { width: 80%; height: 30%; } }
 /*
  * Up to 980 px the lists run over the bars. Kumquat (L≈0.3) at 0.12 × 0.85 alpha adds about 0.03,
@@ -252,7 +254,7 @@
 /* Still to explore: an outline rocket (kumquat, cyan flame) low on the right, tilted toward the top
    right. It lifts in from below; then it hovers, the flame flickers, puffs drift away
    and faint star streaks pass by, all only while the slide is shown. */
-.backdrop-rocket { inset: auto var(--art-right) 0 auto; width: 40%; height: 70%; opacity: 0.55; -webkit-mask-image: none; mask-image: none; }
+.backdrop-rocket { inset: auto var(--art-right) 0 auto; width: 34%; height: 66%; opacity: 0.55; -webkit-mask-image: none; mask-image: none; }
 .bd-rocket { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bd-rocket-line { fill: none; stroke: var(--c-kumquat); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
 .bd-rocket-glow { stroke-width: 18px; opacity: 0.15; filter: blur(8px); }

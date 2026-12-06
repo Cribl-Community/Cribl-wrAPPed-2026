@@ -135,6 +135,7 @@
 .s-ai { --grad: var(--grad-lime-text); }
 
 /* ---- Top 5: slightly larger list text, using the full width ---- */
+.s.s-top { padding-bottom: calc(var(--bars-h) + 3vh); }
 .s-top .s-inner { width: 100%; max-width: 1400px; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 .s-top-col { min-width: 0; }
 /* Sources on the left, destinations on the right (owner, 2026-12-06), five rows each. */
@@ -164,6 +165,9 @@
    padding (.s-recap) keep it. After .s-row, so it wins. */
 @media (min-height: 501px) and (max-height: 800px) {
   .s { padding-block: 6vh; }
+  .s.s-top { padding-bottom: calc(var(--bars-h) + 2vh); }
+  /* The magnifier's lens glides about 110 px above the bottom; top-aligned, the stats end above it. */
+  .s-search { justify-content: flex-start; padding-top: 10vh; }
   .s-row { padding-block: clamp(6px, 1.2vh, 12px); }
 }
 
@@ -317,6 +321,8 @@
 
 /* ---- Still to explore: a two-column list of products, each with a Docs pill; kumquat, never red ---- */
 .s-explore { --grad: var(--grad-kumquat-text); }
+/* The list keeps to the left so the rocket keeps its own zone on the right (backdrops.css). */
+.s-explore .s-inner { max-width: 54vw; }
 .s-explore-hero {
   margin: 0 0 clamp(12px, 2.4vh, 28px);
   font: 800 clamp(36px, min(5.4vw, 8vh), 96px)/0.95 var(--font-display);

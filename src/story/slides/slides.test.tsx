@@ -612,7 +612,8 @@ describe('illustrative backdrops (owner, 2026-12-06: the prototype\'s size, low 
     expect(rule(bdCss, '.bd-gears')).toMatch(/height: 60%; width: 44%;/);
     expect(rule(bdCss, '.backdrop-mag')).toMatch(/height: 46%;/);
     expect(rule(bdCss, '.backdrop-robot')).toMatch(/width: 46%; height: 62%;/);
-    expect(rule(bdCss, '.backdrop-rocket')).toMatch(/width: 40%; height: 70%;/);
+    // The rocket is a little smaller than the prototype's (40% × 70%) so the two-column list keeps clear of it.
+    expect(rule(bdCss, '.backdrop-rocket')).toMatch(/width: 34%; height: 66%;/);
     expect(bdCss).not.toMatch(/art-band/);
     expect(slidesCss).not.toMatch(/art-band|\.s-art/);
   });

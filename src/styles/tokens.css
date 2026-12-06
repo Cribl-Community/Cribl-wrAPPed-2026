@@ -41,6 +41,8 @@
    * (owner, 2026-12-06), this far in from the edge so they stay clear of the page dots.
    */
   --art-right: 56px;
+  /* Top 5's bar strip, under the two lists. */
+  --bars-h: clamp(56px, 13vh, 150px);
 
   /*
    * Ian the goat (spec "Art plan"): white fur, a dark-teal outline, two-tone teal horns, teal inner
