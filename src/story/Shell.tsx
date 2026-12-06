@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import Background from '../bg/Background';
+import { slidePalette } from '../bg/palette';
 import Controls from './Controls';
 import type { SlideSpec } from './model';
 import { GATE_FALLBACK_MS, nearestTop } from './activeGate';
@@ -178,6 +180,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
 
   return (
     <div ref={rootRef} className="shell" data-motion={motion}>
+      <Background palette={slidePalette(slides, active)} paused={paused} reduced={reduced} />
       <main className="story">
         {slides.map((s) => {
           const headingId = `slide-${s.id}-title`;

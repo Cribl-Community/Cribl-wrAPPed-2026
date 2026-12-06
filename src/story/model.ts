@@ -10,14 +10,18 @@ import { nudges } from '../rules/nudges';
 import type { Nudge } from '../rules/nudges';
 import { allFailed } from '../data/types';
 import type { WrappedStats } from '../data/types';
+import { ARCHETYPE_PALETTE } from '../bg/palette';
+import type { Palette } from '../bg/shader';
 
-export type SlideSpec =
+/** Every slide may name its background palette; otherwise `slidePalette` picks one (src/bg/palette.ts). */
+export type SlideSpec = { palette?: Palette } & (
   | { id: 'cover' }
   | { id: StatSlideId }
   | { id: `callout-${CalloutId}`; callout: Callout }
   | { id: 'explore'; items: ExploreItem[] }
   | { id: 'drumroll' }
-  | { id: 'recap' };
+  | { id: 'recap' }
+);
 
 export type Story =
   | { kind: 'not-enough'; permissionsNote: boolean }
@@ -45,18 +49,20 @@ export function buildStory(stats: WrappedStats, staleDays?: number): Story {
 
   const earned = callouts(stats);
   const toExplore = explore(stats);
+  const archetype = computeArchetype(stats);
   const slides: SlideSpec[] = [
     { id: 'cover' },
     ...statSlides.map((id): SlideSpec => ({ id })),
     ...earned.map((c): SlideSpec => ({ id: `callout-${c.id}`, callout: c })),
     ...(toExplore.length > 0 ? [{ id: 'explore', items: toExplore } as const] : []),
     { id: 'drumroll' },
-    { id: 'recap' },
+    // The recap glows in the archetype's own color.
+    { id: 'recap', palette: ARCHETYPE_PALETTE[archetype.rung.id] },
   ];
   const story: Story = {
     kind: 'story',
     slides,
-    archetype: computeArchetype(stats),
+    archetype,
     callouts: earned,
     nudges: nudges(stats, toExplore),
     stats,
