@@ -4,6 +4,10 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
+import { callouts } from '../../rules/callouts';
+import type { CalloutId } from '../../rules/callouts';
+import { CALLOUT_NAMES } from '../../art/costumes';
+import { CALLOUT_ROTATION } from '../../bg/palette';
 import type { WrappedStats } from '../../data/types';
 import { DAY, YEAR_START } from '../../config';
 import { buildStory } from '../model';
@@ -14,6 +18,7 @@ import RankBars from '../backdrops/RankBars';
 import SavedGraph from '../backdrops/SavedGraph';
 import Ai from './Ai';
 import Built from './Built';
+import Callout from './Callout';
 import Cover from './Cover';
 import Hoofprint from './Hoofprint';
 import Ingested from './Ingested';
@@ -335,7 +340,7 @@ describe('big numbers', () => {
   it('every gradient a slide gives its numbers is a text gradient that passes 3:1 at L=0.03', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     const used = [...css.matchAll(/--grad:\s*var\((--[\w-]+)\)/g)].map((m) => m[1]);
-    expect(new Set(used)).toEqual(new Set(['--grad-year-text', '--grad-teal-text', '--grad-violet-text', '--grad-cyan-text', '--grad-lime-text']));
+    expect(new Set(used)).toEqual(new Set(['--grad-year-text', '--grad-teal-text', '--grad-violet-text', '--grad-cyan-text', '--grad-lime-text', '--grad-kumquat-text']));
     for (const k of used) {
       const stops = tokens(k).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
       expect(stops.length, k).toBeGreaterThan(1);
@@ -681,5 +686,159 @@ describe('Products line', () => {
   it('has no inner scroller to overflow', () => {
     const { container } = render(<Products story={story()} headingId="h" />);
     expect(container.querySelector('.s-scroll')).toBeNull();
+  });
+});
+
+describe('Callout pages', () => {
+  /** The titan mock earns all twelve callouts. */
+  const all = (() => {
+    const s = buildStory(mockStats('titan'));
+    if (s.kind !== 'story') throw new Error('expected a story');
+    return s;
+  })();
+  const ids = Object.keys(CALLOUT_NAMES) as CalloutId[];
+
+  it.each(ids)('%s: the name, the line and Ian in that costume', (id) => {
+    const c = all.callouts.find((x) => x.id === id)!;
+    const { container } = render(<Callout story={all} headingId="slide-x-title" callout={c} />);
+    const view = within(container);
+    const h = view.getByRole('heading', { level: 2 });
+    expect(h.id).toBe('slide-x-title');
+    expect(h.getAttribute('aria-label')).toBe(c.name);
+    // The huge gradient letters, labelled, hidden under the heading's own label (announced once).
+    const chars = h.querySelector('.m-chars')!;
+    expect(chars.getAttribute('aria-label')).toBe(c.name);
+    expect(chars.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(chars.querySelectorAll('.m-grad').length).toBe([...c.name.replace(/\s+/g, '')].length);
+    expect(view.getByRole('img', { name: c.line })).toBeTruthy();
+    const ian = view.getByRole('img', { name: `Ian the goat in his ${c.name} costume` });
+    expect(ian.getAttribute('data-costume')).toBe(id);
+    expect(ian.closest('.ian-spot')).not.toBeNull();
+    // Each value once: one exposed label each for the name and the line; the split letters and
+    // words are hidden, and the letters' own label sits under the heading's aria-hidden wrapper.
+    expect([...container.querySelectorAll('[aria-label]')].filter((e) => e.getAttribute('aria-label') === c.line)).toHaveLength(1);
+    const named = [...container.querySelectorAll(`[aria-label="${c.name}"]`)];
+    expect(named.filter((e) => !e.closest('[aria-hidden="true"]'))).toEqual([h]);
+    expect(allText(container)).toContain(c.line);
+    expect(container.querySelector('.s')?.classList.contains('s-ian')).toBe(true);
+  });
+
+  it('the name gradient follows the rotating palette, and every palette has a text gradient', () => {
+    const slides = all.slides.filter((s) => 'callout' in s);
+    slides.forEach((s, n) => {
+      if (!('callout' in s)) return;
+      const { container, unmount } = render(<Callout story={all} headingId="h" callout={s.callout} />);
+      const want = CALLOUT_ROTATION[n % CALLOUT_ROTATION.length];
+      expect(container.querySelector('.s-callout')?.classList.contains(`s-callout-${want}`), s.id).toBe(true);
+      unmount();
+    });
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    for (const p of CALLOUT_ROTATION) {
+      expect(css, p).toMatch(new RegExp(`\\.s-callout-${p} \\{ --grad: var\\(--grad-${p}-text\\); \\}`));
+      // contrast.test.ts checks every --grad-*-text stop is 3:1 at L=0.03; this one is new.
+      const stops = tokens(`--grad-${p}-text`).match(/#[0-9a-f]{6}/gi) ?? [];
+      expect(tokens(`--grad-${p}-text`), p).toMatch(/^linear-gradient\(90deg,/);
+      expect(stops[0]?.toLowerCase(), p).toBe(stops.at(-1)?.toLowerCase());
+      for (const h of stops) expect(contrastOnLuminance(h, TEXT_ZONE_CEILING), `${p} ${h}`).toBeGreaterThanOrEqual(AA_LARGE);
+    }
+  });
+
+  it('sizes the name by its longest word', () => {
+    const c = all.callouts.find((x) => x.id === 'apps')!;
+    const { container } = render(<Callout story={all} headingId="h" callout={c} />);
+    expect((container.querySelector('.s-callout') as HTMLElement).style.getPropertyValue('--len')).toBe('10');
+  });
+
+  it('long names fit the copy column and the line stays on screen at the checked sizes (estimate)', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const m = /font-size: clamp\((\d+)px, min\(calc\(var\(--callout-w\) \/ \(var\(--len, \d+\) \* ([\d.]+)\)\), (\d+)vh\), (\d+)px\);/.exec(css);
+    expect(m).not.toBeNull();
+    const [minPx, k, vh, maxPx] = [Number(m![1]), Number(m![2]), Number(m![3]), Number(m![4])];
+    const [, iMin, iVw, iVh, iMax] = /clamp\((\d+)px, min\((\d+)vw, (\d+)vh\), (\d+)px\)/.exec(tokens('--ian-w'))!.map(Number);
+    const px = (t: string) => Number(/(\d+)px/.exec(tokens(t))?.[1]);
+    // Wix Madefor Display 800 with -0.03em tracking averages about 0.6 em a letter; a space ~0.25 em.
+    const ADV = 0.6;
+    for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]]) {
+      const ianW = Math.min(iMax, Math.max(iMin, Math.min((iVw * w) / 100, (iVh * h) / 100)));
+      const col = 0.9 * w - px('--ian-right') - ianW - px('--ian-gap');
+      for (const name of Object.values(CALLOUT_NAMES)) {
+        const len = Math.max(...name.split(' ').map((x) => x.length));
+        const size = Math.min(maxPx, Math.max(minPx, Math.min(col / (len * k), (vh * h) / 100)));
+        expect(len * ADV * size, `${name} at ${w}×${h}`).toBeLessThanOrEqual(col);
+        // Greedy wrap into lines, then the name (0.95 line height) and a two-line body fit the slide.
+        let lines = 1;
+        let cur = 0;
+        for (const word of name.split(' ')) {
+          const ww = word.length * ADV * size;
+          if (cur > 0 && cur + 0.25 * size + ww > col) {
+            lines += 1;
+            cur = ww;
+          } else cur += (cur > 0 ? 0.25 * size : 0) + ww;
+        }
+        const used = lines * 0.95 * size + 32 + 3 * 28 * 1.35;
+        expect(used, `${name} at ${w}×${h}: ${lines} lines`).toBeLessThanOrEqual(0.8 * h);
+      }
+    }
+  });
+
+  it('Ian arrives as the slide builds, so the outgoing and incoming Ian cross-fade with no gap', () => {
+    const slidesCss = readFileSync('src/story/slides/slides.css', 'utf8');
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const ian = readFileSync('src/art/ian.css', 'utf8');
+    expect(slidesCss).toMatch(/\.s-callout\.s-ian \.ian-spot \{ --ian-at: var\(--ian-xfade-at\); \}/);
+    // The entrance reads --ian-at as its delay.
+    expect(ian).toMatch(/\.in:not\(\.out\) \.ian \{ animation: ian-in var\(--dur-ian-in\) var\(--ease-spring\) var\(--ian-at, 0ms\) backwards; \}/);
+    const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
+    const exit = ms('--dur-ian-exit');
+    const at = ms('--ian-xfade-at');
+    const inDur = ms('--dur-ian-in');
+    // The outgoing exit starts at the move (Shell's .out) and ends at `exit`. The arriving slide gets
+    // .in at 25% visible: about 100–150 ms into a smooth one-slide move. The incoming entrance is
+    // fully opaque 40% into its run (ian-in keyframes). It must start before the exit ends.
+    const BUILD_AT_MS = 150;
+    expect(BUILD_AT_MS + at).toBeLessThan(exit);
+    // …and be fully in shortly after the exit ends, not 800 ms later (the cover's last-step delay).
+    expect(BUILD_AT_MS + at + 0.4 * inDur).toBeLessThan(exit + 200);
+    expect(/40% \{ opacity: 1; \}/.test(ian)).toBe(true);
+  });
+
+  it('each callout page renders only when its rule fires (buildStory)', () => {
+    const W = { days: 30 };
+    // A real story with no callouts earned: every callout input at zero.
+    const none: Partial<WrappedStats> = {
+      packs: ok({ total: 0, bySource: { dispensary: 0, file: 0, built: 0, preinstalled: 0 } }),
+      searchesRun: ok(0, W), dashboards: ok(0), notebooks: ok(0), edgeNodes: ok(0), detect: ok(false),
+      aiEnabled: ok(false), streamAiGroup: ok(false), lakehouseSearched: ok([], W), activeDestinations: ok(0, W),
+      hoarder: ok(false), aiSources: ok([], W), appsOpened: ok([], W),
+      aiUse: ok({ conversations: 0, requests: 0, tokens: 0, assistants: [] }, W),
+    };
+    const pages = (patch: Partial<WrappedStats>) => {
+      const s = buildStory({ ...mockStats('full'), ...none, ...patch });
+      if (s.kind !== 'story') throw new Error('expected a story');
+      return s.slides.filter((x) => x.id.startsWith('callout-')).map((x) => x.id);
+    };
+    expect(pages({})).toEqual([]);
+    const cases: [CalloutId, Partial<WrappedStats>, Partial<WrappedStats>][] = [
+      ['packrat', { packs: ok({ total: 10, bySource: { dispensary: 10, file: 0, built: 0, preinstalled: 0 } }) }, { packs: ok({ total: 9, bySource: { dispensary: 9, file: 0, built: 0, preinstalled: 0 } }) }],
+      ['inquisitor', { searchesRun: ok(30, W) }, { searchesRun: ok(29, W) }],
+      ['uinerd', { dashboards: ok(6) }, { dashboards: ok(5) }],
+      ['inspector', { notebooks: ok(5) }, { notebooks: ok(4) }],
+      ['edgelord', { edgeNodes: ok(11) }, { edgeNodes: ok(10) }],
+      ['bleating', { detect: ok(true) }, { detect: ok(false) }],
+      ['speedy', { lakehouseSearched: ok(['d'], W) }, { lakehouseSearched: ok([], W) }],
+      ['conductor', { activeDestinations: ok(4, W) }, { activeDestinations: ok(3, W) }],
+      ['hoarder', { hoarder: ok(true) }, { hoarder: fail('x') }],
+      ['aiagent', { aiSources: ok(['openai:x'], W) }, { aiSources: ok([], W) }],
+      ['apps', { appsOpened: ok(['a', 'b', 'c'], W) }, { appsOpened: ok(['a', 'b'], W) }],
+      ['botbuddy', { aiUse: ok({ conversations: 5, requests: 0, tokens: 0, assistants: [] }, W) }, { aiUse: ok({ conversations: 4, requests: 0, tokens: 0, assistants: [] }, W) }],
+    ];
+    expect(cases.map(([id]) => id)).toEqual(ids);
+    for (const [id, at, below] of cases) {
+      expect(pages(at), id).toEqual([`callout-${id}`]);
+      expect(pages(below), id).toEqual([]);
+    }
+    // All twelve, in the spec table's order.
+    expect(callouts(mockStats('titan')).map((c) => c.id)).toEqual(ids);
+    expect(all.slides.filter((x) => x.id.startsWith('callout-')).map((x) => x.id)).toEqual(ids.map((i) => `callout-${i}`));
   });
 });

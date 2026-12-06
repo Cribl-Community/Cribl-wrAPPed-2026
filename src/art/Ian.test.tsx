@@ -5,14 +5,19 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RUNGS } from '../rules/archetype';
 import type { RungId } from '../rules/archetype';
+import { callouts } from '../rules/callouts';
+import type { CalloutId } from '../rules/callouts';
+import { mockStats } from '../data/dev/mockStats';
 import Ian from './Ian';
 import Silhouette from './Silhouette';
-import { COSTUMES, ianLabel, isCostume } from './costumes';
+import { CALLOUT_NAMES, COSTUMES, ianLabel, isCostume } from './costumes';
 import type { Costume } from './costumes';
 
 afterEach(cleanup);
 
 const RUNG_IDS: RungId[] = RUNGS.map((r) => r.id);
+const CALLOUT_IDS = Object.keys(CALLOUT_NAMES) as CalloutId[];
+const ALL = Object.keys(COSTUMES) as Costume[];
 
 /** Every file under `dir`, recursively. */
 function files(dir: string): string[] {
@@ -38,13 +43,47 @@ describe('costumes', () => {
     }
   });
 
+  it('every CalloutId has a costume', () => {
+    // A compile-time check too: COSTUMES is a full Record<Costume, …>, so a missing id fails `tsc`.
+    const byCallout: Record<CalloutId, unknown> = {
+      packrat: COSTUMES.packrat,
+      inquisitor: COSTUMES.inquisitor,
+      uinerd: COSTUMES.uinerd,
+      inspector: COSTUMES.inspector,
+      edgelord: COSTUMES.edgelord,
+      bleating: COSTUMES.bleating,
+      speedy: COSTUMES.speedy,
+      conductor: COSTUMES.conductor,
+      hoarder: COSTUMES.hoarder,
+      aiagent: COSTUMES.aiagent,
+      apps: COSTUMES.apps,
+      botbuddy: COSTUMES.botbuddy,
+    };
+    expect(Object.keys(byCallout)).toHaveLength(12);
+    for (const [id, c] of Object.entries(byCallout)) {
+      expect(c, id).toBeTypeOf('function');
+      expect(isCostume(id), id).toBe(true);
+    }
+    // Every callout the rules can earn (the titan mock earns all twelve) is dressed.
+    const earned = callouts(mockStats('titan'));
+    expect(earned).toHaveLength(12);
+    for (const c of earned) expect(COSTUMES[c.id], c.id).toBeTypeOf('function');
+  });
+
+  it('callout costume names match the rules, so labels name the right callout', () => {
+    const earned = callouts(mockStats('titan'));
+    expect(Object.fromEntries(earned.map((c) => [c.id, c.name]))).toEqual(CALLOUT_NAMES);
+    expect(ianLabel('packrat')).toBe('Ian the goat in his Pack Rat costume');
+    expect(ianLabel('edgelord')).toBe('Ian the goat in his Lord of the Edge costume');
+  });
+
   it('plain Ian is a costume (the cover and the drumroll silhouette)', () => {
     expect(COSTUMES.plain).toBeTypeOf('function');
     expect(isCostume('plain')).toBe(true);
     expect(isCostume('nope')).toBe(false);
   });
 
-  it('each archetype costume adds its own layers to the plain rig', () => {
+  it('each costume adds its own layers to the plain rig, and no two look alike', () => {
     const markup = (c: Costume) => {
       const { container, unmount } = render(<Ian costume={c} label="Ian" />);
       const html = container.querySelector('svg')?.innerHTML ?? '';
@@ -53,7 +92,7 @@ describe('costumes', () => {
     };
     const plain = markup('plain');
     const seen = new Set([plain]);
-    for (const id of RUNG_IDS) {
+    for (const id of ALL.filter((c) => c !== 'plain')) {
       const html = markup(id);
       expect(html.length, id).toBeGreaterThan(plain.length);
       expect(seen.has(html), id).toBe(false);
@@ -157,13 +196,71 @@ describe('Ian', () => {
   });
 
   it('no rectangle behind Ian: no background, no filters, nothing as big as the frame', () => {
-    for (const c of [...RUNG_IDS, 'plain'] as Costume[]) {
+    for (const c of ALL) {
       const { container, unmount } = render(<Ian costume={c} label="Ian" />);
       const svg = container.querySelector('svg')!;
       expect(svg.getAttribute('style') ?? '', c).not.toMatch(/background/);
       expect(svg.querySelectorAll('filter, [filter]'), c).toHaveLength(0);
       for (const r of svg.querySelectorAll('rect')) {
         expect(Number(r.getAttribute('width')) * Number(r.getAttribute('height')), c).toBeLessThan(400 * 500 * 0.25);
+      }
+      unmount();
+    }
+  });
+});
+
+describe('fit', () => {
+  it('defs ids are unique across two Ians on screen (the cross-fade), for every costume', () => {
+    for (const a of ALL) {
+      const { container, unmount } = render(
+        <div>
+          <Ian costume={a} label="Ian" />
+          <Ian costume={a} label="Ian" />
+          <Ian costume="datasleuth" label="Ian" />
+        </div>,
+      );
+      const ids = [...container.querySelectorAll('[id]')].map((e) => e.id);
+      // Data Sleuth's cap clip guarantees the check is never vacuous.
+      expect(ids.length, a).toBeGreaterThan(0);
+      expect(new Set(ids).size, a).toBe(ids.length);
+      // Every url(#…) reference points at an id in the same document.
+      for (const el of container.querySelectorAll('[clip-path], [fill^="url"], [mask]')) {
+        const ref = /url\(#([^)]+)\)/.exec(el.getAttribute('clip-path') ?? el.getAttribute('fill') ?? el.getAttribute('mask') ?? '')?.[1];
+        if (ref) expect(ids, a).toContain(ref);
+      }
+      unmount();
+    }
+  });
+
+  it('every callout costume has a prop in the hoof and floaters or a worn layer', () => {
+    for (const id of CALLOUT_IDS) {
+      const { container, unmount } = render(<Ian costume={id} label="Ian" />);
+      expect(container.querySelector('.ian-arm .ian-held')?.childElementCount, id).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+
+  it('floaters stay inside the frame (the copy sits 32 px away)', () => {
+    // Numeric x / y / cx / cy on floaters, plus path coordinates, all within the 400 × 500 viewBox.
+    for (const id of ALL) {
+      const { container, unmount } = render(<Ian costume={id} label="Ian" />);
+      const fl = container.querySelector('.ian-floaters')!;
+      for (const el of fl.querySelectorAll('*')) {
+        for (const [a, max] of [['x', 400], ['cx', 400], ['y', 500], ['cy', 500]] as const) {
+          const v = el.getAttribute(a);
+          if (v !== null) {
+            expect(Number(v), `${id} ${el.tagName} ${a}`).toBeGreaterThanOrEqual(0);
+            expect(Number(v), `${id} ${el.tagName} ${a}`).toBeLessThanOrEqual(max);
+          }
+        }
+        const d = el.getAttribute('d');
+        if (d && /^M/.test(d) && !/[a-z]/.test(d.replace(/[MLCQAZ]/g, ''))) {
+          const nums = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+          for (const n of nums) {
+            expect(n, `${id} path`).toBeGreaterThanOrEqual(0);
+            expect(n, `${id} path`).toBeLessThanOrEqual(500);
+          }
+        }
       }
       unmount();
     }

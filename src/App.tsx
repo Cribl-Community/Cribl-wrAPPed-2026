@@ -12,6 +12,7 @@ import { buildStory } from './story/model';
 import type { SlideSpec, Story } from './story/model';
 import Ai from './story/slides/Ai';
 import Built from './story/slides/Built';
+import Callout from './story/slides/Callout';
 import Cover from './story/slides/Cover';
 import Hoofprint from './story/slides/Hoofprint';
 import Ingested from './story/slides/Ingested';
@@ -66,7 +67,8 @@ function placeholderSlide(s: SlideSpec, headingId: string) {
 }
 
 /**
- * Dev only: `?costume=<id>` dresses the cover's Ian, to check each costume live. Read at render, not
+ * Dev only: `?costume=<id>` dresses the cover's Ian, to check each costume live (archetype and
+ * callout ids both work). Read at render, not
  * at module load, and never in a production build (Vite drops the branch). Unknown ids mean plain.
  */
 function devCostume(): Costume | undefined {
@@ -87,7 +89,9 @@ const slideRenderer = (story: StoryOk, costume?: Costume) => (s: SlideSpec, head
     case 'search': return <Search story={story} headingId={headingId} />;
     case 'ai': return <Ai story={story} headingId={headingId} />;
     case 'products': return <Products story={story} headingId={headingId} />;
-    default: return placeholderSlide(s, headingId);
+    default:
+      if ('callout' in s) return <Callout story={story} headingId={headingId} callout={s.callout} />;
+      return placeholderSlide(s, headingId);
   }
 };
 

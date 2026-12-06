@@ -29,7 +29,7 @@ interface IanProps {
  * still. No background and no filters in the SVG, so nothing paints a box behind him.
  */
 export default function Ian({ costume, label, className, variant = 'color', floaters }: IanProps) {
-  const C = COSTUMES[costume] ?? COSTUMES.plain!;
+  const C = COSTUMES[costume] ?? COSTUMES.plain;
   const at = (slot: CostumeProps['slot']) => <C slot={slot} />;
   const mono = variant === 'silhouette';
   const bust = (

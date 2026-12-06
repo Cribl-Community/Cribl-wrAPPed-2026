@@ -198,6 +198,35 @@
 /* Ian arrives as the last step (his entrance delay reads the slide's step). */
 .s-ian .ian-spot { --ian-at: calc(var(--s, 0) * var(--step-gap)); }
 
+/*
+ * ---- Callout pages: the name huge, the line, Ian beside them ----
+ * The name never breaks inside a word, so its size comes from the longest word (`--len`, letters)
+ * and the copy column's width (the slide's width less its left padding and Ian's zone), at about
+ * 0.66 em a letter for this weight, then capped by the height so three lines and the line fit.
+ */
+.s-callout { --callout-w: calc(100vw - 80px); }
+@media (min-width: 821px) and (min-height: 501px) {
+.s-callout { --callout-w: calc(90vw - var(--ian-right) - var(--ian-w) - var(--ian-gap)); }
+}
+.s-callout-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(44px, min(calc(var(--callout-w) / (var(--len, 8) * 0.66)), 18vh), 240px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.s-callout .s-callout-line { margin-top: clamp(14px, 3vh, 32px); }
+/* The name's gradient follows the slide's palette (bg/palette.ts rotates callout pages). */
+.s-callout-kumquat { --grad: var(--grad-kumquat-text); }
+.s-callout-lime { --grad: var(--grad-lime-text); }
+.s-callout-violet { --grad: var(--grad-violet-text); }
+.s-callout-cyan { --grad: var(--grad-cyan-text); }
+.s-callout-teal { --grad: var(--grad-teal-text); }
+/* Ian starts as the slide builds, so he overlaps the outgoing Ian's exit (motion.css --ian-xfade-at). */
+.s-callout.s-ian .ian-spot { --ian-at: var(--ian-xfade-at); }
+
 /* A slide with more stats than fit at its tallest: the inner area scrolls rather than clipping. */
 .s-scroll { min-width: 0; overflow-y: auto; overflow-x: hidden; }
 
