@@ -83,10 +83,9 @@
   --dur-ian-exit: 420ms;   /* lifts 30 px, scales to 0.92, tilts and fades */
   --ian-exit-y: -30px;
   /*
-   * Callout pages: the incoming Ian starts as soon as his slide builds (`.in`, at 25% visible, about
-   * 100-150 ms into the page move), not as the slide's last step. The outgoing Ian's exit starts at
-   * the move (0 ms) and runs --dur-ian-exit, so the two overlap and there's no frame without an Ian.
-   * Must stay below --dur-ian-exit minus the build time (Ian.test.tsx).
+   * Callout pages: the incoming Ian's entrance delay. Shell marks the target `.arriving` as the move
+   * starts (with `.out` on the leaving slide), and the entrance runs on `.arriving`, so at 0 ms he
+   * starts at the click and overlaps the outgoing exit (slides.test.tsx works the opacity maths).
    */
   --ian-xfade-at: 0ms;
   --ian-bob: 3.2s;

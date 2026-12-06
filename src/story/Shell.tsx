@@ -76,6 +76,8 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     moving.current = false;
     const els = rootRef.current?.querySelectorAll<HTMLElement>('[data-slide]');
     if (!els || els.length === 0) return;
+    // A move that never reached its target (the reader scrolled elsewhere) leaves no `.arriving`.
+    els.forEach((x) => x.classList.remove('arriving'));
     const i = nearestTop(els, activeRef.current);
     activeRef.current = i;
     setActive(i);
@@ -92,7 +94,14 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     // The leaving slide starts its exits now, as the move starts, not when it's nearly off screen
     // (motion brief: Ian's exit). `.out` clears once it has left (useBuild) or when it's the target.
     const leaving = els[activeRef.current];
-    if (leaving && leaving !== el) leaving.classList.add('out');
+    // The target is marked `.arriving` at the same moment, so Ian's entrance starts with the move
+    // and cross-fades with the leaving Ian's exit (`.in` only lands at 25% visible, ~230 ms in).
+    // It clears when `.in` lands (useBuild), on the next move, and when the move ends.
+    els.forEach((x) => x.classList.remove('arriving'));
+    if (leaving && leaving !== el) {
+      leaving.classList.add('out');
+      if (!el.classList.contains('in')) el.classList.add('arriving');
+    }
     el.classList.remove('out');
     activeRef.current = n;
     setActive(n);

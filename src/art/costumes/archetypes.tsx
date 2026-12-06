@@ -27,7 +27,7 @@ export function PipelinePro({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="rotate(35)">
+      <g transform="translate(0,16) rotate(35)">
         <rect x="-6" y="-60" width="12" height="64" rx="5" {...fill('shade')} />
         <path d="M-20 -80 a20 20 0 1 0 40 0 l-10 0 l0 10 l-20 0 l0 -10 Z" {...fill('shade')} />
       </g>
@@ -60,7 +60,7 @@ export function EdgeRanger({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(14,-16)">
+      <g transform="translate(14,-6)">
         <rect x="-6" y="-38" width="12" height="12" rx="3" {...fill('shade', 4)} />
         <circle cx="0" cy="0" r="27" {...fill('fur')} />
         <circle cx="0" cy="0" r="20" {...stroke('horn', 3)} />
@@ -97,7 +97,7 @@ export function DataSleuth({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="rotate(40)">
+      <g transform="translate(0,18) rotate(40)">
         <line x1="0" y1="10" x2="0" y2="-20" {...stroke('line', 12)} />
         <line x1="0" y1="10" x2="0" y2="-20" {...stroke('kumquat', 5)} />
         <circle cx="0" cy="-46" r="24" {...solid('glass')} opacity={0.8} />
@@ -142,15 +142,15 @@ export function TokenTamer({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g>
+      <g transform="translate(0,20)">
         {/* The handle, then the lash curling up and out, strung with glowing tokens. */}
-        <line x1="0" y1="10" x2="0" y2="-30" {...stroke('line', 12)} />
-        <line x1="0" y1="8" x2="0" y2="-28" {...stroke('kumquat', 5)} />
-        <path d="M0 -30 C10 -70 40 -90 30 -130 C22 -160 50 -176 56 -152" {...stroke('line', 7)} />
-        <path d="M0 -30 C10 -70 40 -90 30 -130 C22 -160 50 -176 56 -152" {...stroke('shade', 3)} />
-        <Token x={22} y={-80} r={9} c="lime" />
-        <Token x={30} y={-130} r={9} c="cyan" />
-        <Token x={56} y={-152} r={9} c="kumquat" />
+        <line x1="0" y1="10" x2="6" y2="-30" {...stroke('line', 12)} />
+        <line x1="0" y1="8" x2="6" y2="-28" {...stroke('kumquat', 5)} />
+        <path d="M6 -30 Q16 -50 34 -62 Q54 -76 48 -106 Q44 -134 72 -134" {...stroke('line', 7)} />
+        <path d="M6 -30 Q16 -50 34 -62 Q54 -76 48 -106 Q44 -134 72 -134" {...stroke('shade', 3)} />
+        <Token x={34} y={-62} r={9} c="lime" />
+        <Token x={48} y={-106} r={9} c="cyan" />
+        <Token x={72} y={-134} r={9} c="kumquat" />
       </g>
     );
     case 'float': return (
@@ -177,7 +177,7 @@ export function Titan({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(42,-42) rotate(45)">
+      <g transform="translate(42,-20) rotate(45)">
         <line x1="0" y1="60" x2="0" y2="6" {...stroke('line', 8)} />
         <path d="M-34 0 A34 34 0 0 0 34 0 Z" {...fill('fur')} />
         <path d="M-22 6 A24 24 0 0 0 22 6" {...stroke('horn', 3)} />

@@ -121,6 +121,49 @@ describe('Shell', () => {
     expect(section('cover').classList.contains('out')).toBe(false);
   });
 
+  it('marks the target .arriving with .out on the leaving slide; it clears and never sticks', () => {
+    vi.useFakeTimers();
+    try {
+      const pass = captureObserversForOut();
+      show();
+      const arriving = () => [...document.querySelectorAll('[data-slide].arriving')].map((e) => e.getAttribute('data-slide'));
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+      });
+      // Set in the same go() as .out, so Ian's entrance starts with the move.
+      expect(section('cover').classList.contains('out')).toBe(true);
+      expect(arriving()).toEqual(['ingested']);
+      // Clears when .in lands.
+      pass('ingested', 0.3);
+      expect(section('ingested').classList.contains('in')).toBe(true);
+      expect(arriving()).toEqual([]);
+      // The next move clears any earlier mark; a target already built isn't marked.
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+      });
+      expect(arriving()).toEqual(['reduced']);
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+      });
+      expect(arriving()).toEqual(['drumroll']);
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Go to slide 2 of 5' }));
+      });
+      expect(arriving()).toEqual([]);
+      // A move that never builds its target (the reader scrolled away) clears when the move ends.
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Go to slide 5 of 5' }));
+      });
+      expect(arriving()).toEqual(['recap']);
+      act(() => {
+        vi.advanceTimersByTime(GATE_FALLBACK_MS + 10);
+      });
+      expect(arriving()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('pause button toggles data-motion', () => {
     const { container } = show();
     const root = container.querySelector('[data-motion]')!;

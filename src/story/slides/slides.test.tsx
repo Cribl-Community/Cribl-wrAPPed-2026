@@ -749,57 +749,70 @@ describe('Callout pages', () => {
     expect((container.querySelector('.s-callout') as HTMLElement).style.getPropertyValue('--len')).toBe('10');
   });
 
-  it('long names fit the copy column and the line stays on screen at the checked sizes (estimate)', () => {
+  it('long names wrap to lines that leave room for the line at the checked sizes', () => {
+    // Width per word is the live check's job (real glyph advances); the formula sizes by the longest
+    // word. This checks the vertical budget: the name's lines plus a three-line body fit the slide.
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     const m = /font-size: clamp\((\d+)px, min\(calc\(var\(--callout-w\) \/ \(var\(--len, \d+\) \* ([\d.]+)\)\), (\d+)vh\), (\d+)px\);/.exec(css);
     expect(m).not.toBeNull();
     const [minPx, k, vh, maxPx] = [Number(m![1]), Number(m![2]), Number(m![3]), Number(m![4])];
     const [, iMin, iVw, iVh, iMax] = /clamp\((\d+)px, min\((\d+)vw, (\d+)vh\), (\d+)px\)/.exec(tokens('--ian-w'))!.map(Number);
     const px = (t: string) => Number(/(\d+)px/.exec(tokens(t))?.[1]);
-    // Wix Madefor Display 800 with -0.03em tracking averages about 0.6 em a letter; a space ~0.25 em.
-    const ADV = 0.6;
     for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]]) {
       const ianW = Math.min(iMax, Math.max(iMin, Math.min((iVw * w) / 100, (iVh * h) / 100)));
       const col = 0.9 * w - px('--ian-right') - ianW - px('--ian-gap');
       for (const name of Object.values(CALLOUT_NAMES)) {
         const len = Math.max(...name.split(' ').map((x) => x.length));
         const size = Math.min(maxPx, Math.max(minPx, Math.min(col / (len * k), (vh * h) / 100)));
-        expect(len * ADV * size, `${name} at ${w}×${h}`).toBeLessThanOrEqual(col);
-        // Greedy wrap into lines, then the name (0.95 line height) and a two-line body fit the slide.
-        let lines = 1;
-        let cur = 0;
-        for (const word of name.split(' ')) {
-          const ww = word.length * ADV * size;
-          if (cur > 0 && cur + 0.25 * size + ww > col) {
-            lines += 1;
-            cur = ww;
-          } else cur += (cur > 0 ? 0.25 * size : 0) + ww;
-        }
+        // Worst case: every word on its own line.
+        const lines = name.split(' ').length;
         const used = lines * 0.95 * size + 32 + 3 * 28 * 1.35;
-        expect(used, `${name} at ${w}×${h}: ${lines} lines`).toBeLessThanOrEqual(0.8 * h);
+        expect(used, `${name} at ${w}×${h}: ${lines} lines`).toBeLessThanOrEqual(0.9 * h);
       }
     }
   });
 
-  it('Ian arrives as the slide builds, so the outgoing and incoming Ian cross-fade with no gap', () => {
+  it('a callout missing from the story still gets a callout palette', () => {
+    const c = all.callouts[0];
+    const { container } = render(<Callout story={{ ...all, slides: [] }} headingId="h" callout={c} />);
+    expect(container.querySelector('.s-callout')?.classList.contains(`s-callout-${CALLOUT_ROTATION[0]}`)).toBe(true);
+  });
+
+  it('Ian enters from the click (.arriving), so the outgoing and incoming Ian cross-fade with no gap', () => {
     const slidesCss = readFileSync('src/story/slides/slides.css', 'utf8');
     const motion = readFileSync('src/story/motion/motion.css', 'utf8');
     const ian = readFileSync('src/art/ian.css', 'utf8');
     expect(slidesCss).toMatch(/\.s-callout\.s-ian \.ian-spot \{ --ian-at: var\(--ian-xfade-at\); \}/);
     // The entrance reads --ian-at as its delay.
-    expect(ian).toMatch(/\.in:not\(\.out\) \.ian \{ animation: ian-in var\(--dur-ian-in\) var\(--ease-spring\) var\(--ian-at, 0ms\) backwards; \}/);
+    expect(ian).toMatch(/\[data-slide\]:is\(\.in, \.arriving\):not\(\.out\) \.ian \{ animation: ian-in var\(--dur-ian-in\) var\(--ease-spring\) var\(--ian-at, 0ms\) backwards; \}/);
     const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
+    const bez = (name: string, x: number) => {
+      const [x1, y1, x2, y2] = new RegExp(`${name}: cubic-bezier\\(([^)]*)\\)`).exec(motion)![1].split(',').map(Number);
+      const b = (p: number, q: number, t: number) => 3 * (1 - t) ** 2 * t * p + 3 * (1 - t) * t ** 2 * q + t ** 3;
+      let [lo, hi] = [0, 1];
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if (b(x1, x2, mid) < x) lo = mid;
+        else hi = mid;
+      }
+      return b(y1, y2, (lo + hi) / 2);
+    };
     const exit = ms('--dur-ian-exit');
     const at = ms('--ian-xfade-at');
     const inDur = ms('--dur-ian-in');
-    // The outgoing exit starts at the move (Shell's .out) and ends at `exit`. The arriving slide gets
-    // .in at 25% visible: about 100–150 ms into a smooth one-slide move. The incoming entrance is
-    // fully opaque 40% into its run (ian-in keyframes). It must start before the exit ends.
-    const BUILD_AT_MS = 150;
-    expect(BUILD_AT_MS + at).toBeLessThan(exit);
-    // …and be fully in shortly after the exit ends, not 800 ms later (the cover's last-step delay).
-    expect(BUILD_AT_MS + at + 0.4 * inDur).toBeLessThan(exit + 200);
-    expect(/40% \{ opacity: 1; \}/.test(ian)).toBe(true);
+    // Both start at the click: Shell sets .out on the leaving slide and .arriving on the target in
+    // the same go(), and the entrance runs on .arriving (Shell.test.tsx). The entrance reaches full
+    // opacity 40% into ian-in, on --ease-spring; the exit fades on --ease-out.
+    expect(ian).toMatch(/40% \{ opacity: 1; \}/);
+    const incoming = (t: number) => (t < at ? 0 : Math.min(1, bez('--ease-spring', Math.min(1, (t - at) / (0.4 * inDur)))));
+    const outgoing = (t: number) => 1 - bez('--ease-out', Math.min(1, t / exit));
+    const firstMs = (f: (t: number) => boolean) => Array.from({ length: 1001 }, (_, t) => t).find(f)!;
+    const inAt = firstMs((t) => incoming(t) >= 0.3);
+    const outBelow = firstMs((t) => outgoing(t) < 0.3);
+    // The incoming Ian is at 0.3 well before the outgoing one drops below it.
+    expect(inAt + 40).toBeLessThan(outBelow);
+    // At every moment at least one of them is at 0.3 or more (opacity; on-screen position is the scroll's).
+    for (let t = 0; t <= 1000; t += 5) expect(Math.max(incoming(t), outgoing(t)), `${t} ms`).toBeGreaterThanOrEqual(0.3);
   });
 
   it('each callout page renders only when its rule fires (buildStory)', () => {

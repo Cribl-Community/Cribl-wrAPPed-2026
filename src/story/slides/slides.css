@@ -224,7 +224,7 @@
 .s-callout-violet { --grad: var(--grad-violet-text); }
 .s-callout-cyan { --grad: var(--grad-cyan-text); }
 .s-callout-teal { --grad: var(--grad-teal-text); }
-/* Ian starts as the slide builds, so he overlaps the outgoing Ian's exit (motion.css --ian-xfade-at). */
+/* Ian starts at the click (`.arriving`), so he overlaps the outgoing Ian's exit (motion.css --ian-xfade-at). */
 .s-callout.s-ian .ian-spot { --ian-at: var(--ian-xfade-at); }
 
 /* A slide with more stats than fit at its tallest: the inner area scrolls rather than clipping. */

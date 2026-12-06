@@ -67,10 +67,13 @@
      slide that simply loses `.in`.
    - Ian's exit uses the fast-start `--ease-out`, not `--ease-exit`: the page scroll carries him off
      screen in about 300 ms, so most of the fade and lift must land early (over 80% by 250 ms).
+   - The entrance starts on `.arriving` (Shell marks the target as the move starts, with `.out` on
+     the leaving slide), so the incoming Ian cross-fades with the outgoing one; other builds wait
+     for `.in`. Same animation on `.arriving` and `.in`, so `.in` landing doesn't restart it.
    - The entrance fills `backwards` only: once it ends it no longer supplies the pose, so the exit
      transition starts from the visible pose instead of snapping. ---- */
 .ian { transform-origin: 50% 90%; }
-[data-motion]:not([data-motion="reduced"]) :is([data-slide]:not(.in), [data-slide].out) .ian {
+[data-motion]:not([data-motion="reduced"]) :is([data-slide]:not(.in):not(.arriving), [data-slide].out) .ian {
   opacity: 0;
   translate: 0 var(--ian-exit-y);
   scale: 0.92;
@@ -81,7 +84,7 @@
     scale var(--dur-ian-exit) var(--ease-out),
     rotate var(--dur-ian-exit) var(--ease-out);
 }
-[data-slide].in:not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
+[data-slide]:is(.in, .arriving):not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
 @keyframes ian-in {
   from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.8; rotate: -6deg; }
   40% { opacity: 1; }
@@ -103,7 +106,7 @@
 .ian-tremble { animation: ian-tremble var(--ian-tremble) linear infinite; }
 .ian-mono :is(.ian-bob, .ian-arm, .ian-eyes) { animation: none; }
 /* Loops run only while Ian's slide is shown (and outside a slide, where they're never hidden). */
-[data-slide]:not(.in) :is(.ian-bob, .ian-arm, .ian-eyes, .ian-float, .ian-tremble) { animation-play-state: paused; }
+[data-slide]:not(.in):not(.arriving) :is(.ian-bob, .ian-arm, .ian-eyes, .ian-float, .ian-tremble) { animation-play-state: paused; }
 @keyframes ian-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(-1 * var(--ian-bob-by)); } }
 @keyframes ian-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: calc(-1 * var(--ian-wave-by)); } }
 /* Shut for about 100 ms of the 4.6 s cycle (2%). */

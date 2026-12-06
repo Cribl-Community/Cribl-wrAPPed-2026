@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Ian from '../../art/Ian';
 import { ianLabel } from '../../art/costumes';
-import { slidePalette } from '../../bg/palette';
+import { CALLOUT_ROTATION, slidePalette } from '../../bg/palette';
 import type { Callout as CalloutData } from '../../rules/callouts';
 import Chars from '../motion/Chars';
 import Words from '../motion/Words';
@@ -19,12 +19,13 @@ const longestWord = (text: string) => Math.max(1, ...text.split(/\s+/).filter(Bo
 /**
  * One earned callout (spec "Callouts"): its name in huge gradient letters, its line, and Ian in
  * that callout's costume in his own zone on the right (`.s-ian`, ruling R30). Callout pages rotate
- * palettes (bg/palette.ts); the name's gradient follows the slide's palette. Ian arrives as the
- * slide builds rather than last, so he cross-fades with the outgoing Ian (`--ian-xfade-at`).
+ * palettes (bg/palette.ts); the name's gradient follows the slide's palette. Ian enters from the
+ * click (Shell's `.arriving`) rather than last, so he cross-fades with the outgoing Ian.
  */
 export default function Callout({ story, headingId, callout }: CalloutProps) {
   const index = story.slides.findIndex((s) => s.id === `callout-${callout.id}`);
-  const palette = slidePalette(story.slides, index);
+  // A callout not in the story (never, from buildStory) still gets a callout palette.
+  const palette = index >= 0 ? slidePalette(story.slides, index) : CALLOUT_ROTATION[0];
   return (
     <div className={`s s-ian s-callout s-callout-${palette}`} style={{ '--len': longestWord(callout.name) } as CSSProperties}>
       <div className="s-inner">

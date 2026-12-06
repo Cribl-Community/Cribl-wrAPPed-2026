@@ -75,7 +75,7 @@ export function PackRat({ slot }: CostumeProps) {
         <rect x="191" y="404" width="18" height="16" rx="3" {...fill('shade', 3)} />
       </g>
     );
-    case 'held': return <Cube x={-28} y={-70} s={56} top="violetsoft" left="horn" right="horndark" />;
+    case 'held': return <Cube x={-28} y={-44} s={56} top="violetsoft" left="horn" right="horndark" />;
     case 'float': return (
       <>
         <Float d={0}><Cube x={40} y={96} s={34} top="violetsoft" left="horn" right="horndark" /></Float>
@@ -90,7 +90,7 @@ export function PackRat({ slot }: CostumeProps) {
 export function Inquisitor({ slot }: CostumeProps) {
   switch (slot) {
     case 'held': return (
-      <g transform="rotate(25)">
+      <g transform="translate(10,16) rotate(40)">
         <line x1="0" y1="12" x2="0" y2="-24" {...stroke('line', 13)} />
         <line x1="0" y1="10" x2="0" y2="-22" {...stroke('horn', 5)} />
         <circle cx="0" cy="-56" r="29" {...solid('glass')} opacity={0.85} />
@@ -125,7 +125,7 @@ export function UiNerd({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(-6,-68) rotate(8)">
+      <g transform="translate(-6,-46) rotate(8)">
         <rect x="0" y="0" width="76" height="58" rx="8" {...fill('fur')} />
         <rect x="12" y="34" width="11" height="14" {...solid('horn')} />
         <rect x="31" y="22" width="11" height="26" {...solid('violet')} />
@@ -163,7 +163,7 @@ export function Inspector({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(-12,-66) rotate(-10)">
+      <g transform="translate(-12,-38) rotate(-10)">
         <rect x="0" y="0" width="48" height="62" rx="5" {...fill('kumquat')} />
         <rect x="10" y="6" width="32" height="50" rx="3" {...solid('fur')} />
         <path d="M16 18 L36 18 M16 30 L36 30 M16 42 L30 42" {...stroke('line', 3)} opacity={0.6} />
@@ -204,7 +204,7 @@ export function EdgeLord({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g>
+      <g transform="translate(6,0) rotate(30)">
         <line x1="0" y1="14" x2="0" y2="-60" {...stroke('line', 10)} />
         <line x1="0" y1="12" x2="0" y2="-58" {...stroke('lime', 4)} />
         <path d="M0 -88 L0 -100 M-6 -94 L6 -94" {...stroke('line', 4)} />
@@ -226,7 +226,7 @@ export function EdgeLord({ slot }: CostumeProps) {
 export function Bleating({ slot }: CostumeProps) {
   switch (slot) {
     case 'held': return (
-      <g transform="rotate(30) translate(-14,-84)">
+      <g transform="translate(8,6) rotate(30) translate(-14,-84)">
         <path d="M2 50 L-10 66 L2 62 Z M26 50 L38 66 L26 62 Z" {...fill('violet', 4)} />
         <path d="M6 63 Q14 90 22 63 Z" {...solid('kumquat')} />
         <path d="M14 0 C30 14 30 46 26 62 L2 62 C-2 46 -2 14 14 0 Z" {...fill('fur')} />
@@ -259,12 +259,12 @@ export function Speedy({ slot }: CostumeProps) {
         <path d="M171 146 Q175 142 180 142 M215 146 Q219 142 224 142" {...stroke('fur', 3)} />
       </g>
     );
-    case 'held': return <path d="M6 -80 L-16 -32 L0 -32 L-8 6 L22 -46 L5 -46 Z" {...fill('lime')} />;
+    case 'held': return <path transform="translate(10,8) rotate(28)" d="M6 -80 L-16 -32 L0 -32 L-8 6 L22 -46 L5 -46 Z" {...fill('lime')} />;
     case 'float': return (
       <>
-        <Float d={0}><path d="M24 206 L100 206" {...stroke('cyan', 6)} /></Float>
-        <Float d={400}><path d="M44 240 L112 240" {...stroke('fur', 6)} /></Float>
-        <Float d={800}><path d="M14 274 L94 274" {...stroke('lime', 6)} /></Float>
+        <Float d={0}><path d="M24 216 L100 216" {...stroke('cyan', 6)} /></Float>
+        <Float d={400}><path d="M44 250 L112 250" {...stroke('fur', 6)} /></Float>
+        <Float d={800}><path d="M14 284 L94 284" {...stroke('lime', 6)} /></Float>
       </>
     );
     default: return null;
@@ -281,7 +281,7 @@ export function Conductor({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g>
+      <g transform="translate(6,2) rotate(20)">
         <line x1="0" y1="6" x2="40" y2="-72" {...stroke('line', 10)} />
         <line x1="0" y1="6" x2="40" y2="-72" {...stroke('fur', 4)} />
         <circle cx="2" cy="2" r="7" {...fill('shade', 3)} />
@@ -309,7 +309,7 @@ export function Hoarder({ slot }: CostumeProps) {
   switch (slot) {
     case 'body': return <g>{[crate(38, 448), crate(96, 448), crate(67, 402)]}</g>;
     case 'held': return (
-      <g transform="translate(-30,-60)">
+      <g transform="translate(-30,-40)">
         <rect x="0" y="16" width="60" height="40" rx="4" {...fill('kumquat')} />
         <path d="M0 16 C0 -4 60 -4 60 16 Z" {...fill('kumquat')} />
         <path d="M0 16 L60 16 M14 3 L14 56 M46 3 L46 56" {...stroke('lime', 4)} />
@@ -340,7 +340,7 @@ export function AiAgent({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(-20,-62)">
+      <g transform="translate(-20,-38)">
         <rect x="20" y="-6" width="12" height="10" rx="2" {...fill('shade', 3)} />
         <rect x="0" y="0" width="52" height="58" rx="10" {...fill('violet')} />
         <Glyph x={26} y={38} size={26} c="fur">AI</Glyph>
@@ -361,7 +361,7 @@ export function Apps({ slot }: CostumeProps) {
   const tiles: [number, number, Paint][] = [[9, 13, 'horn'], [27, 13, 'violet'], [9, 31, 'kumquat'], [27, 31, 'lime'], [9, 49, 'cyan'], [27, 49, 'violetsoft']];
   switch (slot) {
     case 'held': return (
-      <g transform="translate(-18,-70) rotate(8)">
+      <g transform="translate(-18,-50) rotate(8)">
         <rect x="0" y="0" width="48" height="80" rx="10" {...solid('line')} />
         <rect x="5" y="8" width="38" height="62" rx="4" {...solid('fur')} />
         {tiles.map(([x, y, c]) => <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" rx="3" {...solid(c)} />)}
@@ -371,7 +371,7 @@ export function Apps({ slot }: CostumeProps) {
     case 'float': return (
       <>
         <Float d={0}><Tile x={36} y={92} c="kumquat" /></Float>
-        <Float d={700}><Tile x={150} y={18} c="violet" /></Float>
+        <Float d={700}><Tile x={166} y={8} c="violet" /></Float>
         <Float d={1300}><Tile x={336} y={88} c="lime" /></Float>
         <Float d={500}><Tile x={28} y={196} c="cyan" /></Float>
       </>
@@ -384,7 +384,7 @@ export function Apps({ slot }: CostumeProps) {
 export function BotBuddy({ slot }: CostumeProps) {
   switch (slot) {
     case 'held': return (
-      <g transform="translate(-24,-62)">
+      <g transform="translate(0,-46)">
         <line x1="28" y1="2" x2="28" y2="-12" {...stroke('line', 4)} />
         <circle cx="28" cy="-16" r="6" {...fill('lime', 3)} />
         <rect x="0" y="2" width="56" height="46" rx="12" {...fill('violet')} />
@@ -395,8 +395,8 @@ export function BotBuddy({ slot }: CostumeProps) {
     );
     case 'float': return (
       <>
-        <Float d={0}><Bubble x={22} y={76} c="cyan" /></Float>
-        <Float d={900}><Bubble x={300} y={22} c="lime" /></Float>
+        <Float d={0}><Bubble x={4} y={80} c="cyan" /></Float>
+        <Float d={900}><Bubble x={316} y={22} c="lime" /></Float>
       </>
     );
     default: return null;

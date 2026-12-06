@@ -57,9 +57,12 @@ export const COSTUMES: Record<Costume, FC<CostumeProps>> = {
 export const isCostume = (v: unknown): v is Costume =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(COSTUMES, v);
 
+/** Whether a costume is a callout's. */
+const isCalloutId = (c: Costume): c is CalloutId => Object.prototype.hasOwnProperty.call(CALLOUT_NAMES, c);
+
 /** Ian's accessible name in a costume. */
 export function ianLabel(c: Costume): string {
   if (c === 'plain') return 'Ian the goat, waving hello';
-  const name = RUNGS.find((r) => r.id === c)?.name ?? CALLOUT_NAMES[c as CalloutId];
+  const name = isCalloutId(c) ? CALLOUT_NAMES[c] : RUNGS.find((r) => r.id === c)?.name;
   return name ? `Ian the goat in his ${name} costume` : 'Ian the goat in costume';
 }
