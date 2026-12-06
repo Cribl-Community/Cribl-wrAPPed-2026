@@ -91,7 +91,11 @@ void main() { gl_Position = vec4(position, 0.0, 1.0); }
 `;
 
 const FS = /* glsl */ `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec3 uC1;
@@ -116,8 +120,9 @@ void main() {
   float t = uTime;
   vec2 a = vec2(0.30 + 0.15 * sin(t * 0.40), 0.62 + 0.10 * cos(t * 0.30));
   vec2 b = vec2(0.72 + 0.10 * cos(t * 0.50), 0.32 + 0.12 * sin(t * 0.35));
-  float ga = smoothstep(0.60, 0.0, distance(uv, a));
-  float gb = smoothstep(0.55, 0.0, distance(uv, b));
+  // 1 - smoothstep(lo, hi, x): reversed edges (edge0 > edge1) are undefined in GLSL ES.
+  float ga = 1.0 - smoothstep(0.0, 0.60, distance(uv, a));
+  float gb = 1.0 - smoothstep(0.0, 0.55, distance(uv, b));
   vec3 col = uBase + uGain * (ga * uC1 * uWeights.x + gb * uC2 * uWeights.y);
   col += (hash(gl_FragCoord.xy + floor(t * 24.0)) - 0.5) * uGrain;
   col = clamp(col, 0.0, 1.0);
@@ -138,8 +143,8 @@ export interface ShaderHandle {
   setPalette(p: Palette): void;
   /** Stops (true) or resumes (false) the drift. A frozen shader keeps its last frame. */
   freeze(on: boolean): void;
-  /** Renders one frame and copies it to a new 2D canvas. */
-  snapshot(): HTMLCanvasElement;
+  /** Renders one frame and copies it to a new 2D canvas. Null once the GL context is gone. */
+  snapshot(): HTMLCanvasElement | null;
   /** Cancels the frame loop, removes listeners and releases the GL context. */
   destroy(): void;
 }
@@ -156,7 +161,12 @@ export interface ShaderOptions {
 const easeOut = (k: number) => 1 - (1 - k) ** 3;
 const lerp = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
-/** Starts the shader on `canvas`. Returns null when WebGL is unavailable or setup throws. */
+const dprNow = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+/**
+ * Starts the shader on `canvas`. Returns null when WebGL is unavailable, setup throws, or the
+ * program fails to compile or link (OGL only warns on those).
+ */
 export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): ShaderHandle | null {
   let renderer: Renderer;
   let program: Program;
@@ -174,7 +184,7 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
       powerPreference: 'low-power',
     };
     if (!canvas.getContext('webgl2', attrs) && !canvas.getContext('webgl', attrs)) return null;
-    renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, MAX_DPR), ...attrs });
+    renderer = new Renderer({ canvas, dpr: dprNow(), ...attrs });
     const gl = renderer.gl;
     const [c1, c2] = PALETTES[o.palette ?? 'teal'];
     program = new Program(gl, {
@@ -193,6 +203,12 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
         uKnee: { value: GLOW_KNEE },
       },
     });
+    // A failed compile leaves the program unlinked, so this one check covers both.
+    if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) {
+      program.remove();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return null;
+    }
     mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
   } catch {
     return null;
@@ -213,7 +229,8 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
 
   const draw = (now: number) => {
     if (ease) {
-      const k = Math.min(1, (now - ease.start) / PALETTE_EASE_MS);
+      // RAF timestamps can trail the performance.now() start slightly, so clamp at 0 too.
+      const k = Math.min(1, Math.max(0, (now - ease.start) / PALETTE_EASE_MS));
       cur1 = lerp(ease.from[0], ease.to[0], easeOut(k));
       cur2 = lerp(ease.from[1], ease.to[1], easeOut(k));
       if (k >= 1) ease = null;
@@ -240,18 +257,26 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
   };
 
   const resize = () => {
+    renderer.dpr = dprNow(); // the window may have moved to another screen
     renderer.setSize(window.innerWidth, window.innerHeight);
     if (frozen) draw(performance.now());
   };
 
-  const onLost = () => {
-    if (dead) return;
+  const unlisten = () => {
+    window.removeEventListener('resize', resize);
+    canvas.removeEventListener('webglcontextlost', onLost);
+  };
+  const stop = () => {
     dead = true;
     cancelAnimationFrame(raf);
     raf = 0;
-    window.removeEventListener('resize', resize);
-    o.onLost?.();
+    unlisten();
   };
+  function onLost() {
+    if (dead) return;
+    stop();
+    o.onLost?.();
+  }
 
   renderer.setSize(window.innerWidth, window.innerHeight);
   window.addEventListener('resize', resize);
@@ -291,7 +316,8 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
       }
     },
     snapshot() {
-      if (!dead) draw(performance.now());
+      if (dead || gl.isContextLost()) return null;
+      draw(performance.now());
       const out = document.createElement('canvas');
       out.width = gl.canvas.width;
       out.height = gl.canvas.height;
@@ -299,13 +325,9 @@ export function startShader(canvas: HTMLCanvasElement, o: ShaderOptions): Shader
       return out;
     },
     destroy() {
-      if (dead) return;
-      dead = true;
-      cancelAnimationFrame(raf);
-      raf = 0;
-      window.removeEventListener('resize', resize);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      const wasDead = dead;
+      stop(); // removing listeners twice is harmless
+      if (!wasDead) gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }

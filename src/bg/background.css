@@ -15,7 +15,7 @@
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(closest-side, currentColor, transparent);
-  transition: color 1.2s var(--ease-out);
+  transition: color var(--dur-palette) var(--ease-out);
 }
 .bg-blob-a { width: 80vmax; height: 80vmax; left: 30%; top: 35%; translate: -50% -50%; }
 .bg-blob-b { width: 70vmax; height: 70vmax; left: 72%; top: 68%; translate: -50% -50%; }

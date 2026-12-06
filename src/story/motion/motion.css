@@ -18,6 +18,7 @@
   --dur-block: 750ms;   /* a stat or block fading up (brief: 700–800 ms) */
   --dur-exit: 380ms;    /* any exit */
   --dur-pop: 650ms;     /* the number pop, 1.14 → 0.97 → 1 (prototype value) */
+  --dur-palette: 1200ms; /* background colors easing to a slide's palette (brief: about 1.2 s); equals PALETTE_EASE_MS in src/bg/shader.ts */
   --dur-scramble: 400ms; /* first scramble digit locks; each next one --stagger-digit later (prototype) */
 
   /* Staggers, each with its lead before the first item */
