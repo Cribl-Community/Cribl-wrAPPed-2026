@@ -100,8 +100,6 @@
   --ian-tremble: 120ms;    /* the drumroll silhouette's shake */
   --drum-dot: 1.2s;        /* the drumroll's "Drumroll, please…" dots bounce */
   --drum-dot-gap: 150ms;
-  --recap-level-extra: 100ms; /* "Level N" pops at step 5 plus this: about 1.1 s (motion brief) */
-  --recap-share-at: 2600ms; /* the recap's Share slot shows once the build (badges last) has run */
   --dur-rocket-in: 1400ms; /* the rocket lifts in from below */
   --bd-hover: 3.6s;        /* rocket hover */
   --bd-flicker: 180ms;     /* rocket flame flicker */

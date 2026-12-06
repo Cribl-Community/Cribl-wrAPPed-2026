@@ -31,7 +31,7 @@ import Hoofprint from './Hoofprint';
 import Ingested from './Ingested';
 import Products from './Products';
 import Recap from './Recap';
-import { nextStopText } from './recapText';
+import { nextStopText, recapBuildEnd, youWere } from './recapText';
 import Reduced from './Reduced';
 import Search from './Search';
 import Top from './Top';
@@ -811,17 +811,25 @@ describe('Callout pages', () => {
     const inDur = ms('--dur-ian-in');
     // Both start at the click: Shell sets .out on the leaving slide and .arriving on the target in
     // the same go(), and the entrance runs on .arriving (Shell.test.tsx). The entrance reaches full
-    // opacity 40% into ian-in, on --ease-spring; the exit fades on --ease-out.
+    // opacity 40% into ian-in, on --ease-spring. Into any slide with Ian (callout, drumroll, recap:
+    // ruling R37) the exit fades on the slow-start --ease-exit; the fast --ease-out is checked too,
+    // as the floor.
     expect(ian).toMatch(/40% \{ opacity: 1; \}/);
+    expect(ian).toMatch(/\[data-slide\]\.out\[data-next="ian"\] \.ian \{ transition-timing-function: var\(--ease-exit\); \}/);
+    expect(slidesCss).toMatch(/\.s-drumroll\.s-ian \.ian-spot, \.s-recap\.s-ian \.ian-spot \{ --ian-at: var\(--ian-xfade-at\); \}/);
+    for (const curve of ['--ease-exit', '--ease-out']) {
     const incoming = (t: number) => (t < at ? 0 : Math.min(1, bez('--ease-spring', Math.min(1, (t - at) / (0.4 * inDur)))));
-    const outgoing = (t: number) => 1 - bez('--ease-out', Math.min(1, t / exit));
+    const outgoing = (t: number) => 1 - bez(curve, Math.min(1, t / exit));
     const firstMs = (f: (t: number) => boolean) => Array.from({ length: 1001 }, (_, t) => t).find(f)!;
     const inAt = firstMs((t) => incoming(t) >= 0.3);
     const outBelow = firstMs((t) => outgoing(t) < 0.3);
     // The incoming Ian is at 0.3 well before the outgoing one drops below it.
-    expect(inAt + 40).toBeLessThan(outBelow);
+    expect(inAt + 40, curve).toBeLessThan(outBelow);
     // At every moment at least one of them is at 0.3 or more (opacity; on-screen position is the scroll's).
-    for (let t = 0; t <= 1000; t += 5) expect(Math.max(incoming(t), outgoing(t)), `${t} ms`).toBeGreaterThanOrEqual(0.3);
+    for (let t = 0; t <= 1000; t += 5) expect(Math.max(incoming(t), outgoing(t)), `${curve} ${t} ms`).toBeGreaterThanOrEqual(0.3);
+    }
+    // The slow exit holds the leaving Ian over 0.3 for 240 ms, while the scroll brings the new one in.
+    expect(1 - bez('--ease-exit', 240 / exit)).toBeGreaterThanOrEqual(0.3);
   });
 
   it('each callout page renders only when its rule fires (buildStory)', () => {
@@ -1006,6 +1014,41 @@ describe('Drumroll', () => {
   });
 });
 
+/** A motion token in ms (motion.css). */
+const motionCss = readFileSync('src/story/motion/motion.css', 'utf8');
+const ms = (t: string) => {
+  const m = new RegExp(`${t}: (\\d+)ms;`).exec(motionCss);
+  if (!m) throw new Error(`no ms token ${t}`);
+  return Number(m[1]);
+};
+/** Evaluates a CSS time built from calc(), max() and ms tokens, in ms. */
+const evalTime = (css: string): number => {
+  const js = css
+    .replace(/var\((--[\w-]+)\)/g, (_, t: string) => String(ms(t)))
+    .replace(/\bmax\(/g, 'Math.max(')
+    .replace(/\bcalc\(/g, '(');
+  expect(js).toMatch(/^[\d\s.+*()\-,Mathmax]+$/);
+  return Math.round(Number(new Function(`return ${js};`)()));
+};
+/** When one recap element has settled, in ms after `.in`, from its step, stagger and kind. */
+const endOf = (el: HTMLElement): number => {
+  const s = Number(el.style.getPropertyValue('--s') || 0);
+  const j = Number(el.style.getPropertyValue('--j') || 0);
+  const lead = s * ms('--step-gap');
+  if (el.classList.contains('s-recap-level')) return lead + Math.max(ms('--dur-block'), ms('--dur-pop'));
+  if (el.classList.contains('s-row')) return lead + j * ms('--stagger-row') + ms('--dur-row');
+  if (el.classList.contains('s-step')) {
+    const n = el.querySelectorAll('.m-ch').length;
+    return ms('--lead-letter') + lead + (n - 1) * ms('--stagger-letter') + ms('--dur-letter');
+  }
+  return lead + j * ms('--stagger-stat') + ms('--dur-block');
+};
+/** Every built part of a rendered recap (and Ian's entrance), as end times. */
+const buildEnds = (root: HTMLElement): number[] => [
+  ...[...root.querySelectorAll<HTMLElement>('.s-rise, .s-row, .s-step, .s-recap-level')].map(endOf),
+  ms('--ian-xfade-at') + ms('--dur-ian-in'),
+];
+
 describe('Recap', () => {
   /** The full story with its archetype (and callouts) replaced. */
   const withArch = (patch: Partial<ArchetypeResult>, cs?: StoryOk['callouts']): StoryOk => {
@@ -1040,6 +1083,8 @@ describe('Recap', () => {
     expect(container.querySelector('.s-recap-next')).toBeNull();
     // The archetype still shows.
     expect(container.querySelector('#h')?.getAttribute('aria-label')).toBe('You were a… Pipeline Pro');
+    expect(container.querySelector('.trail')).toBeNull();
+    expect(container.querySelector('.s-recap-badges')).toBeNull();
   });
 
   it('leaves out "Your journey starts here" when there is a level or a bright spot', () => {
@@ -1105,9 +1150,19 @@ describe('Recap', () => {
   it('reveals the name in the archetype\'s colors with Ian in its costume, entering from the click', () => {
     for (const r of RUNGS) {
       const { container, unmount } = render(<Recap story={withArch({ rung: r })} headingId="h" />);
-      expect(container.querySelector('#h')?.getAttribute('aria-label')).toBe(`You were a… ${r.name}`);
+      // Ruling R36: "an" before Edge Ranger, "a" before the rest, on screen and in the label.
+      const art = r.id === 'edgeranger' ? 'an' : 'a';
+      expect(container.querySelector('#h')?.getAttribute('aria-label')).toBe(`You were ${art}… ${r.name}`);
+      expect(container.querySelector('.s-recap-you')?.textContent).toBe(`You were ${art}…`);
       expect(container.querySelector('.s')?.classList.contains(`s-recap-${ARCHETYPE_PALETTE[r.id]}`)).toBe(true);
-      expect(screen.getByRole('img', { name: ianLabel(r.id) }).getAttribute('data-costume')).toBe(r.id);
+      // Ian's label leaves the name out: the heading alone names it.
+      const img = screen.getByRole('img', { name: 'Ian the goat in costume' });
+      expect(img.getAttribute('data-costume')).toBe(r.id);
+      expect(img.getAttribute('aria-label')).not.toContain(r.name);
+      // Outside aria-hidden parts, only the heading's label carries the name.
+      const named = [...container.querySelectorAll('[aria-label]')]
+        .filter((n) => !n.closest('[aria-hidden="true"]') && n.getAttribute('aria-label')?.includes(r.name));
+      expect(named.map((n) => n.id), r.name).toEqual(['h']);
       unmount();
     }
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
@@ -1148,13 +1203,30 @@ describe('Recap', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     // Hidden (so neither focusable nor clickable) until the slide builds; visible by default.
     expect(css).toMatch(/\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]:not\(\.in\) \.s-recap-share \{\s*opacity: 0;\s*visibility: hidden;/);
-    expect(css).toMatch(/\[data-slide\]\.in \.s-recap-share \{\s*transition: opacity [^;]* var\(--recap-share-at\), visibility 0s linear var\(--recap-share-at\);/);
+    expect(css).toMatch(/\[data-slide\]\.in \.s-recap-share \{\s*transition: opacity [^;]* var\(--share-at\), visibility 0s linear var\(--share-at\);/);
     expect(css).not.toMatch(/(^|\n)\.s-recap-share \{[^}]*(visibility|opacity)/);
-    // It waits until the last step (the badges, step 9, staggered) has begun and settled.
-    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
-    const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
-    const lastBadge = 9 * ms('--step-gap') + (11 / 2) * ms('--stagger-stat');
-    expect(ms('--recap-share-at')).toBeGreaterThanOrEqual(lastBadge);
+    expect(readFileSync('src/story/motion/motion.css', 'utf8')).not.toMatch(/--recap-share-at|--recap-level-extra/);
+    // Its delay is the computed end of this recap's build: no element is still moving when it shows.
+    const shareAt = evalTime((slot as HTMLElement).style.getPropertyValue('--share-at'));
+    expect(shareAt).toBe(Math.max(...buildEnds(container)));
+  });
+
+  it('the whole build, 12 badges included, ends within --build-budget, and the Share delay is its end', () => {
+    // titan: the longest name, Level 5, five stops, the next-stop line, 3 spots and all 12 badges.
+    const { container } = render(<Recap story={titanStory} headingId="h" share={() => <button type="button">Share</button>} />);
+    expect(container.querySelectorAll('.s-recap-badge')).toHaveLength(12);
+    expect(container.querySelectorAll('.trail-stop')).toHaveLength(5);
+    const ends = buildEnds(container);
+    const end = Math.max(...ends);
+    expect(end).toBeLessThanOrEqual(ms('--build-budget'));
+    const slot = container.querySelector('.s-recap-share') as HTMLElement;
+    expect(evalTime(slot.style.getPropertyValue('--share-at'))).toBe(end);
+    // The badges are what end it, so the Share slot follows the last badge.
+    const lastBadge = container.querySelectorAll<HTMLElement>('.s-recap-badge')[11]!;
+    expect(end).toBe(endOf(lastBadge));
+    // Fewer parts, earlier Share: the end follows what is shown.
+    const fewer = evalTime(recapBuildEnd({ name: 'Data Sleuth', level: true, trailStops: 2, next: false, spots: 3, badges: 0 }));
+    expect(fewer).toBeLessThan(end);
   });
 
   it('"Level N" pops in at about 1.1 s, after the name', () => {
@@ -1162,9 +1234,29 @@ describe('Recap', () => {
     const level = container.querySelector('.s-recap-level') as HTMLElement;
     const motion = readFileSync('src/story/motion/motion.css', 'utf8');
     const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
-    const atMs = Number(level.style.getPropertyValue('--s')) * ms('--step-gap') + ms('--recap-level-extra');
+    const atMs = Number(level.style.getPropertyValue('--s')) * ms('--step-gap');
     expect(atMs).toBeGreaterThanOrEqual(1000);
     expect(atMs).toBeLessThanOrEqual(1200);
+  });
+
+  it('youWere: "an" before a vowel sound, "a" otherwise', () => {
+    expect(youWere('Edge Ranger')).toBe('You were an…');
+    for (const r of RUNGS.filter((x) => x.id !== 'edgeranger')) expect(youWere(r.name), r.name).toBe('You were a…');
+  });
+
+  it('?mock=fresh reaches the empty trail and "Your journey starts here" through buildStory', () => {
+    const s = buildStory(mockStats('fresh'));
+    if (s.kind !== 'story') throw new Error('expected a story');
+    expect(s.archetype.trail).toEqual([]);
+    expect(s.archetype.level).toBeUndefined();
+    expect(s.archetype.brightSpots).toEqual([]);
+    expect(s.callouts).toEqual([]);
+    const { container } = render(<Recap story={s} headingId="h" />);
+    const text = allText(container);
+    expect(text).toContain('Your journey starts here');
+    expect(text).not.toMatch(/\b0\b/);
+    expect(container.querySelector('.trail')).toBeNull();
+    expect(container.querySelector('.s-recap-badges')).toBeNull();
   });
 
   it('the longest archetype name fits on one line in the copy column at the checked sizes', () => {

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Background from '../bg/Background';
 import { slidePalette } from '../bg/palette';
 import Controls from './Controls';
+import { showsIan } from './model';
 import type { SlideSpec } from './model';
 import { GATE_FALLBACK_MS, nearestTop } from './activeGate';
 import { createPager } from './pager';
@@ -100,9 +101,10 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     els.forEach((x) => x.classList.remove('arriving'));
     if (leaving && leaving !== el) {
       leaving.classList.add('out');
-      // What comes next picks the leaving Ian's exit curve (ian.css): into a callout, the incoming
-      // Ian fades in from the click, so the outgoing one holds and the scroll carries him off.
-      if (el.dataset.slide?.startsWith('callout-')) leaving.dataset.next = 'callout';
+      // What comes next picks the leaving Ian's exit curve (ian.css, ruling R37): into a slide that
+      // shows Ian (`data-ian`), the incoming Ian fades in from the click, so the outgoing one holds
+      // and the scroll carries him off.
+      if (el.dataset.ian !== undefined) leaving.dataset.next = 'ian';
       else delete leaving.dataset.next;
       if (!el.classList.contains('in')) el.classList.add('arriving');
     }
@@ -204,7 +206,14 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
         {slides.map((s) => {
           const headingId = `slide-${s.id}-title`;
           return (
-            <section key={s.id} className="slide" data-slide={s.id} tabIndex={-1} aria-labelledby={headingId}>
+            <section
+              key={s.id}
+              className="slide"
+              data-slide={s.id}
+              data-ian={showsIan(s) ? '' : undefined}
+              tabIndex={-1}
+              aria-labelledby={headingId}
+            >
               {renderSlide(s, headingId)}
             </section>
           );

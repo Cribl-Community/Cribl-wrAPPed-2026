@@ -84,9 +84,10 @@
     scale var(--dur-ian-exit) var(--ease-out),
     rotate var(--dur-ian-exit) var(--ease-out);
 }
-/* Callout to callout (ruling R35): the incoming Ian fades in from the click, so the outgoing one
-   leaves on the slow-start --ease-exit and the page scroll carries him off; the two cross-fade. */
-[data-motion]:not([data-motion="reduced"]) [data-slide].out[data-next="callout"] .ian { transition-timing-function: var(--ease-exit); }
+/* Into a slide that shows Ian (rulings R35, R37: callouts, the drumroll, the recap, the cover): the
+   incoming Ian fades in from the click, so the outgoing one leaves on the slow-start --ease-exit
+   and the page scroll carries him off; the two cross-fade. Into a slide without Ian, the fast exit. */
+[data-motion]:not([data-motion="reduced"]) [data-slide].out[data-next="ian"] .ian { transition-timing-function: var(--ease-exit); }
 [data-slide]:is(.in, .arriving):not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
 @keyframes ian-in {
   from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.8; rotate: -6deg; }

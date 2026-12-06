@@ -195,10 +195,10 @@ describe('Ian', () => {
     }
   });
 
-  it('callout to callout, the exit starts slow (--ease-exit): over 0.3 opacity at 240 ms, so the scroll carries him', () => {
+  it('into a slide with Ian (callout, drumroll, recap), the exit starts slow (--ease-exit): over 0.3 opacity at 240 ms, so the scroll carries him', () => {
     const ian = readFileSync('src/art/ian.css', 'utf8');
     const motion = readFileSync('src/story/motion/motion.css', 'utf8');
-    const rule = /\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]\.out\[data-next="callout"\] \.ian \{ transition-timing-function: var\((--[\w-]+)\); \}/.exec(ian);
+    const rule = /\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]\.out\[data-next="ian"\] \.ian \{ transition-timing-function: var\((--[\w-]+)\); \}/.exec(ian);
     expect(rule?.[1]).toBe('--ease-exit');
     // It comes after the general exit rule (same specificity), so it wins.
     expect(ian.indexOf(rule![0])).toBeGreaterThan(ian.indexOf(':is([data-slide]:not(.in):not(.arriving), [data-slide].out) .ian {'));

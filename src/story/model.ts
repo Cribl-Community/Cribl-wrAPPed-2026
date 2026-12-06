@@ -35,6 +35,15 @@ export type Story =
     staleDays?: number;
   };
 
+/**
+ * Whether a slide shows Ian (or the drumroll's silhouette): the cover, callouts, the drumroll and
+ * the recap. Shell marks these, so a slide paging to one hands Ian over with the slow-start exit
+ * (ruling R37, ian.css).
+ */
+export function showsIan(s: SlideSpec): boolean {
+  return s.id === 'cover' || s.id === 'drumroll' || s.id === 'recap' || 'callout' in s;
+}
+
 /** Fewer stat slides than this shows the "not enough data yet" screen instead of the story. */
 const MIN_STAT_SLIDES = 3;
 

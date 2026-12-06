@@ -164,39 +164,45 @@ describe('Shell', () => {
     }
   });
 
-  it('marks the leaving slide data-next="callout" only when the target is a callout, and clears it', () => {
+  it('marks the leaving slide data-next="ian" only when the target shows Ian (callouts, drumroll, recap), and clears it', () => {
     const pass = captureObserversForOut();
     const c = (id: 'packrat' | 'inquisitor'): SlideSpec => ({ id: `callout-${id}`, callout: { id, name: id, line: id } });
     render(
       <Shell
-        slides={[{ id: 'cover' }, c('packrat'), c('inquisitor'), { id: 'drumroll' }]}
+        slides={[{ id: 'cover' }, { id: 'ingested' }, c('packrat'), c('inquisitor'), { id: 'drumroll' }, { id: 'recap' }]}
         renderSlide={(s, headingId) => <h2 id={headingId}>Slide {s.id}</h2>}
       />,
     );
+    // The per-slide flag Shell reads (ruling R37).
+    const flagged = [...document.querySelectorAll<HTMLElement>('[data-slide]')].filter((x) => x.dataset.ian !== undefined).map((x) => x.dataset.slide);
+    expect(flagged).toEqual(['cover', 'callout-packrat', 'callout-inquisitor', 'drumroll', 'recap']);
     const next = (id: string) => section(id).dataset.next;
     const step = () => act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
     });
-    step(); // cover → Pack Rat
-    expect(next('cover')).toBe('callout');
-    step(); // Pack Rat → Inquisitor
-    expect(next('callout-packrat')).toBe('callout');
-    step(); // Inquisitor → drumroll: not a callout
-    expect(section('callout-inquisitor').classList.contains('out')).toBe(true);
-    expect(next('callout-inquisitor')).toBeUndefined();
-    // Clears with .out once the slide has left, and on the slide it pages back to.
-    pass('cover', 0.02);
+    const back = () => act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+    });
+    step(); // cover → Ingested: no Ian there, so the fast exit
+    expect(section('cover').classList.contains('out')).toBe(true);
     expect(next('cover')).toBeUndefined();
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
-    }); // drumroll → Inquisitor
-    expect(next('drumroll')).toBe('callout');
-    expect(next('callout-inquisitor')).toBeUndefined();
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
-    }); // Inquisitor → Pack Rat, which had the mark from leaving earlier: the target's mark clears
-    expect(next('callout-inquisitor')).toBe('callout');
+    step(); // Ingested → Pack Rat
+    expect(next('ingested')).toBe('ian');
+    step(); // Pack Rat → Inquisitor
+    expect(next('callout-packrat')).toBe('ian');
+    step(); // Inquisitor → drumroll (the silhouette)
+    expect(next('callout-inquisitor')).toBe('ian');
+    step(); // drumroll → recap (the costumed Ian)
+    expect(next('drumroll')).toBe('ian');
+    // Clears with .out once the slide has left, and on the slide it pages back to.
+    pass('callout-packrat', 0.02);
     expect(next('callout-packrat')).toBeUndefined();
+    back(); // recap → drumroll
+    expect(next('recap')).toBe('ian');
+    expect(next('drumroll')).toBeUndefined();
+    back(); // drumroll → Inquisitor
+    expect(next('drumroll')).toBe('ian');
+    expect(next('callout-inquisitor')).toBeUndefined();
   });
 
   it('pause button toggles data-motion', () => {

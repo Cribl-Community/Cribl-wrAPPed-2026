@@ -33,7 +33,7 @@ describe('mockStats', () => {
     expect(computeArchetype(mockStats('titan')).rung.id).toBe('titan');
   });
   it('every mock carries the dev marker on exactly one failed stat', () => {
-    for (const k of ['full', 'sparse', 'failed', 'titan', 'nudges'] as const) expect(markerCount(k)).toBe(1);
+    for (const k of ['full', 'sparse', 'failed', 'titan', 'nudges', 'fresh'] as const) expect(markerCount(k)).toBe(1);
   });
   it('nudges mock shows every nudge the spec defines, on its slide', () => {
     const s = mockStats('nudges');

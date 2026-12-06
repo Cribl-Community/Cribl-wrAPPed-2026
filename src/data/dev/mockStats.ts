@@ -3,7 +3,7 @@ import { DAY, YEAR_START } from '../../config';
 import { fail, ok, STAT_KEYS } from '../types';
 import type { PackSource, WrappedStats } from '../types';
 
-export type MockKind = 'full' | 'sparse' | 'failed' | 'titan' | 'nudges';
+export type MockKind = 'full' | 'sparse' | 'failed' | 'titan' | 'nudges' | 'fresh';
 
 /** The dev marker: the reason of one failed stat in every mock. */
 const MARKER = '__WRAPPED_DEV_MOCK__';
@@ -155,12 +155,34 @@ function nudgesMock(): WrappedStats {
   };
 }
 
+/**
+ * A brand-new workspace (`?mock=fresh`): enough stat slides to tell a story, but every value 0 and
+ * Stream not yet in use. The recap is a Pipeline Pro with no level, no bright spots, no next stop,
+ * an empty trail and no badges, so it says "Your journey starts here". lakehouses carries the marker.
+ */
+function fresh(): WrappedStats {
+  const s = allFailed('403');
+  return {
+    ...s,
+    streamGroups: ok(0),
+    streamWorkers: ok(0),
+    edgeNodes: ok(0),
+    pipelines: ok(0),
+    routes: ok(0),
+    searchesRun: ok(0, THIRTY),
+    dashboards: ok(0),
+    guard: ok(false),
+    lakehouses: fail(MARKER),
+  };
+}
+
 export function mockStats(kind: MockKind): WrappedStats {
   switch (kind) {
     case 'full': return full();
     case 'sparse': return sparse();
     case 'titan': return titan();
     case 'nudges': return nudgesMock();
+    case 'fresh': return fresh();
     case 'failed': return { ...allFailed('error'), commits: fail(MARKER) };
   }
 }
