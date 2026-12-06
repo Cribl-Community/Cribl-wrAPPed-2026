@@ -1,0 +1,130 @@
+/*
+ * Background visuals (motion brief: "Background visuals"). Decorative and quiet: about 60% opacity,
+ * low on the slide, fading in from the left and out at the right, clear of the dots. Brand colors
+ * only. Build, un-build and loops follow motion.css: final state by default; loops carry `.loop`.
+ */
+.backdrop {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 0;
+  right: 96px;
+  bottom: 6vh;
+  height: 58%;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, var(--c-coal) 18%, var(--c-coal) 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, var(--c-coal) 18%, var(--c-coal) 92%, transparent 100%);
+}
+@media (max-width: 820px) { .backdrop { height: 42%; right: 40px; } }
+
+/* Graphs: a stretched SVG; dots are HTML over it so they stay round. */
+.bd-graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.bd-line, .bd-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bd-line { stroke-width: 3px; }
+.bd-faint { stroke: var(--c-snow); stroke-width: 2px; opacity: 0.45; }
+.bd-glow { stroke-width: 14px; opacity: 0.14; filter: blur(10px); }
+.bd-tip {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--c-snow);
+  box-shadow: 0 0 10px 1px var(--tip), 0 0 22px 4px var(--tip);
+}
+.bd-tip-faint { width: 12px; height: 12px; margin: -6px 0 0 -6px; opacity: 0.6; }
+
+/* One wipe reveals line and fill together, left to right; then the end dot lands and pulses. */
+.bd-wipe { transform-origin: 0 0; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-wipe {
+  transform: scaleX(0);
+  transition: transform var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-wipe { transition: transform var(--dur-wipe) var(--ease-wipe) var(--lead-backdrop); }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-tip {
+  opacity: 0;
+  scale: 0.2;
+  transition: opacity var(--dur-backdrop-exit) var(--ease-exit), scale var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-tip {
+  transition:
+    opacity var(--dur-tip) var(--ease-out) calc(var(--lead-backdrop) + var(--dur-wipe) - var(--dur-tip) / 2),
+    scale var(--dur-tip) var(--ease-pop) calc(var(--lead-backdrop) + var(--dur-wipe) - var(--dur-tip) / 2);
+  animation: bd-pulse var(--bd-pulse) ease-in-out calc(var(--lead-backdrop) + var(--dur-wipe) + var(--dur-tip)) infinite;
+}
+@keyframes bd-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.25; } }
+/* Once built, the whole visual drifts very slowly. */
+[data-slide].in .backdrop { animation: bd-drift var(--bd-drift) ease-in-out calc(var(--lead-backdrop) + var(--dur-wipe)) infinite; }
+@keyframes bd-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--bd-drift-by))); } }
+
+/* Top 5: faint real-volume bars, low on the right, rising one at a time. */
+.backdrop-bars { -webkit-mask-image: none; mask-image: none; inset: auto 4% 0 auto; width: 44%; height: 42%; opacity: 0.4; }
+@media (max-width: 820px) { .backdrop-bars { width: 80%; height: 30%; } }
+.bd-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4%; }
+.bd-bar {
+  position: relative;
+  flex: 1;
+  height: var(--h);
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(to bottom, var(--c), color-mix(in srgb, var(--c) 0%, transparent));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--c) 45%, transparent);
+  transform-origin: bottom;
+  opacity: 0.85;
+}
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-bar {
+  scale: 1 0;
+  transition: scale var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-bar { transition: scale var(--dur-bar) var(--ease-out) calc(var(--lead-backdrop) + var(--i, 0) * var(--stagger-bar)); }
+.bd-bar-tip {
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 12px var(--c), 0 0 28px var(--c);
+}
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-bar-tip {
+  opacity: 0;
+  transition: opacity var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-bar-tip {
+  transition: opacity var(--dur-tip) var(--ease-out) calc(var(--lead-backdrop) + var(--dur-bar));
+  animation: bd-pulse var(--bd-pulse) ease-in-out calc(var(--lead-backdrop) + var(--dur-bar) + var(--dur-tip)) infinite;
+}
+
+/* Hoofprint: prints step in one at a time with a small pop; the last glows and pulses. */
+.bd-hoof {
+  position: absolute;
+  --size: clamp(34px, 4.2vw, 64px);
+  width: var(--size);
+  aspect-ratio: 40 / 44;
+  margin: calc(var(--size) * -0.55) 0 0 calc(var(--size) * -0.5);
+  opacity: var(--fade);
+  transform: rotate(var(--turn));
+  filter: drop-shadow(0 0 6px var(--tip)) drop-shadow(0 0 16px var(--tip));
+}
+.bd-hoof svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-hoof {
+  opacity: 0;
+  transform: rotate(var(--turn)) scale(0.6);
+  transition: opacity var(--dur-backdrop-exit) var(--ease-exit), transform var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-hoof {
+  transition:
+    opacity var(--dur-hoof) var(--ease-out) calc(var(--lead-backdrop) + var(--i, 0) * var(--stagger-hoof)),
+    transform var(--dur-hoof) var(--ease-pop) calc(var(--lead-backdrop) + var(--i, 0) * var(--stagger-hoof));
+}
+[data-slide].in .bd-hoof-last {
+  animation: bd-hoof-pulse var(--bd-pulse) ease-in-out calc(var(--lead-backdrop) + var(--i, 0) * var(--stagger-hoof) + var(--dur-hoof)) infinite;
+}
+@keyframes bd-hoof-pulse {
+  0%, 100% { filter: drop-shadow(0 0 6px var(--tip)) drop-shadow(0 0 16px var(--tip)); }
+  50% { filter: drop-shadow(0 0 10px var(--tip)) drop-shadow(0 0 30px var(--tip)); }
+}
+
+/* Reduced motion: finished and still. Loops are already stopped by `.loop` in motion.css. */
+[data-motion="reduced"] :is(.bd-wipe, .bd-tip, .bd-bar, .bd-bar-tip, .bd-hoof) { transition: none !important; }

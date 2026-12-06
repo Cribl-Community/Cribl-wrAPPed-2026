@@ -8,6 +8,12 @@ import NotEnough from './story/NotEnough';
 import Shell from './story/Shell';
 import { buildStory } from './story/model';
 import type { SlideSpec, Story } from './story/model';
+import Cover from './story/slides/Cover';
+import Hoofprint from './story/slides/Hoofprint';
+import Ingested from './story/slides/Ingested';
+import Reduced from './story/slides/Reduced';
+import Top from './story/slides/Top';
+import type { StoryOk } from './story/slides/slide';
 
 type View =
   | { kind: 'starting' }
@@ -36,12 +42,8 @@ function nextView(prev: View, s: BootState): View {
 
 const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan'] as const;
 
-// Placeholder titles until the real slides land (Tasks 19+).
+// Placeholder titles until the remaining slides land (Tasks 21+).
 const STAT_TITLES: Record<string, string> = {
-  ingested: 'Ingested',
-  reduced: 'Reduced',
-  top: 'Top 5 busiest',
-  hoofprint: 'Your hoofprint',
   built: 'What you built',
   search: 'Search & Lake',
   ai: 'AI assistant',
@@ -56,12 +58,22 @@ function titleOf(s: SlideSpec): string {
   return STAT_TITLES[s.id] ?? s.id;
 }
 
-/** Placeholder slide content until the real slides land: a heading per slide. */
+/** Placeholder slide content until the remaining slides land: a heading per slide. */
 function placeholderSlide(s: SlideSpec, headingId: string) {
-  return s.id === 'cover'
-    ? <h1 id={headingId}>Your {YEAR} in this workspace</h1>
-    : <h2 id={headingId}>{titleOf(s)}</h2>;
+  return <h2 id={headingId}>{titleOf(s)}</h2>;
 }
+
+/** One slide's content: the real slide where it exists, else the placeholder. */
+const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
+  switch (s.id) {
+    case 'cover': return <Cover story={story} headingId={headingId} />;
+    case 'ingested': return <Ingested story={story} headingId={headingId} />;
+    case 'reduced': return <Reduced story={story} headingId={headingId} />;
+    case 'top': return <Top story={story} headingId={headingId} />;
+    case 'hoofprint': return <Hoofprint story={story} headingId={headingId} />;
+    default: return placeholderSlide(s, headingId);
+  }
+};
 
 export default function App({ deps }: { deps?: BootDeps }) {
   const [view, setView] = useState<View>({ kind: 'starting' });
@@ -91,5 +103,5 @@ export default function App({ deps }: { deps?: BootDeps }) {
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
   if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} waiting={view.waiting} details={view.details} />;
   if (view.story.kind === 'not-enough') return <NotEnough permissionsNote={view.story.permissionsNote} />;
-  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={placeholderSlide} />;
+  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={slideRenderer(view.story)} />;
 }

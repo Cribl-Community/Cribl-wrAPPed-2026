@@ -14,7 +14,8 @@ import type { Override } from '../test/helpers/fakeCribl';
 import { fakeKv } from '../test/helpers/fakeKv';
 
 const LOADING = 'Wrapping your 2026';
-const COVER = 'Your 2026 in this workspace';
+// No Cloud workspace in tests (CRIBL_API_URL is unset), so the cover heading has no workspace line.
+const COVER = 'Your 2026';
 const SLOW = 'The first visit takes a minute or two while we add up your year. After that we save a snapshot, so it opens instantly.';
 
 /**

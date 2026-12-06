@@ -39,6 +39,28 @@
 
   /* The whole slide is settled by then */
   --build-budget: 2500ms;
+
+  /* Slide blocks: eyebrows, stats and list rows (brief: "Eyebrow", "Stat grid", "Lists") */
+  --step-gap: 200ms;       /* order within a slide: each step starts 150–250 ms after the last began */
+  --rise-block: 16px;      /* eyebrows and stats fade up this far */
+  --stagger-stat: 80ms;
+  --dur-row: 550ms;        /* a list row sliding in (brief: 500–600 ms) */
+  --shift-row: -16px;
+  --stagger-row: 70ms;
+
+  /* Background visuals (brief: "Background visuals") */
+  --ease-wipe: cubic-bezier(.45, .05, .25, 1);
+  --dur-wipe: 2200ms;      /* one left-to-right wipe reveals line and fill */
+  --lead-backdrop: 250ms;
+  --dur-tip: 500ms;        /* the end dot lands */
+  --bd-pulse: 2.4s;        /* end dot pulse, to 1.25x */
+  --bd-drift: 9s;          /* the finished visual drifts 10 px */
+  --bd-drift-by: 10px;
+  --dur-bar: 1100ms;
+  --stagger-bar: 140ms;
+  --dur-hoof: 550ms;
+  --stagger-hoof: 170ms;
+  --dur-backdrop-exit: 300ms; /* un-builds with the rest of the slide */
 }
 
 /*

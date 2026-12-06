@@ -47,6 +47,11 @@
   --grad-brand: linear-gradient(90deg, var(--c-cyan), var(--c-violet), var(--c-kumquat), var(--c-lime));
   /* Default sheen for gradient display text (titles, big numbers); a slide may set --grad instead */
   --grad-sheen: linear-gradient(100deg, var(--c-cyan), var(--c-violet-text), var(--c-cyan));
+  /* Per-slide display gradients (from the prototype), with text-safe violet and kumquat */
+  --grad-year-text: linear-gradient(100deg, var(--c-cyan), var(--c-violet-text), var(--c-kumquat-text), var(--c-lime), var(--c-cyan));
+  --grad-teal-text: linear-gradient(100deg, var(--c-cyan), var(--c-teal), var(--c-violet-soft), var(--c-cyan));
+  --grad-violet-text: linear-gradient(100deg, var(--c-violet-soft), var(--c-violet-text), var(--c-cyan), var(--c-violet-soft));
+  --grad-cyan-text: linear-gradient(100deg, var(--c-cyan), var(--c-lime), var(--c-teal), var(--c-cyan));
 
   /*
    * Highlight words in body lines: an edge and a mid stop, swept by the sheen. Every stop meets

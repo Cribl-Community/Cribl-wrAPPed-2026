@@ -1,0 +1,155 @@
+/*
+ * Story slides (cover and stat slides). Dark only; colors from tokens.css, timings from motion.css.
+ * Motion follows motion.css: the final state is the default, hidden or offset only under
+ * `[data-slide]:not(.in)` with motion on; builds key off `.in`; loops carry `.loop` so pause
+ * freezes them and reduced motion never starts them.
+ */
+
+/* ---- Layout: one viewport per slide, clear of the dots (right) and the controls (bottom) ---- */
+.story .slide:has(> .s) { display: block; padding: 0; }
+.s {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10vh 10vw;
+  /* The primitives' own leads, captured here so each step can add to them. */
+  --lw0: var(--lead-word);
+  --ll0: var(--lead-letter);
+  --ld0: var(--lead-digit);
+}
+.s-inner { position: relative; z-index: 2; max-width: 1100px; max-height: 100%; }
+.s-inner-wide { max-width: none; width: 100%; }
+@media (max-width: 820px) {
+  .s { padding: 72px 56px 80px 24px; }
+}
+
+/* Resets the placeholder heading style in base.css for real slides. */
+.slide .s :is(h1, h2, h3) { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; }
+.slide .s .eyebrow {
+  margin: 0 0 18px;
+  font: 600 clamp(13px, 1.2vw, 16px)/1.2 var(--font-accent);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--c-teal);
+}
+.s .lede { margin: 20px 0 0; max-width: 34ch; font-size: clamp(18px, 2vw, 28px); line-height: 1.35; color: var(--text); }
+.s .note { margin: 18px 0 0; max-width: 70ch; font-size: clamp(14px, 1.2vw, 17px); color: var(--text-soft); }
+
+/* ---- Build order (motion brief): eyebrow → hero → body → supporting ---- */
+.s-step {
+  --lead-word: calc(var(--lw0) + var(--s, 0) * var(--step-gap));
+  --lead-letter: calc(var(--ll0) + var(--s, 0) * var(--step-gap));
+  --lead-digit: calc(var(--ld0) + var(--s, 0) * var(--step-gap));
+}
+/* Blocks (eyebrows, notes, stats) fade up; list rows slide in from the left. */
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .s-rise {
+  opacity: 0;
+  transform: translateY(var(--rise-block));
+  transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit);
+}
+[data-slide].in .s-rise {
+  transition:
+    opacity var(--dur-block) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-stat)),
+    transform var(--dur-block) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-stat));
+}
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .s-row {
+  opacity: 0;
+  transform: translateX(var(--shift-row));
+  transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit);
+}
+[data-slide].in .s-row {
+  transition:
+    opacity var(--dur-row) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-row)),
+    transform var(--dur-row) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-row));
+}
+[data-motion="reduced"] :is(.s-rise, .s-row) { transition: none !important; }
+
+/* ---- Body text over a backdrop gets a soft dark shadow. Highlight words are see-through, so they
+   keep their glyph-shaped drop-shadow (motion.css) and no text-shadow. ---- */
+.s :is(.lede, .note, .s-stat-l, .s-stat-sub, .s-row) {
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--c-coal) 90%, transparent), 0 0 4px color-mix(in srgb, var(--c-coal) 80%, transparent);
+}
+.s .m-hl, .s .m-hl * { text-shadow: none; }
+
+/* ---- Big numbers ---- */
+.s-big {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  font: 800 clamp(88px, min(25vw, 36vh), 380px)/0.85 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+}
+.s-big .m-num { letter-spacing: 0; }
+.s-unit { margin-left: 0.15em; font-size: 0.42em; letter-spacing: -0.01em; color: var(--text-strong); }
+
+/* ---- Cover ---- */
+.s-cover-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.s-cover-title > span { display: block; }
+.s-cover-your { font-size: clamp(36px, 5vw, 72px); }
+.s-cover-year {
+  --grad: var(--grad-year-text);
+  margin: 0.02em 0 0.06em -0.04em;
+  font-size: clamp(104px, min(26vw, 40vh), 380px);
+  letter-spacing: -0.05em;
+}
+.s-cover-ws { font-size: clamp(28px, 4.4vw, 64px); }
+
+/* ---- Per-slide gradients and accents ---- */
+.s-ingested { --grad: var(--grad-teal-text); }
+.s-reduced .s-big { color: var(--c-violet-soft); }
+.s-hoofprint .s-stat:nth-child(odd) .s-stat-n { color: var(--text-strong); }
+.s-hoofprint .s-stat:nth-child(even) .s-stat-n { color: var(--c-cyan); }
+
+/* ---- Top 5: slightly larger list text, using the full width ---- */
+.s-top .s-inner { max-width: 1240px; overflow-y: auto; }
+.s-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 6vw; margin-top: 12px; }
+.slide .s .s-top-title {
+  margin: 0 0 4px;
+  font: 600 clamp(14px, 1.2vw, 17px)/1.2 var(--font-accent);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.s-top-list { list-style: none; margin: 0; padding: 0; }
+.s-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: clamp(10px, 1.8vh, 16px) 0;
+  border-bottom: 1px solid var(--track);
+  font-size: clamp(18px, 1.9vw, 28px);
+}
+.s-row-rank { min-width: 1ch; font-weight: 800; color: var(--c-kumquat-text); }
+.s-row-id { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-strong); }
+.s-row-v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-sea-smoke); }
+
+/* ---- Hoofprint: four extra-large numbers across the full width ---- */
+.s-stats {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 3vw;
+}
+.s-stat p { margin: 0; }
+/* A column is about 80vw / 4 wide (20vw on a phone's 2 × 2: 40vw each); a digit is about 0.62em. */
+.s-stat-n { font: 800 clamp(40px, min(9vw, 20vh, calc(30vw / var(--len, 3))), 240px)/0.88 var(--font-display); letter-spacing: -0.03em; }
+.s-stat-l { margin-top: 12px !important; font-size: clamp(15px, 1.4vw, 20px); font-weight: 500; color: var(--text); }
+.s-stat-sub { margin-top: 4px !important; font-size: 14px; color: var(--c-sea-smoke); }
+@media (max-width: 820px) {
+  .s-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-stat-n { font-size: clamp(32px, min(15vw, 14vh, calc(56vw / var(--len, 3))), 120px); }
+}
