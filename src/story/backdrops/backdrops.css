@@ -256,3 +256,37 @@
 
 /* Reduced motion: finished and still. Their loops are already stopped by `.loop` in motion.css. */
 [data-motion="reduced"] :is(.bd-gear-in, .bd-mag, .bd-robot-bot, .bd-robot-bubble) { transition: none !important; }
+
+/* Still to explore: an outline rocket (kumquat, cyan flame) low on the right, tilted toward the top
+   right, in the band. It lifts in from below; then it hovers, the flame flickers, puffs drift away
+   and faint star streaks pass by, all only while the slide is shown. */
+.backdrop-rocket { left: auto; right: 0; width: 40%; opacity: 0.6; -webkit-mask-image: none; mask-image: none; }
+.bd-rocket { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bd-rocket-line { fill: none; stroke: var(--c-kumquat); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
+.bd-rocket-glow { stroke-width: 18px; opacity: 0.15; filter: blur(8px); }
+.bd-rocket-fire { fill: var(--c-cyan); fill-opacity: 0.85; }
+.bd-rocket-core { fill: var(--c-snow); fill-opacity: 0.7; }
+.bd-rocket-window { fill: var(--c-cyan); fill-opacity: 0.8; }
+.bd-rocket-puff { fill: var(--c-cyan); fill-opacity: 0.35; transform-box: fill-box; transform-origin: center; }
+.bd-rocket-streak { stroke: var(--c-snow); stroke-opacity: 0.35; stroke-width: 3px; stroke-linecap: round; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-rocket-ship {
+  opacity: 0;
+  translate: -60px 120px;
+  transition: opacity var(--dur-backdrop-exit) var(--ease-exit), translate var(--dur-backdrop-exit) var(--ease-exit);
+}
+[data-slide].in .bd-rocket-ship {
+  transition: opacity var(--dur-block) var(--ease-out) var(--lead-backdrop), translate var(--dur-rocket-in) var(--ease-out) var(--lead-backdrop);
+}
+.bd-rocket-hover { animation: bd-rocket-hover var(--bd-hover) ease-in-out infinite; }
+.bd-rocket-flame { transform-box: fill-box; transform-origin: 50% 0; animation: bd-rocket-flicker var(--bd-flicker) ease-in-out infinite alternate; }
+.bd-rocket-puff { opacity: 0; animation: bd-rocket-puff var(--bd-puff) ease-out calc(var(--i, 0) * var(--stagger-puff)) infinite; }
+.bd-rocket-streak { opacity: 0; animation: bd-rocket-streak var(--bd-streak) linear var(--d, 0ms) infinite; }
+:is(.bd-rocket-hover, .bd-rocket-flame, .bd-rocket-puff, .bd-rocket-streak) { animation-play-state: paused; }
+[data-slide].in :is(.bd-rocket-hover, .bd-rocket-flame, .bd-rocket-puff, .bd-rocket-streak) { animation-play-state: running; }
+/* Reduced motion never starts the loops (`.loop`), so the puffs and streaks show still and faint. */
+[data-motion="reduced"] :is(.bd-rocket-puff, .bd-rocket-streak) { opacity: 0.4; }
+[data-motion="reduced"] .bd-rocket-ship { transition: none !important; }
+@keyframes bd-rocket-hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes bd-rocket-flicker { from { scale: 1 0.85; } to { scale: 1.06 1.1; } }
+@keyframes bd-rocket-puff { 0% { opacity: 0.8; translate: 0 0; scale: 0.6; } 100% { opacity: 0; translate: 0 60px; scale: var(--rocket-puff-to); } }
+@keyframes bd-rocket-streak { 0% { opacity: 0; translate: 40px -40px; } 20% { opacity: 1; } 100% { opacity: 0; translate: -80px 80px; } }

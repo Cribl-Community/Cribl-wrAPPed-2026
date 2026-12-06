@@ -292,3 +292,181 @@
 .nudge a:hover { text-decoration-thickness: 2px; }
 .nudge a:focus-visible { outline: 2px solid var(--c-kumquat-text); outline-offset: 3px; border-radius: 2px; }
 .nudge-arrow { margin-left: 6px; color: var(--c-kumquat-text); }
+
+/* ---- Still to explore: a two-column list of products, each with a Docs pill; kumquat, never red ---- */
+.s-explore { --grad: var(--grad-kumquat-text); }
+.s-explore-hero {
+  margin: 0 0 clamp(12px, 2.4vh, 28px);
+  font: 800 clamp(36px, min(5.4vw, 8vh), 96px)/0.95 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.s-explore-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vh, 14px) 2vw;
+}
+/* A row (it builds like the Top 5 rows) in a soft kumquat frame. */
+.s-explore .s-explore-item {
+  align-items: center;
+  gap: 16px;
+  padding: clamp(8px, 1.4vh, 14px) 18px;
+  border: 1px solid color-mix(in srgb, var(--c-kumquat) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c-coal) 55%, transparent);
+  font-size: inherit;
+}
+.s-explore-text { flex: 1; min-width: 0; }
+.s-explore-name { display: block; font: 700 clamp(16px, min(1.5vw, 2.6vh), 22px)/1.2 var(--font-accent); color: var(--text-strong); }
+.s-explore-line { display: block; margin-top: 3px; font-size: clamp(13px, min(1.1vw, 2vh), 16px); line-height: 1.35; color: var(--c-sea-smoke); }
+.s-explore-win { color: var(--text-soft); white-space: nowrap; }
+.s-explore-docs {
+  flex: none;
+  padding: 7px 16px;
+  border: 1.5px solid var(--c-kumquat-text);
+  border-radius: 999px;
+  font: 600 clamp(14px, 1.1vw, 16px)/1.2 var(--font-accent);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text-strong);
+}
+.s-explore-docs:hover { background: color-mix(in srgb, var(--c-kumquat) 22%, transparent); }
+.s-explore-docs:focus-visible { outline: 2px solid var(--c-kumquat-text); outline-offset: 3px; }
+.s-explore-arrow { color: var(--c-kumquat-text); }
+@media (max-width: 820px) { .s-explore-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Drumroll: the question huge in violet, the cue with bouncing dots, the silhouette beside ---- */
+.s-drumroll { --grad: var(--grad-violet-text); }
+.s-drumroll-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(44px, min(6.4vw, 12vh), 150px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.s-drumroll .lede { margin-top: clamp(14px, 3vh, 32px); }
+.s-drumroll-cue {
+  margin: clamp(14px, 3vh, 32px) 0 0;
+  font: 600 clamp(18px, 1.8vw, 26px)/1.2 var(--font-accent);
+  color: var(--c-violet-soft);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--c-coal) 90%, transparent);
+}
+.s-drumroll-dots i { display: inline-block; font-style: normal; animation: drumroll-dot var(--drum-dot) ease-in-out infinite; }
+.s-drumroll-dots i:nth-child(2) { animation-delay: var(--drum-dot-gap); }
+.s-drumroll-dots i:nth-child(3) { animation-delay: calc(2 * var(--drum-dot-gap)); }
+/* The dots bounce only while the slide is shown. */
+[data-slide]:not(.in) .s-drumroll-dots i { animation-play-state: paused; }
+@keyframes drumroll-dot { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -0.35em; } }
+
+/* Drumroll and recap: Ian starts at the click (`.arriving`), so the silhouette cross-fades with the
+   last callout's Ian, and the costumed Ian with the silhouette (motion.css --ian-xfade-at). */
+.s-drumroll.s-ian .ian-spot, .s-recap.s-ian .ian-spot { --ian-at: var(--ian-xfade-at); }
+
+/* ---- Closing recap (the reveal): the name in the archetype's colors, level, line, trail, spots, badges ---- */
+.s.s-recap { padding-top: 7vh; padding-bottom: 9vh; }
+.s-recap { --recap-w: calc(100vw - 80px); }
+@media (min-width: 821px) and (min-height: 501px) {
+.s-recap { --recap-w: calc(90vw - var(--ian-right) - var(--ian-w) - var(--ian-gap)); }
+}
+.s-recap-teal { --grad: var(--grad-teal-text); --accent: var(--c-teal); --accent-text: var(--c-teal); }
+.s-recap-cyan { --grad: var(--grad-cyan-text); --accent: var(--c-cyan); --accent-text: var(--c-cyan); }
+.s-recap-violet { --grad: var(--grad-violet-text); --accent: var(--c-violet); --accent-text: var(--c-violet-soft); }
+.s-recap-lime { --grad: var(--grad-lime-text); --accent: var(--c-lime); --accent-text: var(--c-lime); }
+.s-recap-kumquat { --grad: var(--grad-kumquat-text); --accent: var(--c-kumquat); --accent-text: var(--c-kumquat-text); }
+.slide .s.s-recap .eyebrow { margin-bottom: clamp(6px, 1.4vh, 14px); }
+.s-recap-title > span { display: block; }
+.s-recap-you { font: 600 clamp(18px, min(1.8vw, 3vh), 28px)/1.2 var(--font-accent); color: var(--text); }
+/* The name never breaks inside a word: its size comes from the longest word and the copy column. */
+.s-recap-name {
+  margin-top: 4px;
+  font: 800 clamp(40px, min(calc(var(--recap-w) / (var(--len, 9) * 0.66)), 10vh), 128px)/0.95 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.s .s-recap-level { margin: clamp(6px, 1.2vh, 12px) 0 0; font: 700 clamp(20px, min(2.2vw, 3.6vh), 38px)/1.2 var(--font-accent); color: var(--text-strong); }
+.s .s-recap-line { margin: clamp(6px, 1.2vh, 12px) 0 0; max-width: 46ch; font-size: clamp(16px, min(1.5vw, 2.6vh), 24px); line-height: 1.35; color: var(--text); }
+.s .s-recap-start { margin: clamp(6px, 1.2vh, 12px) 0 0; font: 700 clamp(18px, min(1.8vw, 3vh), 28px)/1.2 var(--font-accent); color: var(--accent-text); }
+.s .s-recap-next { margin: clamp(4px, 0.8vh, 8px) 0 0; font: 500 clamp(15px, min(1.2vw, 2.2vh), 19px)/1.3 var(--font-accent); color: var(--text-soft); }
+/* "Level N" pops in about 1.1 s into the build (motion brief). */
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .s-recap-level {
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity var(--dur-exit) var(--ease-exit), scale var(--dur-exit) var(--ease-exit);
+}
+.s-recap-level { transform-origin: 0 50%; }
+[data-slide].in .s-recap-level {
+  transition:
+    opacity var(--dur-block) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--recap-level-extra)),
+    scale var(--dur-pop) var(--ease-pop) calc(var(--s, 0) * var(--step-gap) + var(--recap-level-extra));
+}
+
+/* The trail: reached stops lit in the archetype's color, the next stop an outline that pulses. */
+.trail { list-style: none; display: flex; flex-wrap: wrap; align-items: center; margin: clamp(10px, 2vh, 20px) 0 0; padding: 0; }
+.s .trail-stop {
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  font: 600 clamp(15px, min(1.3vw, 2.4vh), 20px)/1.2 var(--font-accent);
+  color: var(--text-strong);
+}
+.trail-stop + .trail-stop::before { content: ""; width: clamp(20px, 2.4vw, 40px); height: 3px; margin: 0 10px 0 2px; border-radius: 2px; background: var(--accent); }
+.s .trail-next { color: var(--text-soft); }
+.trail-stop + .trail-next::before { background: var(--track); }
+.trail-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.trail-next .trail-dot { background: transparent; border: 2px solid var(--text-soft); box-shadow: none; animation: trail-pulse var(--bd-pulse) ease-in-out infinite; }
+[data-slide]:not(.in) .trail-next .trail-dot { animation-play-state: paused; }
+@keyframes trail-pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+/* Bright spots: up to three numbers in a row, under a hairline. Plain fades: the name is the hero. */
+.s-recap-spots {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: 12px clamp(24px, 4vw, 72px);
+  margin: clamp(10px, 2.2vh, 24px) 0 0;
+  padding: clamp(10px, 2vh, 20px) 0 0;
+  border-top: 1px solid var(--track);
+}
+.s-recap-spot { display: flex; flex-direction: column; }
+.s-recap-spot-n {
+  font: 800 clamp(30px, min(4vw, 6vh), 80px)/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+.s-recap-unit { margin-left: 0.12em; font-size: 0.55em; color: var(--accent-text); }
+.s-recap-spot-l { margin-top: 4px; font: 600 clamp(14px, min(1.15vw, 2.1vh), 17px)/1.3 var(--font-accent); color: var(--text); }
+.s-recap-spot-w { font-weight: 500; color: var(--text-soft); }
+
+/* Callout badges: names only, as outlined chips in the archetype's color. */
+.s-recap-badges { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: clamp(10px, 2.2vh, 24px) 0 0; padding: 0; }
+.s-recap-badge {
+  padding: clamp(4px, 0.7vh, 7px) 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-coal) 45%, transparent);
+  font: 600 clamp(13px, min(1vw, 1.9vh), 16px)/1.2 var(--font-accent);
+  color: var(--text-strong);
+}
+
+/*
+ * The Share slot appears only once the recap has built: hidden (and so not focusable or
+ * clickable) until `.in`, then shown after the last step. Visible by default, so reduced motion
+ * and a slide outside the story show it at once.
+ */
+.s-recap-share { margin-top: clamp(12px, 2.4vh, 28px); }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .s-recap-share {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-exit) var(--ease-exit), visibility 0s linear var(--dur-exit);
+}
+[data-slide].in .s-recap-share {
+  transition: opacity var(--dur-block) var(--ease-out) var(--recap-share-at), visibility 0s linear var(--recap-share-at);
+}
+[data-motion="reduced"] :is(.s-recap-level, .s-recap-share) { transition: none !important; }

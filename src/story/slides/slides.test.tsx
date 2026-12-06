@@ -6,8 +6,11 @@ import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
 import { callouts } from '../../rules/callouts';
 import type { CalloutId } from '../../rules/callouts';
-import { CALLOUT_NAMES } from '../../art/costumes';
-import { CALLOUT_ROTATION } from '../../bg/palette';
+import { CALLOUT_NAMES, ianLabel } from '../../art/costumes';
+import { ARCHETYPE_PALETTE, CALLOUT_ROTATION, slidePalette } from '../../bg/palette';
+import { RUNGS } from '../../rules/archetype';
+import type { ArchetypeResult } from '../../rules/archetype';
+import type { ExploreItem } from '../../rules/explore';
 import type { WrappedStats } from '../../data/types';
 import { DAY, YEAR_START } from '../../config';
 import { buildStory } from '../model';
@@ -16,13 +19,19 @@ import type { Story } from '../model';
 import GrowthGraph from '../backdrops/GrowthGraph';
 import RankBars from '../backdrops/RankBars';
 import SavedGraph from '../backdrops/SavedGraph';
+import Trail from '../Trail';
 import Ai from './Ai';
 import Built from './Built';
 import Callout from './Callout';
 import Cover from './Cover';
+import Drumroll, { DRUMROLL_HEADING_ID } from './Drumroll';
+import Explore from './Explore';
+import { exploreWindow } from './window';
 import Hoofprint from './Hoofprint';
 import Ingested from './Ingested';
 import Products from './Products';
+import Recap from './Recap';
+import { nextStopText } from './recapText';
 import Reduced from './Reduced';
 import Search from './Search';
 import Top from './Top';
@@ -265,7 +274,7 @@ describe('Hoofprint', () => {
 });
 
 describe('every slide carries its heading id', () => {
-  it.each([Cover, Ingested, Reduced, Top, Hoofprint, Built, Search, Ai, Products])('%o', (C) => {
+  it.each([Cover, Ingested, Reduced, Top, Hoofprint, Built, Search, Ai, Products, Recap])('%o', (C) => {
     const { container } = render(<C story={story()} headingId="slide-x-title" />);
     expect(container.querySelector('#slide-x-title')?.tagName).toMatch(/^H[12]$/);
   });
@@ -630,7 +639,7 @@ describe('art band (ruling R30: background art never sits behind text)', () => {
 
   it('art slides pad their content clear of the band and the drift', () => {
     expect(rule(slidesCss, '.s.s-art')).toMatch(/padding-bottom: calc\(var\(--art-band\) \+ var\(--bd-drift-by\)\);/);
-    for (const C of [Built, Search, Ai]) {
+    for (const C of [Built, Search, Ai, ExploreAll]) {
       const { container, unmount } = render(<C story={story()} headingId="h" />);
       expect(container.querySelector('.s')?.classList.contains('s-art')).toBe(true);
       expect(container.querySelector('.backdrop')?.classList.contains('backdrop-band')).toBe(true);
@@ -645,7 +654,7 @@ describe('art band (ruling R30: background art never sits behind text)', () => {
     expect(band).toMatch(/height: var\(--art-band\);/);
     expect(rule(bdCss, '.backdrop-band svg')).toMatch(/overflow: hidden;/);
     // No band backdrop sets its own height or top, which would let it leave the band.
-    for (const sel of ['.backdrop-gears', '.backdrop-mag', '.backdrop-robot']) {
+    for (const sel of ['.backdrop-gears', '.backdrop-mag', '.backdrop-robot', '.backdrop-rocket']) {
       expect(rule(bdCss, sel), sel).not.toMatch(/(^|[;\s])(height|top|inset):/);
     }
     // The gears' SVG is 1.5 bands tall with half below the slide: its top is the band's top.
@@ -853,5 +862,321 @@ describe('Callout pages', () => {
     // All twelve, in the spec table's order.
     expect(callouts(mockStats('titan')).map((c) => c.id)).toEqual(ids);
     expect(all.slides.filter((x) => x.id.startsWith('callout-')).map((x) => x.id)).toEqual(ids.map((i) => `callout-${i}`));
+  });
+});
+
+/** Every Still to explore item the rules can show, in spec order (built from the real rules' copy). */
+const ALL_EXPLORE: ExploreItem[] = [
+  { id: 'search', name: 'Cribl Search', line: 'Search your data where it lives, without moving it first.', docs: 'https://docs.cribl.io/search/', learn: 'https://cribl.io/products/search/', windowDays: 12 },
+  { id: 'edge', name: 'Cribl Edge', line: 'Collect and shape data right on your hosts, at the edge.', docs: 'https://docs.cribl.io/edge/', learn: 'https://cribl.io/products/edge/' },
+  { id: 'lake', name: 'Cribl Lake and Lakehouse engines', line: 'Keep full-fidelity data cheaply, and search it fast with a Lakehouse engine.', docs: 'https://docs.cribl.io/lake/', learn: 'https://cribl.io/products/lake/', windowDays: 30 },
+  { id: 'apps', name: 'Cribl Apps', line: 'Add apps built for Cribl, right inside your workspace.', docs: 'https://docs.cribl.io/apps/', learn: 'https://cribl.io/products/apps/', windowDays: 30 },
+  { id: 'guard', name: 'Cribl Guard', line: 'Find and mask sensitive data before it lands anywhere.', docs: 'https://docs.cribl.io/stream/guard-function/#guard', learn: 'https://cribl.io/resources/op/cribl-guard/' },
+  { id: 'detect', name: 'Cribl Detect', line: 'Turn your data into detections without another tool.', docs: 'https://docs.cribl.io/detect/', learn: 'https://cribl.io/products/detect/' },
+  { id: 'streamai', name: 'Cribl Stream AI', line: 'Let AI help build and tune your pipelines.', docs: 'https://docs.cribl.io/stream-ai/', learn: 'https://cribl.io/products/streamai/' },
+];
+
+/** Explore with all seven items, shaped like the other slides (for the shared checks). */
+function ExploreAll(p: { story: StoryOk; headingId: string }) {
+  return <Explore {...p} items={ALL_EXPLORE} />;
+}
+
+describe('Still to explore', () => {
+  it('shows each item\'s name and line, with a Docs link that opens in a new tab', () => {
+    const { container } = render(<ExploreAll story={story()} headingId="h" />);
+    const rows = [...container.querySelectorAll('.s-explore-item')];
+    expect(rows).toHaveLength(7);
+    ALL_EXPLORE.forEach((item, i) => {
+      const row = rows[i] as HTMLElement;
+      expect(row.querySelector('.s-explore-name')?.textContent).toBe(item.name);
+      expect(row.querySelector('.s-explore-line')?.textContent).toContain(item.line);
+      const links = row.querySelectorAll('a');
+      expect(links).toHaveLength(1); // Docs only (owner, 2026-12-05)
+      const a = links[0]!;
+      expect(a.getAttribute('href')).toBe(item.docs);
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toBe('noopener');
+      expect([...a.querySelectorAll('.sr-only')].at(-1)?.textContent).toBe(' (opens in a new tab)');
+      // Seven links all reading "Docs" would be ambiguous: each names its product to screen readers.
+      expect(a.textContent).toContain(`${item.name} Docs`);
+    });
+  });
+
+  it('adds "(last N days)" only when the window is under 30 days', () => {
+    expect(exploreWindow(ALL_EXPLORE[0]!)).toBe('(last 12 days)');
+    expect(exploreWindow(ALL_EXPLORE[2]!)).toBeUndefined();
+    expect(exploreWindow(ALL_EXPLORE[1]!)).toBeUndefined();
+    const { container } = render(<ExploreAll story={story()} headingId="h" />);
+    const wins = [...container.querySelectorAll('.s-explore-win')].map((n) => n.textContent);
+    expect(wins).toEqual([' (last 12 days)']);
+    expect(container.querySelectorAll('.s-explore-item')[0]?.querySelector('.s-explore-line')?.textContent)
+      .toBe('Search your data where it lives, without moving it first. (last 12 days)');
+  });
+
+  it('heads the slide "Still to explore" and draws the rocket in the band, hidden, with every moving part a loop', () => {
+    const { container } = render(<ExploreAll story={story()} headingId="h" />);
+    expect(container.querySelector('#h')?.textContent).toBe('Still to explore');
+    const bd = container.querySelector('.backdrop-rocket');
+    expect(bd?.getAttribute('aria-hidden')).toBe('true');
+    expect(bd?.classList.contains('backdrop-band')).toBe(true);
+    // The container drifts too (backdrops.css), so it is a loop like the other backdrops.
+    expect(bd?.classList.contains('loop')).toBe(true);
+    for (const sel of ['.bd-rocket-hover', '.bd-rocket-flame', '.bd-rocket-puff', '.bd-rocket-streak']) {
+      const parts = container.querySelectorAll(sel);
+      expect(parts.length, sel).toBeGreaterThan(0);
+      parts.forEach((n) => expect(n.classList.contains('loop'), sel).toBe(true));
+    }
+  });
+
+  it('is kumquat, never red, its text passes 4.5:1 at L=0.03, and the art uses tokens only', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const bd = readFileSync('src/story/backdrops/backdrops.css', 'utf8');
+    const explore = css.slice(css.indexOf('/* ---- Still to explore'), css.indexOf('/* ---- Drumroll'));
+    const rocket = bd.slice(bd.indexOf('/* Still to explore'));
+    for (const block of [explore, rocket].map((b) => b.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+      expect(block).not.toMatch(/\bred\b|#f00\b|#ff0000/i);
+      expect(block).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    }
+    expect(readFileSync('src/story/backdrops/Rocket.tsx', 'utf8')).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    for (const t of ['--c-sea-smoke', '--text-soft', '--text-strong', '--c-kumquat-text']) {
+      expect(contrastOnLuminance(tokens(t), TEXT_ZONE_CEILING), t).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('seven items fit at 1280×720: two columns above the art band', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    expect(css).toMatch(/\.s-explore-list \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    // Content height at 1280×720: 720 − 8vh top − (18vh band + 10 px drift) = 522 px. Eyebrow about
+    // 34, hero 0.95 × 8vh (55) + 17, then four rows of name, two lines and padding (about 82) with gaps.
+    const h = 720;
+    const content = h - 0.08 * h - (0.18 * h + 10);
+    const rows = 4 * (22 + 3 + 2 * 18 + 2 * 10 + 2) + 3 * 10;
+    expect(34 + 0.95 * 0.08 * h + 17 + rows).toBeLessThan(content);
+  });
+});
+
+describe('Drumroll', () => {
+  it('› drumroll contains no archetype name', () => {
+    const { container } = render(<Drumroll />);
+    const text = allText(container);
+    for (const r of RUNGS) {
+      expect(text, r.name).not.toContain(r.name);
+      expect(text, r.id).not.toContain(ianLabel(r.id));
+    }
+    expect(text).not.toMatch(/costume|level/i);
+    // Plain Ian as a silhouette: no costume to spoil it.
+    expect(container.querySelector('[data-costume]')?.getAttribute('data-costume')).toBe('plain');
+    expect(container.querySelector('.ian-mono')).not.toBeNull();
+  });
+
+  it('takes no props, so it can never render archetype data', () => {
+    expect(Drumroll.length).toBe(0);
+    // @ts-expect-error The drumroll takes no props (spec: it gives nothing away).
+    const bad = <Drumroll story={story()} />;
+    expect(bad).toBeTruthy();
+  });
+
+  it('carries the heading id Shell labels the section with', () => {
+    const shell = readFileSync('src/story/Shell.tsx', 'utf8');
+    expect(shell).toContain('const headingId = `slide-${s.id}-title`;');
+    expect(DRUMROLL_HEADING_ID).toBe(`slide-${'drumroll'}-title`);
+    const { container } = render(<Drumroll />);
+    expect(container.querySelector(`#${DRUMROLL_HEADING_ID}`)?.tagName).toBe('H2');
+  });
+
+  it('says the spec\'s lines in order, each once, with the dots hidden and looping', () => {
+    const { container } = render(<Drumroll />);
+    expect(screen.getByRole('heading', { level: 2 }).getAttribute('aria-label')).toBe('Who were you this year?');
+    const ps = [...container.querySelectorAll('.s-inner > p')];
+    expect(ps[0]?.textContent).toBe('One more thing…');
+    expect(ps[1]?.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('We added it all up. Your Cribl type is ready.');
+    expect(ps[2]?.textContent?.replace(/\.\.\.$/, '')).toBe('Drumroll, please…');
+    const dots = container.querySelector('.s-drumroll-dots');
+    expect(dots?.getAttribute('aria-hidden')).toBe('true');
+    dots?.querySelectorAll('i').forEach((i) => expect(i.classList.contains('loop')).toBe(true));
+  });
+
+  it('keeps the fixed violet palette whatever the archetype', () => {
+    for (const kind of ['full', 'titan', 'sparse'] as const) {
+      const s = buildStory(mockStats(kind));
+      if (s.kind !== 'story') continue;
+      const i = s.slides.findIndex((x) => x.id === 'drumroll');
+      expect(slidePalette(s.slides, i), kind).toBe('violet');
+    }
+  });
+});
+
+describe('Recap', () => {
+  /** The full story with its archetype (and callouts) replaced. */
+  const withArch = (patch: Partial<ArchetypeResult>, cs?: StoryOk['callouts']): StoryOk => {
+    const s = story();
+    return { ...s, archetype: { ...s.archetype, ...patch }, callouts: cs ?? s.callouts };
+  };
+  const titanStory = (() => {
+    const s = buildStory(mockStats('titan'));
+    if (s.kind !== 'story') throw new Error('expected a story');
+    return s;
+  })();
+
+  it('› recap shows "Level 4", never "of 5"', () => {
+    const { container } = render(<Recap story={withArch({ level: 4 })} headingId="h" />);
+    expect(container.querySelector('.s-recap-level')?.textContent).toBe('Level 4');
+    expect(allText(container)).not.toMatch(/of 5/);
+  });
+
+  it('› badges hidden when no callouts', () => {
+    const { container } = render(<Recap story={withArch({}, [])} headingId="h" />);
+    expect(container.querySelector('.s-recap-badges')).toBeNull();
+  });
+
+  it('› every value 0 shows "Your journey starts here" and no 0', () => {
+    const zero = withArch({ rung: RUNGS[0]!, level: undefined, trail: [], next: undefined, brightSpots: [] }, []);
+    const { container } = render(<Recap story={zero} headingId="h" />);
+    const text = allText(container);
+    expect(text).toContain('Your journey starts here');
+    expect(text).not.toMatch(/\b0\b/);
+    expect(container.querySelector('.s-recap-level')).toBeNull();
+    expect(container.querySelector('.s-recap-spots')).toBeNull();
+    expect(container.querySelector('.s-recap-next')).toBeNull();
+    // The archetype still shows.
+    expect(container.querySelector('#h')?.getAttribute('aria-label')).toBe('You were a… Pipeline Pro');
+  });
+
+  it('leaves out "Your journey starts here" when there is a level or a bright spot', () => {
+    const { container } = render(<Recap story={story()} headingId="h" />);
+    expect(allText(container)).not.toContain('Your journey starts here');
+  });
+
+  it('an empty trail renders nothing, not an empty frame', () => {
+    const { container } = render(<Trail trail={[]} step={0} />);
+    expect(container.innerHTML).toBe('');
+    const r = render(<Recap story={withArch({ trail: [] })} headingId="h" />);
+    expect(r.container.querySelector('.trail')).toBeNull();
+  });
+
+  it('draws the trail: reached stops lit, the next stop named as such and pulsing (a loop)', () => {
+    const trail: ArchetypeResult['trail'] = [{ stop: 'Stream', state: 'reached' }, { stop: 'Search', state: 'reached' }, { stop: 'AI', state: 'next' }];
+    const { container } = render(<Recap story={withArch({ trail })} headingId="h" />);
+    const stops = [...container.querySelectorAll('.trail-stop')];
+    expect(stops.map((n) => n.textContent)).toEqual(['Stream', 'Search', 'AI (next stop)']);
+    expect(stops[2]?.querySelector('.trail-dot')?.classList.contains('loop')).toBe(true);
+    expect(stops[0]?.querySelector('.trail-dot')?.classList.contains('loop')).toBe(false);
+    // The connector into the next stop is faint: its rule out-specifies the lit connector's.
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    expect(css).toMatch(/\.trail-stop \+ \.trail-stop::before \{[^}]*background: var\(--accent\);/);
+    expect(css).toMatch(/\.trail-stop \+ \.trail-next::before \{ background: var\(--track\); \}/);
+    expect(css.indexOf('.trail-stop + .trail-next::before')).toBeGreaterThan(css.indexOf('.trail-stop + .trail-stop::before'));
+  });
+
+  it('invites to the next stop by name, or says the whole trail is walked; hidden when unknown', () => {
+    const tamer = RUNGS.find((r) => r.id === 'tokentamer')!;
+    expect(nextStopText(withArch({ next: tamer }).archetype)).toBe('Next stop: Token Tamer');
+    expect(nextStopText(withArch({ next: 'done' }).archetype)).toBe("You've walked the whole trail");
+    expect(nextStopText(withArch({ next: undefined }).archetype)).toBeUndefined();
+    const r = render(<Recap story={withArch({ next: tamer })} headingId="h" />);
+    expect(r.container.querySelector('.s-recap-next')?.textContent).toBe('Next stop: Token Tamer');
+    r.unmount();
+    const t = render(<Recap story={titanStory} headingId="h" />);
+    expect(t.container.querySelector('.s-recap-next')?.textContent).toBe("You've walked the whole trail");
+    t.unmount();
+    const u = render(<Recap story={withArch({ next: undefined })} headingId="h" />);
+    expect(u.container.querySelector('.s-recap-next')).toBeNull();
+  });
+
+  it('badges show callout names only', () => {
+    const { container } = render(<Recap story={titanStory} headingId="h" />);
+    const badges = [...container.querySelectorAll('.s-recap-badge')].map((n) => n.textContent);
+    expect(badges).toEqual(titanStory.callouts.map((c) => c.name));
+    expect(badges).toHaveLength(12);
+    expect(container.querySelector('.s-recap-badges')?.textContent).not.toMatch(/→|_/);
+  });
+
+  it('shows up to three bright spots, each with its label and a short window', () => {
+    const { container } = render(<Recap story={story(mockStats('sparse'))} headingId="h" />);
+    const spots = [...container.querySelectorAll('.s-recap-spot')];
+    expect(spots.length).toBeGreaterThan(0);
+    expect(spots.length).toBeLessThanOrEqual(3);
+    const t = render(<Recap story={titanStory} headingId="h" />);
+    expect(t.container.querySelectorAll('.s-recap-spot')).toHaveLength(3);
+    const a = titanStory.archetype.brightSpots[0]!;
+    expect(t.container.querySelector('.s-recap-spot')?.textContent).toBe(`${a.value}${a.unit ?? ''}${a.label}${a.window ? ` · ${a.window}` : ''}`);
+  });
+
+  it('reveals the name in the archetype\'s colors with Ian in its costume, entering from the click', () => {
+    for (const r of RUNGS) {
+      const { container, unmount } = render(<Recap story={withArch({ rung: r })} headingId="h" />);
+      expect(container.querySelector('#h')?.getAttribute('aria-label')).toBe(`You were a… ${r.name}`);
+      expect(container.querySelector('.s')?.classList.contains(`s-recap-${ARCHETYPE_PALETTE[r.id]}`)).toBe(true);
+      expect(screen.getByRole('img', { name: ianLabel(r.id) }).getAttribute('data-costume')).toBe(r.id);
+      unmount();
+    }
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    expect(css).toMatch(/\.s-drumroll\.s-ian \.ian-spot, \.s-recap\.s-ian \.ian-spot \{ --ian-at: var\(--ian-xfade-at\); \}/);
+    for (const p of Object.values(ARCHETYPE_PALETTE)) {
+      expect(css, p).toMatch(new RegExp(`\\.s-recap-${p} \\{ --grad: var\\(--grad-${p}-text\\);`));
+    }
+  });
+
+  it('every recap text color passes 4.5:1 at L=0.03', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const texts = [...css.matchAll(/--accent-text: var\((--[\w-]+)\)/g)].map((m) => m[1]!);
+    expect(texts).toHaveLength(5);
+    for (const t of [...texts, '--text', '--text-soft', '--text-strong', '--c-violet-soft']) {
+      expect(contrastOnLuminance(tokens(t), TEXT_ZONE_CEILING), t).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('the Share slot renders only when filled, gets Ian\'s svg, and shows only after the build', () => {
+    const empty = render(<Recap story={story()} headingId="h" />);
+    expect(empty.container.querySelector('.s-recap-share')).toBeNull();
+    expect(empty.container.querySelector('button')).toBeNull();
+    empty.unmount();
+    let got: SVGSVGElement | null = null;
+    const { container } = render(
+      <Recap
+        story={story()}
+        headingId="h"
+        share={(ian) => <button type="button" onClick={() => { got = ian; }}>Share</button>}
+      />,
+    );
+    const slot = container.querySelector('.s-recap-share');
+    expect(slot).not.toBeNull();
+    // Last in the copy, after the badges.
+    expect(slot?.parentElement?.lastElementChild).toBe(slot);
+    screen.getByRole('button', { name: 'Share' }).click();
+    expect(got).toBe(container.querySelector('.ian-spot svg'));
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    // Hidden (so neither focusable nor clickable) until the slide builds; visible by default.
+    expect(css).toMatch(/\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]:not\(\.in\) \.s-recap-share \{\s*opacity: 0;\s*visibility: hidden;/);
+    expect(css).toMatch(/\[data-slide\]\.in \.s-recap-share \{\s*transition: opacity [^;]* var\(--recap-share-at\), visibility 0s linear var\(--recap-share-at\);/);
+    expect(css).not.toMatch(/(^|\n)\.s-recap-share \{[^}]*(visibility|opacity)/);
+    // It waits until the last step (the badges, step 9, staggered) has begun and settled.
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
+    const lastBadge = 9 * ms('--step-gap') + (11 / 2) * ms('--stagger-stat');
+    expect(ms('--recap-share-at')).toBeGreaterThanOrEqual(lastBadge);
+  });
+
+  it('"Level N" pops in at about 1.1 s, after the name', () => {
+    const { container } = render(<Recap story={withArch({ level: 2 })} headingId="h" />);
+    const level = container.querySelector('.s-recap-level') as HTMLElement;
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const ms = (t: string) => Number(new RegExp(`${t}: (\\d+)ms;`).exec(motion)?.[1]);
+    const atMs = Number(level.style.getPropertyValue('--s')) * ms('--step-gap') + ms('--recap-level-extra');
+    expect(atMs).toBeGreaterThanOrEqual(1000);
+    expect(atMs).toBeLessThanOrEqual(1200);
+  });
+
+  it('the longest archetype name fits on one line in the copy column at the checked sizes', () => {
+    // Font: min(column / (longest word × 0.66), 10vh), capped 40–128 px; about 0.6 em a letter.
+    for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]] as const) {
+      const ianW = Math.min(500, Math.max(200, Math.min(0.22 * w, 0.52 * h)));
+      const col = 0.9 * w - 56 - ianW - 32;
+      for (const r of RUNGS) {
+        const len = Math.max(...r.name.split(' ').map((x) => x.length));
+        const font = Math.min(128, Math.max(40, Math.min(col / (len * 0.66), 0.1 * h)));
+        expect(r.name.length * 0.6 * font, `${r.name} ${w}×${h}`).toBeLessThan(col);
+      }
+    }
   });
 });
