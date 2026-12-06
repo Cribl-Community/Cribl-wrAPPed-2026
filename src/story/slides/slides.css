@@ -6,9 +6,10 @@
  */
 
 /* ---- Layout: one viewport per slide, clear of the dots (right) and the controls (bottom) ---- */
-.story .slide:has(> .s) { display: block; padding: 0; }
+.story .slide:has(> .s) { display: block; padding: 0; place-items: normal; }
 .s {
   position: relative;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -129,15 +130,15 @@
 .s-ingested { --grad: var(--grad-teal-text); }
 .s-reduced { --grad: var(--grad-violet-text); }
 .s-hoofprint { --grad: var(--grad-cyan-text); }
-.s-built { --grad: var(--grad-lime-text); --icon: var(--c-lime); }
-.s-search { --grad: var(--grad-violet-text); --icon: var(--c-violet-soft); }
-.s-ai { --grad: var(--grad-lime-text); --icon: var(--c-lime); }
-.s-hoofprint { --icon: var(--c-cyan); }
+.s-built { --grad: var(--grad-lime-text); }
+.s-search { --grad: var(--grad-violet-text); }
+.s-ai { --grad: var(--grad-lime-text); }
 
 /* ---- Top 5: slightly larger list text, using the full width ---- */
-.s-top .s-inner { max-width: 1240px; min-width: 0; overflow-y: auto; overflow-x: hidden; }
+.s-top .s-inner { width: 100%; max-width: 1400px; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 .s-top-col { min-width: 0; }
-.s-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 6vw; margin-top: 12px; }
+/* Sources on the left, destinations on the right (owner, 2026-12-06), five rows each. */
+.s-tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 5vw; margin-top: 12px; }
 .slide .s .s-top-title {
   margin: 0 0 4px;
   font: 600 clamp(14px, 1.2vw, 17px)/1.2 var(--font-accent);
@@ -160,7 +161,7 @@
 .s-row-v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-sea-smoke); }
 /* Short desktop screens (a laptop's iframe is about 720 px tall): tighter vertical padding, so the
    tallest slides (Top 5's ten rows) fit with no scroller at 1280 × 720. Slides with their own
-   padding (.s-art keeps the art band clear, ruling R30; .s-recap) keep it. After .s-row, so it wins. */
+   padding (.s-recap) keep it. After .s-row, so it wins. */
 @media (min-height: 501px) and (max-height: 800px) {
   .s { padding-block: 6vh; }
   .s-row { padding-block: clamp(6px, 1.2vh, 12px); }
@@ -187,14 +188,15 @@
   .s-stat-n { font-size: clamp(32px, min(15vw, 14vh, calc(56vw / var(--len, 3))), 120px); }
 }
 
-/* ---- Stat icons: decorative line icons above each number, in the slide's accent ---- */
-.s-icon { display: block; width: clamp(24px, 2.4vw, 34px); height: auto; aspect-ratio: 1; margin-bottom: clamp(6px, 1.2vh, 12px); color: var(--icon, var(--c-teal)); }
-
 /*
- * Slides with background art (ruling R30: art never sits behind text). The art lives only in the
- * bottom --art-band (backdrops.css); the content box ends above the band and the art's drift.
+ * Slides with background art (owner, 2026-12-06: the prototype's large art, low on the right). The
+ * art sits behind the copy at reduced opacity, so plain text over it gets a dark halo; gradient
+ * numbers are see-through, so they get the glyph-shaped shadow instead (motion.css).
  */
-.s.s-art { padding-top: 8vh; padding-bottom: calc(var(--art-band) + var(--bd-drift-by)); }
+.s:has(> .backdrop) :is(.s-stat-l, .s-stat-sub, .lede, .note, .s-big-l, .s-explore-list) {
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--c-coal) 95%, transparent), 0 0 3px color-mix(in srgb, var(--c-coal) 85%, transparent);
+}
+.s:has(> .backdrop) .s-stat-n { filter: var(--glyph-shadow); }
 
 /*
  * Slides with Ian beside the copy (ruling R30: art never overlaps text). Ian lives in his zone on

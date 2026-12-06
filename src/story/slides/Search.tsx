@@ -1,7 +1,6 @@
 import Magnifier from '../backdrops/Magnifier';
 import { Nudges } from '../Nudge';
 import type { Stat } from '../../data/types';
-import type { IconName } from '../../art/icons';
 import StatGrid from './StatGrid';
 import type { StatItem } from './StatGrid';
 import { at } from './slide';
@@ -16,19 +15,19 @@ import './slides.css';
  */
 export default function Search({ story, headingId }: SlideProps) {
   const s = story.stats;
-  const all: { label: string; sub: string; icon: IconName; stat: Stat<number> }[] = [
-    { label: 'Searches run', sub: `By people, within ${lastWindow(s.searchesRun)}`, icon: 'searches', stat: s.searchesRun },
-    { label: 'Lakehouse engines', sub: 'Fast search on Cribl Lake', icon: 'engines', stat: s.engines },
-    { label: 'Dashboards', sub: 'Built in Cribl Search', icon: 'dashboards', stat: s.dashboards },
-    { label: 'Alerts', sub: 'Saved searches that notify someone', icon: 'alerts', stat: s.alerts },
-    { label: 'Notebooks', sub: 'For investigations', icon: 'notebooks', stat: s.notebooks },
-    { label: 'Saved searches', sub: "Not counting Cribl's examples", icon: 'savedSearches', stat: s.savedSearches },
-    { label: 'Search datasets', sub: 'Not counting built-ins', icon: 'searchDatasets', stat: s.searchDatasets },
-    { label: 'Lake datasets', sub: 'Not counting built-ins', icon: 'lakeDatasets', stat: s.lakeDatasets },
+  const all: { label: string; sub: string; stat: Stat<number> }[] = [
+    { label: 'Searches run', sub: `By people, within ${lastWindow(s.searchesRun)}`, stat: s.searchesRun },
+    { label: 'Lakehouse engines', sub: 'Fast search on Cribl Lake', stat: s.engines },
+    { label: 'Dashboards', sub: 'Built in Cribl Search', stat: s.dashboards },
+    { label: 'Alerts', sub: 'Saved searches that notify someone', stat: s.alerts },
+    { label: 'Notebooks', sub: 'For investigations', stat: s.notebooks },
+    { label: 'Saved searches', sub: "Not counting Cribl's examples", stat: s.savedSearches },
+    { label: 'Search datasets', sub: 'Not counting built-ins', stat: s.searchDatasets },
+    { label: 'Lake datasets', sub: 'Not counting built-ins', stat: s.lakeDatasets },
   ];
   const shown: StatItem[] = all.flatMap(({ stat, ...x }) => (stat.ok ? [{ ...x, value: stat.value }] : []));
   return (
-    <div className="s s-search s-art">
+    <div className="s s-search">
       <Magnifier />
       <div className="s-inner s-inner-wide s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>Search &amp; Lake</h2>

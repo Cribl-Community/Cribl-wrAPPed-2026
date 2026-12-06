@@ -2,15 +2,15 @@ import { useId } from 'react';
 import type { CSSProperties } from 'react';
 import './backdrops.css';
 
-/** The view box: a wide strip (13.3 : 1), so `meet` fits it to the band by width (backdrops.css). */
-const MAG_VIEW = { x: 0, y: 140, w: 2400, h: 180 };
+/** The prototype's view box (owner-approved size): `slice` fills the backdrop's box, low on the slide. */
+const MAG_VIEW = { x: 0, y: 0, w: 1000, h: 320 };
 /** The lens: its resting centre, radius and zoom. */
 const CX = 160;
 const CY = 232;
 const R = 58;
 const MAG_ZOOM = 1.6;
 /** The glide: from CX + X0 to CX + X1 and back (16 s), with a ±BOB bob. */
-const X0 = 100;
+const X0 = 0;
 const X1 = MAG_VIEW.w - 2 * CX;
 const BOB = 22;
 
@@ -51,7 +51,7 @@ function Lines({ zoomed }: { zoomed: boolean }) {
 
 /**
  * Search & Lake (motion brief): a cyan magnifying glass gliding slowly back and forth over faint log
- * lines (16 s across and back, gentle bob), inside the art band. Inside the lens the lines are
+ * lines (16 s across and back, gentle bob), low across the slide. Inside the lens the lines are
  * bigger and brighter, and a few hidden ones light up in kumquat ("found it"). Illustrative.
  *
  * The motion is CSS only, so pause and reduced motion stop it like any `.loop`. The glass and its
@@ -65,11 +65,11 @@ export default function Magnifier() {
   const glass = `mg${id}`;
   const vars = { '--mag-x0': `${X0}px`, '--mag-x1': `${X1}px`, '--mag-bob': `${BOB}px`, '--mag-zoom': MAG_ZOOM } as CSSProperties;
   return (
-    <div className="backdrop backdrop-band backdrop-mag loop" aria-hidden="true">
+    <div className="backdrop backdrop-mag loop" aria-hidden="true">
       <svg
         className="bd-mag"
         viewBox={`${MAG_VIEW.x} ${MAG_VIEW.y} ${MAG_VIEW.w} ${MAG_VIEW.h}`}
-        preserveAspectRatio="xMidYMax meet"
+        preserveAspectRatio="xMidYMax slice"
         focusable="false"
         style={vars}
       >

@@ -369,7 +369,7 @@ Use one navigation mechanism, not several that compete: a hand-written wheel, ke
   - **Insights:** no standalone file exists, so the lightbulb mark was cut from the hero diagram on cribl.io/products/insights/ into `inspiration/svg/Cribl-Insights-Mark-cropped.png` (133 px, transparent corners). It's a raster stopgap; ask brand for an SVG before release.
   - **Guard:** part of Stream, with no product logo. It uses `PROTECT.SECURITY.svg`, a lock in a shield, from the official icon set in `inspiration/Icons/` (owner, 2026-12-05).
   - Copy only the files actually used into `src/assets/`.
-- **Stat icons:** new line icons drawn fresh in the style of the Cribl icon set. Other files in `inspiration/` are reference only.
+- **Stat icons:** none. The stat slides show numbers and labels only, as in the prototype (owner, 2026-12-06: the icons were distracting). Files in `inspiration/` other than the logos are reference only.
 
 ## Data
 

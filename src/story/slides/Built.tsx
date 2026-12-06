@@ -2,7 +2,6 @@ import GearTrain from '../backdrops/GearTrain';
 import { map } from '../../rules/logic';
 import { Nudges } from '../Nudge';
 import type { PackSource, Stat } from '../../data/types';
-import type { IconName } from '../../art/icons';
 import StatGrid from './StatGrid';
 import type { StatItem } from './StatGrid';
 import { at } from './slide';
@@ -32,24 +31,23 @@ function packBreakdown(bySource: Record<PackSource, number>): string | undefined
 export default function Built({ story, headingId }: SlideProps) {
   const s = story.stats;
   const packs = s.packs.ok ? s.packs.value : undefined;
-  const all: { label: string; sub?: string; icon: IconName; stat: Stat<number> }[] = [
-    { label: 'Sources', sub: `Ingesting within ${lastWindow(s.activeSources)}`, icon: 'sources', stat: s.activeSources },
-    { label: 'Destinations', sub: `Receiving within ${lastWindow(s.activeDestinations)}`, icon: 'destinations', stat: s.activeDestinations },
-    { label: 'Pipelines', icon: 'pipelines', stat: s.pipelines },
-    { label: 'Routes', icon: 'routes', stat: s.routes },
-    { label: 'Collectors', icon: 'collectors', stat: s.collectors },
+  const all: { label: string; sub?: string; stat: Stat<number> }[] = [
+    { label: 'Sources', sub: `Ingesting within ${lastWindow(s.activeSources)}`, stat: s.activeSources },
+    { label: 'Destinations', sub: `Receiving within ${lastWindow(s.activeDestinations)}`, stat: s.activeDestinations },
+    { label: 'Pipelines', stat: s.pipelines },
+    { label: 'Routes', stat: s.routes },
+    { label: 'Collectors', stat: s.collectors },
     {
       label: 'Packs',
       sub: packs ? packBreakdown(packs.bySource) : undefined,
-      icon: 'packs',
       stat: map(s.packs, (p) => p.total),
     },
-    { label: 'Lookup files', icon: 'lookups', stat: s.lookups },
-    { label: 'Commits', sub: 'All time', icon: 'commits', stat: s.commits },
+    { label: 'Lookup files', stat: s.lookups },
+    { label: 'Commits', sub: 'All time', stat: s.commits },
   ];
   const shown: StatItem[] = all.flatMap(({ stat, ...x }) => (stat.ok ? [{ ...x, value: stat.value }] : []));
   return (
-    <div className="s s-built s-art">
+    <div className="s s-built">
       <GearTrain />
       <div className="s-inner s-inner-wide s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>What you built</h2>

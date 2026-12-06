@@ -1,6 +1,5 @@
 import HoofTrail from '../backdrops/HoofTrail';
 import type { Stat } from '../../data/types';
-import type { IconName } from '../../art/icons';
 import StatGrid from './StatGrid';
 import type { StatItem } from './StatGrid';
 import { at } from './slide';
@@ -14,11 +13,11 @@ import './slides.css';
  */
 export default function Hoofprint({ story, headingId }: SlideProps) {
   const s = story.stats;
-  const all: { label: string; sub?: string; icon: IconName; stat: Stat<number> }[] = [
-    { label: 'Stream worker groups', icon: 'streamGroups', stat: s.streamGroups },
-    { label: 'Edge fleets', icon: 'edgeFleets', stat: s.edgeFleets },
-    { label: 'Stream workers', icon: 'streamWorkers', stat: s.streamWorkers },
-    { label: 'Edge nodes', sub: 'connected now', icon: 'edgeNodes', stat: s.edgeNodes },
+  const all: { label: string; sub?: string; stat: Stat<number> }[] = [
+    { label: 'Stream worker groups', stat: s.streamGroups },
+    { label: 'Edge fleets', stat: s.edgeFleets },
+    { label: 'Stream workers', stat: s.streamWorkers },
+    { label: 'Edge nodes', sub: 'connected now', stat: s.edgeNodes },
   ];
   const shown: StatItem[] = all.flatMap(({ stat, ...x }) => (stat.ok ? [{ ...x, value: stat.value }] : []));
   return (

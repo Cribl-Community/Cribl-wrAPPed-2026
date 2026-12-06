@@ -35,8 +35,6 @@ import { nextStopText, recapBuildEnd, youWere } from './recapText';
 import Reduced from './Reduced';
 import Search from './Search';
 import Top from './Top';
-import { StatIcon } from '../../art/icons';
-import type { IconName } from '../../art/icons';
 import { LOGO_FILES } from '../../art/logos';
 
 afterEach(cleanup);
@@ -405,11 +403,9 @@ describe('Built', () => {
     expect(sub(0, 0, 0, 0)).toBeUndefined();
   });
 
-  it('draws one decorative icon per stat, and the gears hidden behind', () => {
+  it('draws no stat icons (owner, 2026-12-06), and the gears hidden behind', () => {
     const { container } = render(<Built story={story()} headingId="h" />);
-    const icons = container.querySelectorAll('.s-stat .s-icon');
-    expect(icons).toHaveLength(BUILT.length);
-    for (const i of icons) expect(i.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelectorAll('.s-stat svg')).toHaveLength(0);
     const bd = container.querySelector('.backdrop');
     expect(bd?.getAttribute('aria-hidden')).toBe('true');
     expect(bd?.classList.contains('loop')).toBe(true);
@@ -439,9 +435,9 @@ describe('Search & Lake', () => {
     expect(subOf(container, 'Searches run')).toBe('By people, within the last 12 days');
   });
 
-  it('draws one icon per stat and the magnifier, all hidden', () => {
+  it('draws no stat icons, and the magnifier hidden behind', () => {
     const { container } = render(<Search story={story()} headingId="h" />);
-    expect(container.querySelectorAll('.s-stat .s-icon[aria-hidden="true"]')).toHaveLength(SEARCH.length);
+    expect(container.querySelectorAll('.s-stat svg')).toHaveLength(0);
     expect(container.querySelector('.backdrop')?.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('.bd-mag')).not.toBeNull();
   });
@@ -593,33 +589,17 @@ describe('nudges', () => {
   });
 });
 
-// Exhaustive: adding or removing an icon without updating this fails tsc.
-const ICON_SET = {
-  streamGroups: true, edgeFleets: true, streamWorkers: true, edgeNodes: true,
-  sources: true, destinations: true, pipelines: true, routes: true, collectors: true, packs: true, lookups: true, commits: true,
-  searches: true, engines: true, dashboards: true, alerts: true, notebooks: true, savedSearches: true, searchDatasets: true, lakeDatasets: true,
-  requests: true, assistants: true,
-} satisfies Record<IconName, true>;
-const ICON_NAMES = Object.keys(ICON_SET) as IconName[];
-
-describe('stat icons', () => {
-  it('every icon draws something and is hidden from assistive tech', () => {
-    for (const name of ICON_NAMES) {
-      const { container, unmount } = render(<StatIcon name={name} />);
-      const svg = container.querySelector('svg');
-      expect(svg?.getAttribute('aria-hidden'), name).toBe('true');
-      expect(svg?.children.length, name).toBeGreaterThan(0);
+describe('stat icons (removed, owner 2026-12-06)', () => {
+  it('no stat slide draws an icon beside its numbers', () => {
+    for (const C of [Hoofprint, Built, Search, Ai]) {
+      const { container, unmount } = render(<C story={story()} headingId="h" />);
+      expect(container.querySelectorAll('.s-stat svg, .s-icon')).toHaveLength(0);
       unmount();
     }
   });
-
-  it('Hoofprint shows one icon per stat', () => {
-    const { container } = render(<Hoofprint story={story()} headingId="h" />);
-    expect(container.querySelectorAll('.s-stat .s-icon[aria-hidden="true"]')).toHaveLength(4);
-  });
 });
 
-describe('art band (ruling R30: background art never sits behind text)', () => {
+describe('illustrative backdrops (owner, 2026-12-06: the prototype\'s size, low on the right)', () => {
   const slidesCss = readFileSync('src/story/slides/slides.css', 'utf8');
   const bdCss = readFileSync('src/story/backdrops/backdrops.css', 'utf8');
   /** The declarations of the rule whose selector is exactly `sel`. */
@@ -628,45 +608,38 @@ describe('art band (ruling R30: background art never sits behind text)', () => {
     return new RegExp(`(?:^|\\n)${esc} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
   };
 
-  it('the band is vh with px caps, so it cannot grow with aspect ratio', () => {
-    expect(tokens('--art-band')).toMatch(/^clamp\(\d+px, \d+(\.\d+)?vh, \d+px\)$/);
+  it('each sits at the prototype\'s size, not squeezed into a strip', () => {
+    expect(rule(bdCss, '.bd-gears')).toMatch(/height: 60%; width: 44%;/);
+    expect(rule(bdCss, '.backdrop-mag')).toMatch(/height: 46%;/);
+    expect(rule(bdCss, '.backdrop-robot')).toMatch(/width: 46%; height: 62%;/);
+    expect(rule(bdCss, '.backdrop-rocket')).toMatch(/width: 40%; height: 70%;/);
+    expect(bdCss).not.toMatch(/art-band/);
+    expect(slidesCss).not.toMatch(/art-band|\.s-art/);
   });
 
-  it('art slides pad their content clear of the band and the drift', () => {
-    expect(rule(slidesCss, '.s.s-art')).toMatch(/padding-bottom: calc\(var\(--art-band\) \+ var\(--bd-drift-by\)\);/);
+  it('the right-hand art stays clear of the page dots', () => {
+    // The dots sit 20 px from the right edge and are 10 px wide (13 px when current).
+    expect(Number(/^(\d+)px$/.exec(tokens('--art-right'))?.[1])).toBeGreaterThanOrEqual(48);
+    expect(rule(bdCss, '.bd-gears')).toMatch(/right: var\(--art-right\);/);
+    expect(rule(bdCss, '.backdrop-robot')).toMatch(/inset: auto var\(--art-right\) 0 auto;/);
+    expect(rule(bdCss, '.backdrop-rocket')).toMatch(/inset: auto var\(--art-right\) 0 auto;/);
+  });
+
+  it('copy over the art carries a dark halo; gradient numbers a glyph-shaped shadow', () => {
+    expect(slidesCss).toMatch(/\.s:has\(> \.backdrop\) :is\([^)]*\.s-stat-l[^)]*\.s-stat-sub[^)]*\) \{\s*text-shadow:/);
+    expect(rule(slidesCss, '.s:has(> .backdrop) .s-stat-n')).toMatch(/filter: var\(--glyph-shadow\);/);
     for (const C of [Built, Search, Ai, ExploreAll]) {
       const { container, unmount } = render(<C story={story()} headingId="h" />);
-      expect(container.querySelector('.s')?.classList.contains('s-art')).toBe(true);
-      expect(container.querySelector('.backdrop')?.classList.contains('backdrop-band')).toBe(true);
+      expect(container.querySelector('.s > .backdrop')).not.toBeNull();
       unmount();
     }
   });
 
-  it('band art is the band tall, at the bottom, and clipped to its own box', () => {
-    const band = rule(bdCss, '.backdrop-band');
-    expect(band).toMatch(/top: auto;/);
-    expect(band).toMatch(/bottom: 0;/);
-    expect(band).toMatch(/height: var\(--art-band\);/);
-    expect(rule(bdCss, '.backdrop-band svg')).toMatch(/overflow: hidden;/);
-    // No band backdrop sets its own height or top, which would let it leave the band.
-    for (const sel of ['.backdrop-gears', '.backdrop-mag', '.backdrop-robot', '.backdrop-rocket']) {
-      expect(rule(bdCss, sel), sel).not.toMatch(/(^|[;\s])(height|top|inset):/);
-    }
-    // The gears' SVG is 1.5 bands tall with half below the slide: its top is the band's top.
-    const gears = rule(bdCss, '.bd-gears');
-    expect(gears).toMatch(/bottom: calc\(-0\.5 \* var\(--art-band\)\);/);
-    expect(gears).toMatch(/height: calc\(1\.5 \* var\(--art-band\)\);/);
-  });
-
-  it('the magnifier fits the band by width: meet, and wider than any checked desktop band', () => {
+  it('the magnifier is the prototype\'s: a 1000 × 320 view box that slices to fill its box', () => {
     const { container } = render(<Search story={story()} headingId="h" />);
     const svg = container.querySelector('.bd-mag');
-    expect(svg?.getAttribute('preserveAspectRatio')).toMatch(/meet$/);
-    const [, , w, h] = (svg?.getAttribute('viewBox') ?? '').split(' ').map(Number);
-    // Band aspect at 1280×720, 1440×900 and 1920×1080 (18vh) is under 13 : 1.
-    for (const [vw, vh] of [[1280, 720], [1440, 900], [1920, 1080]]) {
-      expect(w / h, `${vw}×${vh}`).toBeGreaterThan(vw / Math.min(200, Math.max(88, 0.18 * vh)));
-    }
+    expect(svg?.getAttribute('preserveAspectRatio')).toBe('xMidYMax slice');
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 1000 320');
   });
 
   it('the magnifier zoom has one source: the lens transform and the keyframes read the same value', () => {
@@ -916,12 +889,11 @@ describe('Still to explore', () => {
       .toBe('Search your data where it lives, without moving it first. (last 12 days)');
   });
 
-  it('heads the slide "Still to explore" and draws the rocket in the band, hidden, with every moving part a loop', () => {
+  it('heads the slide "Still to explore" and draws the rocket, hidden, with every moving part a loop', () => {
     const { container } = render(<ExploreAll story={story()} headingId="h" />);
     expect(container.querySelector('#h')?.textContent).toBe('Still to explore');
     const bd = container.querySelector('.backdrop-rocket');
     expect(bd?.getAttribute('aria-hidden')).toBe('true');
-    expect(bd?.classList.contains('backdrop-band')).toBe(true);
     // The container drifts too (backdrops.css), so it is a loop like the other backdrops.
     expect(bd?.classList.contains('loop')).toBe(true);
     for (const sel of ['.bd-rocket-hover', '.bd-rocket-flame', '.bd-rocket-puff', '.bd-rocket-streak']) {
@@ -946,13 +918,13 @@ describe('Still to explore', () => {
     }
   });
 
-  it('seven items fit at 1280×720: two columns above the art band', () => {
+  it('seven items fit at 1280×720 in two columns', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     expect(css).toMatch(/\.s-explore-list \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-    // Content height at 1280×720: 720 − 8vh top − (18vh band + 10 px drift) = 522 px. Eyebrow about
-    // 34, hero 0.95 × 8vh (55) + 17, then four rows of name, two lines and padding (about 82) with gaps.
+    // Content height at 1280×720: 720 − 2 × 6vh padding (short screens) = 634 px. Eyebrow about 34,
+    // hero 0.95 × 8vh (55) + 17, then four rows of name, two lines and padding (about 82) with gaps.
     const h = 720;
-    const content = h - 0.08 * h - (0.18 * h + 10);
+    const content = h - 2 * 0.06 * h;
     const rows = 4 * (22 + 3 + 2 * 18 + 2 * 10 + 2) + 3 * 10;
     expect(34 + 0.95 * 0.08 * h + 17 + rows).toBeLessThan(content);
   });

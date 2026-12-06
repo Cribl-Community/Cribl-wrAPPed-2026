@@ -21,14 +21,14 @@ const STREAKS = [
 
 /**
  * Still to explore (motion brief): an outline rocket (kumquat, cyan flame) low on the right, tilted
- * toward the top right, inside the art band (backdrops.css, ruling R30). It lifts in from below;
+ * toward the top right, low on the right at the prototype's size (backdrops.css). It lifts in from below;
  * while the slide is shown it hovers, the flame flickers, exhaust puffs drift away and faint star
  * streaks pass by. Every moving part carries `.loop`, so pause freezes it and reduced motion keeps
  * it still. Illustrative, not data. Ported from the prototype.
  */
 export default function Rocket() {
   return (
-    <div className="backdrop backdrop-band backdrop-rocket loop" aria-hidden="true">
+    <div className="backdrop backdrop-rocket loop" aria-hidden="true">
       <svg className="bd-rocket" viewBox="-40 -20 480 440" preserveAspectRatio="xMaxYMax meet" focusable="false">
         <g>
           {STREAKS.map((k, i) => (

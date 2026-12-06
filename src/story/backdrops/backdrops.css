@@ -135,24 +135,17 @@
 [data-motion="reduced"] :is(.bd-wipe, .bd-tip, .bd-bar, .bd-bar-tip, .bd-hoof) { transition: none !important; }
 
 /*
- * Illustrative backdrops (gears, magnifier, robot): the prototype's owner-approved look. They build
- * in under `.in` like the rest; their idle motion is `.loop` (pause freezes it, reduced motion never
- * starts it) and is held paused while the slide is away, so it resumes rather than jumping back.
- *
- * Layout invariant (ruling R30: background art never sits behind text). These three live only in
- * the art band: the bottom `--art-band` of the slide (tokens.css; px-capped vh, so it never grows
- * with aspect ratio), plus the drift. Each SVG clips to its own box (`overflow: hidden`), so no
- * stroke, glow or bob can leave the band. The slides that carry them (`.s-art`, slides.css) pad
- * their content clear of the band and the drift. Tested in slides.test.tsx ("art band").
+ * Illustrative backdrops (gears, magnifier, robot, rocket): the prototype's owner-approved look and
+ * size (owner, 2026-12-06: large, low on the right, not shrunk into a strip). They build in under
+ * `.in` like the rest; their idle motion is `.loop` (pause freezes it, reduced motion never starts
+ * it) and is held paused while the slide is away, so it resumes rather than jumping back. They sit
+ * behind the copy at reduced opacity; the copy over them carries a dark shadow (slides.css).
  */
-.backdrop-band { top: auto; bottom: 0; height: var(--art-band); }
-.backdrop-band svg { overflow: hidden; }
 .backdrop-gears, .backdrop-robot { -webkit-mask-image: none; mask-image: none; }
 
-/* What you built: four meshing gears, low on the right, running off the slide's bottom edge. The
-   SVG is 1.5 bands tall with its lower half below the slide, so its top is the band's top. */
-.backdrop-gears { left: 0; right: 0; opacity: 0.55; }
-.bd-gears { position: absolute; right: 1%; bottom: calc(-0.5 * var(--art-band)); height: calc(1.5 * var(--art-band)); width: 60%; color: var(--c-lime); }
+/* What you built: four meshing gears, low on the right, running off the slide's bottom edge. */
+.backdrop-gears { inset: 0; height: auto; opacity: 0.55; }
+.bd-gears { position: absolute; right: var(--art-right); bottom: -26%; height: 60%; width: 44%; overflow: visible; color: var(--c-lime); }
 .bd-gear-stop { stop-color: var(--c-lime); }
 .bd-gear-body, .bd-gear-glow { fill-rule: evenodd; stroke: currentColor; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bd-gear-body { stroke-width: 2.5px; }
@@ -175,10 +168,9 @@
 [data-slide].in .bd-gear { animation-play-state: running; }
 @keyframes bd-spin { to { rotate: 360deg; } }
 
-/* Search & Lake: a magnifying glass gliding over faint log lines, the full width of the band. The
-   view box is wider (13.3 : 1) than the band at the checked desktop sizes, so `meet` fits it by
-   width and it never overflows the band's height. */
-.backdrop-mag { left: 0; right: 0; }
+/* Search & Lake: a magnifying glass gliding over faint log lines across the lower part of the
+   slide. `slice` fills the box by width at desktop sizes; the view box's empty top is what crops. */
+.backdrop-mag { left: 0; right: 0; bottom: 0; height: 46%; }
 .bd-mag { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-mag {
   opacity: 0;
@@ -219,8 +211,8 @@
 }
 
 /* AI assistant: a friendly outline robot low on the right, with a chat bubble. */
-.backdrop-robot { left: auto; right: 0; width: 46%; opacity: 0.6; }
-.bd-robot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.backdrop-robot { inset: auto var(--art-right) 0 auto; width: 46%; height: 62%; opacity: 0.6; }
+.bd-robot { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bd-robot-line { fill: none; stroke: var(--c-lime); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
 .bd-robot-glow { stroke-width: 18px; opacity: 0.16; filter: blur(8px); }
 .bd-robot-accent { stroke: var(--c-teal); }
@@ -258,10 +250,10 @@
 [data-motion="reduced"] :is(.bd-gear-in, .bd-mag, .bd-robot-bot, .bd-robot-bubble) { transition: none !important; }
 
 /* Still to explore: an outline rocket (kumquat, cyan flame) low on the right, tilted toward the top
-   right, in the band. It lifts in from below; then it hovers, the flame flickers, puffs drift away
+   right. It lifts in from below; then it hovers, the flame flickers, puffs drift away
    and faint star streaks pass by, all only while the slide is shown. */
-.backdrop-rocket { left: auto; right: 0; width: 40%; opacity: 0.6; -webkit-mask-image: none; mask-image: none; }
-.bd-rocket { position: absolute; inset: 0; width: 100%; height: 100%; }
+.backdrop-rocket { inset: auto var(--art-right) 0 auto; width: 40%; height: 70%; opacity: 0.55; -webkit-mask-image: none; mask-image: none; }
+.bd-rocket { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bd-rocket-line { fill: none; stroke: var(--c-kumquat); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
 .bd-rocket-glow { stroke-width: 18px; opacity: 0.15; filter: blur(8px); }
 .bd-rocket-fire { fill: var(--c-cyan); fill-opacity: 0.85; }

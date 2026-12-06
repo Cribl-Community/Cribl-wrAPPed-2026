@@ -14,11 +14,11 @@ interface ExploreProps extends SlideProps {
  * Still to explore (spec "Still to explore"): up to seven products not used yet, each with its
  * name, line and a Docs link that opens in a new tab (owner, 2026-12-05: Docs only for now). A
  * short window is labelled with its real coverage. Kumquat, never red. An outline rocket lifts off
- * in the art band below (`.s-art`, ruling R30). The story shows this slide only with items.
+ * low on the right. The story shows this slide only with items.
  */
 export default function Explore({ headingId, items }: ExploreProps) {
   return (
-    <div className="s s-explore s-art">
+    <div className="s s-explore">
       <Rocket />
       <div className="s-inner s-inner-wide s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>Still to explore</h2>

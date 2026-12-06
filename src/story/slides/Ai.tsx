@@ -12,7 +12,7 @@ import './slides.css';
 /**
  * Slide 8: the AI assistant (its own slide, owner 2026-12-05). Conversations extra-large, then
  * "…and the assistant did 945K tokens of work for you", then Requests and Assistants used (named in
- * the sub-label), over the window. A friendly outline robot waves behind, in the art band. The
+ * the sub-label), over the window. A friendly outline robot waves behind, low on the right. The
  * story shows this slide only for a successful read with conversations (availability.ts); the
  * `a` guard below is for the type, not a state the story reaches.
  */
@@ -23,14 +23,14 @@ export default function Ai({ story, headingId }: SlideProps) {
   const tokens = a && a.tokens > 0 ? formatTokens(a.tokens) : undefined;
   const stats: StatItem[] = a
     ? [
-      { label: 'Requests', sub: 'Questions and tasks sent to the assistant', value: a.requests, icon: 'requests' },
+      { label: 'Requests', sub: 'Questions and tasks sent to the assistant', value: a.requests },
       ...(a.assistants.length > 0
-        ? [{ label: 'Assistants used', sub: a.assistants.join(', '), value: a.assistants.length, icon: 'assistants' } as const]
+        ? [{ label: 'Assistants used', sub: a.assistants.join(', '), value: a.assistants.length } as const]
         : []),
     ]
     : [];
   return (
-    <div className="s s-ai s-art">
+    <div className="s s-ai">
       {a ? <Robot /> : null}
       <div className="s-inner s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>

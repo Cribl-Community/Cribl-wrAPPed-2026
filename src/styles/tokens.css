@@ -37,11 +37,10 @@
   --track: rgba(236, 251, 251, 0.12);
 
   /*
-   * The art band (ruling R30): background art on Built, Search & Lake and AI lives only in the
-   * bottom band of the slide, and their content is padded clear of it. vh with px caps, so it never
-   * grows with aspect ratio.
+   * Illustrative backdrops (gears, robot, rocket) sit low on the right at the prototype's size
+   * (owner, 2026-12-06), this far in from the edge so they stay clear of the page dots.
    */
-  --art-band: clamp(88px, 18vh, 200px);
+  --art-right: 56px;
 
   /*
    * Ian the goat (spec "Art plan"): white fur, a dark-teal outline, two-tone teal horns, teal inner
@@ -61,13 +60,15 @@
   --ian-sil-edge: var(--c-violet-soft);
   --ian-sil-glow: var(--c-violet);
   /*
-   * Ian's zone on the cover (ruling R30): a column on the right, clear of the dots. The slide pads
-   * its content by the same values (slides.css .s-ian), so text never reaches him. vw and vh with px
-   * caps; Ian is 4:5 and vertically centered, so his bottom stays above the controls.
+   * Ian's zone (cover, callouts, drumroll, recap): a column on the right, clear of the dots. The
+   * slide pads its content by the same values (slides.css .s-ian), so text never reaches him. His
+   * right margin matches the copy's 10vw left margin and the gap gives him room (owner, 2026-12-06:
+   * a balanced two-column layout like the prototype). vw and vh with px caps; Ian is 4:5 and
+   * vertically centered, so his bottom stays above the controls.
    */
   --ian-w: clamp(200px, min(22vw, 52vh), 500px);
-  --ian-right: 56px;
-  --ian-gap: 32px;
+  --ian-right: clamp(56px, 10vw, 240px);
+  --ian-gap: clamp(32px, 5vw, 120px);
 
   /* Type */
   --font-display: 'Wix Madefor Display', system-ui, sans-serif; /* big numbers and titles, 700–800 */

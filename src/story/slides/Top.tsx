@@ -17,7 +17,7 @@ function TopList({ title, rows, step }: { title: string; rows: TopItem[]; step: 
           return (
             <li key={r.id} className="s-row" style={at(step, i)}>
               <span className="s-row-rank" aria-hidden="true">{i + 1}</span>
-              <span className="s-row-id">{r.id}</span>
+              <span className="s-row-id" title={r.id}>{r.id}</span>
               <span className="s-row-v">{b.value} {b.unit}</span>
             </li>
           );
