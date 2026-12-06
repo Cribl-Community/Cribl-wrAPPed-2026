@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { allFailed, availableCount, STAT_KEYS } from '../types';
+import { allFailed, availableCount, ok, STAT_KEYS } from '../types';
 import { visibleStatSlides } from '../../rules/availability';
 import { callouts } from '../../rules/callouts';
 import { computeArchetype } from '../../rules/archetype';
+import { products } from '../../rules/products';
 import { mockStats } from './mockStats';
 
 const MARKER = '__WRAPPED_DEV_MOCK__';
@@ -31,5 +32,19 @@ describe('mockStats', () => {
   });
   it('every mock carries the dev marker on exactly one failed stat', () => {
     for (const k of ['full', 'sparse', 'failed', 'titan'] as const) expect(markerCount(k)).toBe(1);
+  });
+  it('the marker stat in full and titan costs nothing visible', () => {
+    for (const kind of ['full', 'titan'] as const) {
+      const s = mockStats(kind);
+      const marked = STAT_KEYS.filter((k) => !s[k].ok && (s[k] as { reason: string }).reason === MARKER);
+      expect(marked).toEqual(['lakehouses']);
+      const twin = { ...s, lakehouses: ok(2) };
+      expect(visibleStatSlides(s)).toEqual(visibleStatSlides(twin));
+      expect(callouts(s)).toEqual(callouts(twin));
+      expect(products(s).map((p) => p.used)).toEqual(products(twin).map((p) => p.used));
+      const a = computeArchetype(s);
+      const b = computeArchetype(twin);
+      expect([a.rung.id, a.level]).toEqual([b.rung.id, b.level]);
+    }
   });
 });

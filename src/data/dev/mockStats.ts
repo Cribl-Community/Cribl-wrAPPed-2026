@@ -23,7 +23,7 @@ const weeks = (inEach: number, out: number) =>
 const bySource = (a: number, b: number, c: number, d: number): Record<PackSource, number> =>
   ({ dispensary: a, file: b, built: c, preinstalled: d });
 
-/** A large, plausible enterprise: every slide visible, 30-day windows, Detect off. commits carries the marker. */
+/** A large, plausible enterprise: every slide visible, 30-day windows, Detect off. lakehouses carries the marker (Lake is already used via lakeDatasets). */
 function full(): WrappedStats {
   return {
     year: 2026,
@@ -49,7 +49,7 @@ function full(): WrappedStats {
     collectors: ok(12),
     packs: ok({ total: 14, bySource: bySource(6, 2, 3, 3) }),
     lookups: ok(31),
-    commits: fail(MARKER),
+    commits: ok(1840),
     top: ok({
       sources: [
         { id: 'syslog:in_syslog', bytes: 61 * TB },
@@ -78,7 +78,7 @@ function full(): WrappedStats {
     savedSearches: ok(26),
     searchDatasets: ok(11),
     lakeDatasets: ok(8),
-    lakehouses: ok(2),
+    lakehouses: fail(MARKER),
   };
 }
 
@@ -110,7 +110,7 @@ function sparse(): WrappedStats {
   };
 }
 
-/** The Titan rung: Detect on and every bar met. commits carries the marker. */
+/** The Titan rung: Detect on and every bar met. Inherits the lakehouses marker from full(). */
 function titan(): WrappedStats {
   const s = full();
   return {
