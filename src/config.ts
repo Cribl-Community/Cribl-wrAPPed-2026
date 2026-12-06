@@ -8,6 +8,7 @@ export const YEAR_END = Date.UTC(2027, 0, 1)
 export const STATS_VERSION = 1
 export const MAX_IN_FLIGHT = 6
 export const LOAD_DEADLINE_MS = 150_000
+export const REQUEST_TIMEOUT_MS = 30_000
 
 export const SEARCH_DEADLINE_MS = 120_000
 export const SEARCH_POLL_MS = 2_000

@@ -153,26 +153,47 @@ describe('loadStats', () => {
   });
 
   it('› deadline mid-groups makes summed stats unknown', async () => {
-    const { result, elapsed } = await load([
-      onPrefix('/m/group_2/', { hang: 'forever' }),
-      onPrefix('/m/group_3/', { hang: 'forever' }),
-    ]);
+    // 429 with Retry-After 60 keeps these reads retrying (t = 0, 60, 120, then a wait to 180) past the deadline.
+    // A retry wait holds its client slot, so only the pipelines reads are slowed: 2 slots, not 14.
+    const slow = { status: 429, headers: { 'retry-after': '60' } };
+    const { result, elapsed } = await load([onPath('/m/group_2/pipelines', slow), onPath('/m/group_3/pipelines', slow)]);
     expect(elapsed).toBe(LOAD_DEADLINE_MS);
-    expect(result.pipelines.ok).toBe(false);
+    expect(result.pipelines).toEqual(fail('deadline'));
     expect(result.routes.ok).toBe(false);
     expect(result.lookups.ok).toBe(false);
-    // stats that do not need the group reads still arrive (the 14 hung reads hold every client slot,
-    // so the Lake polls queued behind them do not)
+    // everything that does not need those two groups still arrives
     expect(result.usage.ok).toBe(true);
     expect(result.streamGroups).toEqual(ok(2));
     expect(result.dashboards).toEqual(ok(5));
     expect(result.insights).toEqual(ok(true));
+    expect(result.searchesRun).toEqual(ok(2, W30));
+    expect(result.appsOpened.ok).toBe(true);
+    expect(result.aiUse.ok).toBe(true);
+    expect(result.lakehouseSearched.ok).toBe(true);
+  });
+
+  it('reads of 2 groups that never resolve time out and free their slots', async () => {
+    const { result, elapsed } = await load([
+      onPrefix('/m/group_2/', { hang: 'forever' }),
+      onPrefix('/m/group_3/', { hang: 'forever' }),
+    ]);
+    // 14 hung reads, 6 slots, a 30 s timeout each: three waves, then the load finishes before the deadline
+    expect(elapsed).toBe(90_000);
+    expect(result.pipelines.ok).toBe(false);
+    expect(result.routes.ok).toBe(false);
+    expect(result.activeSources.ok).toBe(false); // needs the group config maps
+    // the Lake polls queued behind the hung reads now run
+    for (const k of ['searchesRun', 'appsOpened', 'aiUse', 'lakehouseSearched'] as const) expect(result[k].ok, k).toBe(true);
+    expect(result.usage.ok).toBe(true);
+    expect(result.dashboards).toEqual(ok(5));
+    expect(result.detect).toEqual(ok(false));
   });
 
   it('a hung group read does not hold back stats that do not need it', async () => {
     const { result, elapsed } = await load([onPrefix('/m/group_2/pipelines', { hang: 'forever' })]);
-    expect(elapsed).toBe(LOAD_DEADLINE_MS);
-    expect(result.pipelines).toEqual(fail('deadline'));
+    expect(elapsed).toBe(30_000);
+    expect(result.pipelines.ok).toBe(false);
+    expect(result.routes).toEqual(ok(18));
     expect(result.searchesRun).toEqual(ok(2, W30));
     expect(result.dashboards).toEqual(ok(5));
     expect(result.commits).toEqual(ok(2007));
@@ -184,16 +205,14 @@ describe('loadStats', () => {
     const collect = (e: unknown) => { unhandled.push(e); };
     process.on('unhandledRejection', collect);
     try {
-      let release!: () => void;
-      const gate = new Promise<void>((r) => { release = r; });
       const { result, elapsed, clock } = await load([
-        onLake('activity-input', 'results', { hang: 'forever' }),
-        onLake('activity-output', 'results', { hang: 'forever' }),
-        onPath('/m/group_2/pipelines', { hang: gate }),
+        onLake('activity-input', 'start', { status: 400 }),
+        onLake('activity-output', 'start', { status: 400 }),
+        // group config settles only when the deadline rejects this retry wait, so the fallback starts after the seal
+        onPath('/m/group_2/pipelines', { status: 429, headers: { 'retry-after': '60' } }),
       ]);
       expect(elapsed).toBe(LOAD_DEADLINE_MS);
       expect(result.top).toEqual(fail('deadline'));
-      release();
       await clock.advance(10 * 60_000);
       await flush();
       await flush();
@@ -204,22 +223,22 @@ describe('loadStats', () => {
   });
 
   it('› nothing changes after the deadline', async () => {
-    let release!: () => void;
-    const gate = new Promise<void>((r) => { release = r; });
-    const { result, progress, clock } = await load([
-      onPrefix('/m/group_2/', { hang: gate }),
-      onPath('/system/settings/insights', { hang: gate }),
+    // usage keeps retrying past the deadline, so its chain (and every progress step after it) settles after the seal
+    const { result, progress, clock, elapsed } = await load([
+      onPath('/system/licenses/usage', { status: 429, headers: { 'retry-after': '60' } }),
+      onPrefix('/m/group_2/', { status: 429, headers: { 'retry-after': '60' } }),
     ]);
-    expect(result.insights).toEqual(fail('deadline'));
+    expect(elapsed).toBe(LOAD_DEADLINE_MS);
+    expect(result.usage).toEqual(fail('deadline'));
+    expect(progress).toEqual([{ step: 'usage', done: [] }]);
     const before = JSON.stringify(result);
     const progressBefore = JSON.stringify(progress);
-    release();
     await clock.advance(10 * 60_000);
     await flush();
     expect(JSON.stringify(result)).toBe(before);
     expect(JSON.stringify(progress)).toBe(progressBefore);
     expect(Object.isFrozen(result)).toBe(true);
-    expect(Object.isFrozen(result.usage)).toBe(true);
+    expect(Object.isFrozen(result.pipelines)).toBe(true);
   });
 
   it('› search-only workspace', async () => {

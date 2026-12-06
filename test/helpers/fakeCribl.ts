@@ -38,6 +38,8 @@ export interface Reply {
   body?: unknown;
   /** 'forever' never resolves; a promise delays the reply until it settles. */
   hang?: 'forever' | Promise<unknown>;
+  /** Response headers, e.g. { 'retry-after': '60' }. */
+  headers?: Record<string, string>;
 }
 
 export interface Override extends Reply {
@@ -124,13 +126,13 @@ export function coverageNdjson(earliestMs: number): string {
 
 interface Routed { status: number; body: unknown }
 
-function fakeResponse(status: number, body: unknown): Response {
+function fakeResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   const text = typeof body === 'string' ? body : JSON.stringify(body);
   // A plain object, not a Response: everything settles on microtasks, so the fake clock can flush deterministically.
   return {
     ok: status >= 200 && status < 300,
     status,
-    headers: new Headers(),
+    headers: new Headers(headers),
     text: async () => text,
     json: async () => JSON.parse(text) as unknown,
   } as unknown as Response;
@@ -219,7 +221,7 @@ export function fakeCribl(overrides: Override[] = []): FakeCribl {
     if (o?.hang) await o.hang;
     const routed = route(r);
     if (o && (o.status !== undefined || o.body !== undefined)) {
-      return fakeResponse(o.status ?? 200, o.body !== undefined ? o.body : routed.body);
+      return fakeResponse(o.status ?? 200, o.body !== undefined ? o.body : routed.body, o.headers);
     }
     return fakeResponse(routed.status, routed.body);
   };

@@ -39,6 +39,23 @@ function autoClock(start = 1_000_000) {
   };
 }
 
+/** A cancellable timer on a manual clock, counting live timers. */
+function timerOn(clock: { sleep: (ms: number) => Promise<void> }) {
+  const live = new Set<object>();
+  let started = 0;
+  return {
+    get started() { return started; },
+    live: () => live.size,
+    set: (fn: () => void, ms: number) => {
+      const t = {};
+      live.add(t);
+      started++;
+      void clock.sleep(ms).then(() => { if (live.delete(t)) fn(); });
+      return () => { live.delete(t); };
+    },
+  };
+}
+
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 
 interface Call { url: string; init: RequestInit }
@@ -179,6 +196,61 @@ describe('createClient', () => {
     const errs = await Promise.all(ps);
     errs.forEach((e, i) => expect(e).toMatchObject({ status: 0, path: `/x/${i}` }));
     expect(f.calls.length).toBe(6);
+  });
+
+  it('a request that never resolves rejects at the request timeout and frees its slot', async () => {
+    const clock = manualClock();
+    const timer = timerOn(clock);
+    const f = fakeFetch(['hang', 'hang', 'hang', 'hang', 'hang', 'hang', json({ seventh: true })]);
+    const c = createClient(deps(f.fn, clock, { requestTimeoutMs: 30_000, setTimer: timer.set }));
+    const first = c.getJson('/x/0').catch((e: unknown) => e);
+    for (let i = 1; i < 6; i++) c.getJson(`/x/${i}`).catch(() => {});
+    const seventh = c.getJson('/x/6');
+    await flush();
+    expect(f.calls.length).toBe(6);
+    await clock.advance(29_999);
+    expect(f.calls.length).toBe(6);
+    await clock.advance(1);
+    const err = await first;
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 0, path: 'timeout' });
+    expect(f.calls[0].init.signal?.aborted).toBe(true);
+    expect(await seventh).toEqual({ seventh: true });
+    expect(f.calls.length).toBe(7); // no retry of a timeout
+  });
+
+  it('a request that never resolves and ignores abort still times out', async () => {
+    const clock = manualClock();
+    const timer = timerOn(clock);
+    const fn = (() => new Promise<Response>(() => {})) as typeof fetch;
+    const c = createClient(deps(fn, clock, { requestTimeoutMs: 1000, setTimer: timer.set }));
+    const p = c.getJson('/x').catch((e: unknown) => e);
+    await flush();
+    await clock.advance(1000);
+    expect(await p).toMatchObject({ status: 0, path: 'timeout' });
+  });
+
+  it('a request that settles in time clears its timer', async () => {
+    const clock = manualClock();
+    const timer = timerOn(clock);
+    const f = fakeFetch([json({ a: 1 }), json({}, 403)]);
+    const c = createClient(deps(f.fn, clock, { requestTimeoutMs: 30_000, setTimer: timer.set }));
+    expect(await c.getJson('/x')).toEqual({ a: 1 });
+    await expect(c.getJson('/y')).rejects.toMatchObject({ status: 403 });
+    expect(timer.started).toBe(2);
+    expect(timer.live()).toBe(0);
+  });
+
+  it('the deadline still wins over a longer request timeout', async () => {
+    const clock = manualClock();
+    const timer = timerOn(clock);
+    const f = fakeFetch(['hang']);
+    const c = createClient(deps(f.fn, clock, { deadlineAt: clock.now() + 5000, requestTimeoutMs: 30_000, setTimer: timer.set }));
+    const p = c.getJson('/x').catch((e: unknown) => e);
+    await flush();
+    await clock.advance(5000);
+    expect(await p).toMatchObject({ status: 0, path: '/x' });
+    expect(timer.live()).toBe(0);
   });
 
   it('started after deadline never fetches', async () => {

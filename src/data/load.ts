@@ -128,10 +128,20 @@ const deepFreeze = <T>(v: T): T => {
  */
 export async function loadStats(d: LoadDeps, onProgress?: (p: Progress) => void): Promise<WrappedStats> {
   const start = d.now();
-  const c = createClient({ fetch: d.fetch, baseUrl: d.baseUrl, now: d.now, sleep: d.sleep, deadlineAt: start + LOAD_DEADLINE_MS });
+  // Request timeouts run on the injected sleep, so they follow the same (possibly fake) clock as the deadline.
+  const setTimer = (fn: () => void, ms: number) => {
+    let live = true;
+    void d.sleep(ms).then(() => { if (live) fn(); });
+    return () => { live = false; };
+  };
+  const c = createClient({
+    fetch: d.fetch, baseUrl: d.baseUrl, now: d.now, sleep: d.sleep, setTimer, deadlineAt: start + LOAD_DEADLINE_MS,
+  });
   const deadline = c.deadline ?? new Promise<never>(() => {});
 
   let sealed = false;
+  // Seal on the deadline tick itself, before any chain that the deadline wakes can write or report.
+  deadline.catch(() => { sealed = true; });
   const out: Partial<Stats> = {};
   const set = (patch: Partial<Stats>) => {
     if (!sealed) Object.assign(out, patch);
