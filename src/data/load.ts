@@ -229,6 +229,8 @@ export async function loadStats(d: LoadDeps, onProgress?: (p: Progress) => void)
       }
       set({ top });
     });
+    // Its fallback await races the deadline and may reject before work() listens: never unhandled.
+    activityDone.catch(() => {});
 
     // 7. Search config, packs and lookups (group + search), and the log-derived stats.
     const searchCfgDone = searchCfgP.then((sc) => {

@@ -179,6 +179,30 @@ describe('loadStats', () => {
     expect(result.detect).toEqual(ok(false));
   });
 
+  it('a fallback that would start after the deadline leaves no unhandled rejection', async () => {
+    const unhandled: unknown[] = [];
+    const collect = (e: unknown) => { unhandled.push(e); };
+    process.on('unhandledRejection', collect);
+    try {
+      let release!: () => void;
+      const gate = new Promise<void>((r) => { release = r; });
+      const { result, elapsed, clock } = await load([
+        onLake('activity-input', 'results', { hang: 'forever' }),
+        onLake('activity-output', 'results', { hang: 'forever' }),
+        onPath('/m/group_2/pipelines', { hang: gate }),
+      ]);
+      expect(elapsed).toBe(LOAD_DEADLINE_MS);
+      expect(result.top).toEqual(fail('deadline'));
+      release();
+      await clock.advance(10 * 60_000);
+      await flush();
+      await flush();
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off('unhandledRejection', collect);
+    }
+  });
+
   it('› nothing changes after the deadline', async () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
