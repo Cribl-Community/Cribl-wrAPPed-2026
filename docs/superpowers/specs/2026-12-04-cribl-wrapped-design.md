@@ -57,7 +57,7 @@ Audience: Cribl.Cloud admins only. Everyone who opens the app sees the same work
 - The platform asks apps to follow the shell theme. This app is dark only by the owner's decision; confirm the exception with whoever owns platform guidelines.
 - Brand colors in `inspiration/brand/colors.md`, fonts in `inspiration/brand/fonts.md`.
 - Respect `prefers-reduced-motion` with a static version of the story.
-- GSAP has its own license (not MIT); confirm it is acceptable for a shipped Cribl product.
+- No GSAP (owner, 2026-12-06): motion is CSS only, so there is no third-party motion license to confirm.
 - No `fetch()` calls outside Cribl, so `config/proxies.yml` stays empty. "Docs" links are plain navigation in a new tab.
 
 ## Approaches chosen
@@ -329,7 +329,7 @@ Paged scrolling: one slide per deliberate gesture, never resting between slides.
 - **Reduced motion:** moves jump instead of scrolling smoothly, and builds show their final state.
 - A CSS snap safety net for scrollbar drags is fine if it doesn't fight the main mechanism.
 
-Use one navigation mechanism, not several that compete (for example GSAP Observer **or** a hand-written handler, plus a CSS snap safety net). Lenis is optional.
+Use one navigation mechanism, not several that compete: a hand-written wheel, key and touch handler, plus a CSS snap safety net (no GSAP Observer and no Lenis; owner, 2026-12-06).
 
 ## Visual system
 
@@ -455,7 +455,7 @@ Every stat follows the hide-on-failure rule.
     - **No cache, or the wrong `version`:** compute everything in the browser behind the loading screen (about 85 seconds in `main` with the request cap; measured 2026-12-05), show it, then save it if it passes the publish rule.
     - **Cache under 24 hours old:** show it instantly. No searches run.
     - **Cache over 24 hours old:** show it instantly, then refresh it quietly in the background and save the result if it passes the publish rule. The story on screen doesn't change mid-visit; the next visit gets the new numbers. If the cache is more than 2 days old, show a small "updated N days ago" note.
-  - **One refresh at a time:** before refreshing, the page writes a `stats/refreshing` key with a start time. Another visit that sees a refresh started under 3 minutes ago doesn't start its own: with no cache it waits on the loading screen and polls for the cache; with a stale cache it just shows it.
+  - **One refresh at a time:** before refreshing, the page writes a `stats/refreshing` key with a start time. Another visit that sees a refresh started under 4 minutes ago (longer than the 150 s load deadline plus the save; a start more than a minute in the future, from a skewed clock, is ignored) doesn't start its own: with no cache it waits on the loading screen and polls for the cache; with a stale cache it just shows it.
   - **Freeze:** after Dec 31, 2026 (UTC) the page never refreshes; it shows the last 2026 cache. With no cache at all, it computes for display only, filtered to 2026, and saves nothing.
   - **The refresh is read-only toward Cribl** and writes only the app's own keys, so it needs no confirmation (see the overwrite rule in Constraints, a release gate). It never runs on a timer: only when a person opens the app.
   - **Searches the page runs are tagged with the app id** in the search audit log (proven), so they never count as searches by people.
@@ -472,7 +472,7 @@ Every stat follows the hide-on-failure rule.
 
 A wrong counting rule shows a customer a wrong number, so the real build is held to more than the prototype was.
 
-1. **One check command:** `npm run check` runs `oxlint`, `tsc -b` (frontend and backend) and the tests. It must pass after every task. Lint warnings are fixed, not ignored.
+1. **One check command:** `npm run check` runs `oxlint`, `tsc -b` (frontend only; the backend was removed) and the tests. It must pass after every task. Lint warnings are fixed, not ignored.
 2. **Test framework first:** the first build task adds Vitest, with `npm test` and `npm run check`, before any feature code.
 3. **Test-driven logic:** stats, callout and explore logic is pure code, written test-first, with one test per owner rule:
    - sources and destinations count only with data **and** still enabled; devnull and datagen never count;
@@ -506,7 +506,7 @@ A wrong counting rule shows a customer a wrong number, so the real build is held
    - the saved record has the agreed format, `version` and `year`;
    - fresh (under 24 hours), stale (background refresh) and missing (loading screen) caches each take the right path;
    - the publish rule: a worse result never replaces a healthier cache under 2 days old;
-   - a refresh already in progress (under 3 minutes) isn't duplicated;
+   - a refresh already in progress (under 4 minutes) isn't duplicated;
    - after Dec 31, 2026 nothing is refreshed or saved;
    - a failed Lake search falls back to the recent window, with the right label;
    - a failed read leaves that stat empty, not zero, and nothing partial or fake is saved.
@@ -528,7 +528,7 @@ A wrong counting rule shows a customer a wrong number, so the real build is held
 5. **Freshness depends on visits.** With no backend, the cache refreshes only when someone opens the app; an app nobody opens for a week shows week-old numbers (with the "updated N days ago" note) until the next visit's background refresh lands. The backend upgrade path fixes this if the platform allows it.
 6. **Search compute cost** for the customer, daily and on each cache miss. Disclosed in the README.
 7. **Log-based signals can change.** Searches, Detect, apps, AI use and Lakehouse searches read Cribl's own log messages and could change between Cribl releases. Cover them with fixture tests and re-check on upgrades.
-8. **Brand approval** is needed for the new Ian art, the heavy display weights, the cropped Insights mark and the Guard icon. Confirm GSAP licensing.
+8. **Brand approval** is needed for the new Ian art, the heavy display weights, the cropped Insights mark and the Guard icon. GSAP licensing is resolved: no GSAP (owner, 2026-12-06).
 9. **Dark only** conflicts with the platform theming guidance. This is a **release gate**: get the exception confirmed, or define how the story behaves in the light shell theme.
 10. **Docs links** returned 404s on 2026-12-05. Re-check them before release.
 
@@ -549,7 +549,6 @@ A wrong counting rule shows a customer a wrong number, so the real build is held
 - the KV overwrite reading confirmed with the platform owner (the page's background refresh replaces the app's own cache without asking), or dated snapshots used;
 - the throwaway spike removed (`backend/spike.ts`, its `backend.yml` entry and schedule).
 - brand approval of Ian, heavy display weights, the cropped Insights mark and the Guard icon;
-- GSAP licensing;
 - every docs link re-checked;
 - archetype placeholder bars and entry bars tuned by the owner (they're made up today), and the archetype names and Ian's five archetype costumes confirmed;
 - Search cost disclosed in the README.
@@ -585,7 +584,7 @@ Everything else is decided. For the record, decisions closed on 2026-12-04 and 2
 **Still the author's call (the owner can change these):**
 - **Coverage rule:** 7 days of history as the minimum before any "not used" claim.
 - **Cache publish rule:** 3 stat slides minimum, never replace a healthier cache unless it's more than 2 days old.
-- **GSAP:** motion code goes through a thin helper so the library can be swapped. Confirm licensing before shipping.
+- **Motion library:** resolved: no GSAP (owner, 2026-12-06). Motion code still goes through `src/story/motion/`, so a library could be added later.
 
 ## Left to the builder
 

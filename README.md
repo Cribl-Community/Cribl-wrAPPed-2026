@@ -43,6 +43,7 @@ The app runs a few Cribl Search queries on your Lake datasets, which use your Se
 
 * About 1–2 minutes of Search compute on the first visit.
 * After that, usually once a day, and only when someone opens the app. Nothing runs on a timer.
+* If the workspace has too little data for a story (the "not enough data yet" screen), nothing is saved, so every visit runs the searches again.
 * If two people open the app at the same moment, each visit can trigger one refresh.
 
 Results are saved in the app's own storage, so most visits open instantly without searching.
@@ -98,6 +99,7 @@ If a read is denied or fails, the app hides that stat instead of showing zero, a
 | GET | `/api/v1/master/summary/workers` | Counts Workers and Edge Nodes |
 | GET | `/api/v1/version/count` | Counts configuration commits |
 | GET | `/api/v1/m/:gid/system/inputs`, `/api/v1/m/:gid/system/outputs` | Counts sources and destinations, including those in packs |
+| GET | `/api/v1/m/:gid/p/:pack/system/inputs`, `/api/v1/m/:gid/p/:pack/system/outputs` | Reads sources and destinations inside packs |
 | GET | `/api/v1/m/:gid/pipelines`, `/api/v1/m/:gid/routes` | Counts pipelines and routes |
 | GET | `/api/v1/m/:gid/lib/jobs` | Counts collector jobs |
 | GET | `/api/v1/m/:gid/packs` | Counts packs |
@@ -109,6 +111,8 @@ If a read is denied or fails, the app hides that stat instead of showing zero, a
 | GET | `/api/v1/system/settings/insights` | Checks whether Insights is turned on |
 | GET | `/api/v1/ai/settings/disabled` | Checks whether Cribl AI is turned on |
 | POST | `/api/v1/system/metrics/query` | Reads recent metrics. Read-only: the body is a query, nothing is written |
+
+In `policies.yml`, each group path is declared in several forms: the unprefixed path (for example `/system/inputs`, `/pipelines`, `/packs`, `/p/*/system/inputs`), the `/m/:gid/...` collection and the `/m/*/.../*` items. Live checks on Cribl Cloud showed that a group-scoped list comes back denied or empty unless these forms, collection and item paths both, are declared. All of them are read-only (`GET`).
 
 Search jobs are read-only, but the grant on the search endpoints cannot be limited to this app's own queries. Share the app only with people who may run Searches.
 
@@ -124,7 +128,7 @@ The app makes no external calls. Links to Cribl documentation open in your brows
 ## Data And Storage
 
 * The app saves one snapshot of your year's stats in its own KV store (`stats/v2`), plus a short-lived marker (`stats/refreshing`) so that only one refresh runs at a time.
-* The snapshot is shared by everyone who opens the app. It holds numbers only: no workspace or org name, people, emails or query text.
+* The snapshot is shared by everyone who opens the app. It holds numbers and configuration ids (source, destination, Lake dataset and app names, and AI assistant and AI source names): no workspace or org name, people, emails or query text.
 * The snapshot refreshes at most about once a day, when someone opens the app. After December 31, 2026 it stops refreshing and keeps your 2026 story.
 * The app uses no browser storage.
 * The recap image is made in your browser. It contains no workspace, org or person names. The workspace name appears only on screen, on the first slide.
@@ -142,7 +146,7 @@ This app is a Cribl-built celebration app. Report issues to the app maintainer.
 * Designed for desktop browsers. Phones and touch devices are not supported.
 * Dark look only.
 * Some activity stats read Cribl's own log messages, which can change between Cribl releases.
-* In some browsers, Download can be blocked inside Cribl. Copy image and Open image still work, and the app says so when this happens.
+* In some browsers, Download can be blocked inside Cribl. Copy image and Open image still work, and after Download the app reminds you of these two options.
 
 ## Troubleshooting
 

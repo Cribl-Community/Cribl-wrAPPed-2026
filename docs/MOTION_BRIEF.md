@@ -93,7 +93,7 @@ Many stat slides get a simple background visual behind the big number. Ingested 
 ## Exits and returns
 
 - A slide un-builds when it is under about 8% visible: everything drops out together in `dur-exit` with `ease-exit`, with no stagger.
-- **Exits are their own animation, never "switch the entrance off".** Turning off an element's entrance animation makes it jump straight to its hidden state, which reads as a pop (found 2026-12-05: Ian vanished in one frame between callout pages, leaving a gap before the next Ian arrived). Ian now has an exit animation: about 420 ms, lifting 30 px, scaling to 0.92, a slight tilt and fading out with `ease-exit`. The outgoing and incoming Ian cross-fade with no gap.
+- **Exits are their own animation, never "switch the entrance off".** Turning off an element's entrance animation makes it jump straight to its hidden state, which reads as a pop (found 2026-12-05: Ian vanished in one frame between callout pages, leaving a gap before the next Ian arrived). Ian now has an exit animation: about 420 ms, lifting 30 px, scaling to 0.92, a slight tilt and fading out. It uses `ease-out` (a fast start), so he clears quickly; only when the next slide also shows Ian does it use the slow-start `ease-exit`, so the page scroll carries him off while the incoming Ian fades in and the two cross-fade with no gap (rulings R35, R37; `src/art/ian.css`).
 - Coming back to a slide replays its full build.
 - A build starts when about 25% of the slide is visible, while the page is still moving, so it feels instant.
 
