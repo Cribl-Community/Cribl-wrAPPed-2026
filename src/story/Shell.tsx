@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Controls from './Controls';
 import type { SlideSpec } from './model';
-import { createPager } from './pager';
+import { createPager, DEFAULT_LOCK_MS } from './pager';
 import { useBuild } from './useBuild';
 import { useMotionPrefs } from './useMotionPrefs';
 import './motion/motion.css';
@@ -52,7 +52,14 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     reducedRef.current = reduced;
   }, [reduced]);
 
+  /**
+   * While a programmatic move scrolls past other slides, the observer's "active" reports are
+   * ignored, so the dots don't flicker and a key press moves from the target. It ends at
+   * `scrollend`, or after the lock time if that never fires.
+   */
+  const movingUntil = useRef(-Infinity);
   const onActive = useCallback((i: number) => {
+    if (performance.now() < movingUntil.current) return;
     activeRef.current = i;
     setActive(i);
   }, []);
@@ -66,6 +73,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     const el = els[n];
     activeRef.current = n;
     setActive(n);
+    movingUntil.current = performance.now() + DEFAULT_LOCK_MS;
     el.scrollIntoView({ behavior: reducedRef.current ? 'auto' : 'smooth' });
     el.focus({ preventScroll: true });
   }, []);
@@ -82,25 +90,48 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
       const dir = pager.wheel(e.deltaY, e.deltaMode, performance.now());
       if (dir !== 0) move(dir);
     };
-    let touchY: number | null = null;
+    /**
+     * One touch gesture, from the first finger down to the last finger up. It never moves a slide
+     * if it ever had two fingers (pinch-zoom stays native) or began in an inner scroller that can
+     * scroll the way the swipe went.
+     */
+    let gesture: { y: number; canDown: boolean; canUp: boolean; multi: boolean } | null = null;
     const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches[0]?.clientY ?? null;
+      if (gesture) {
+        if (e.touches.length > 1) gesture.multi = true;
+        return;
+      }
+      const y = e.touches[0]?.clientY;
+      if (y === undefined) return;
+      gesture = { y, canDown: innerCanScroll(e.target, 1), canUp: innerCanScroll(e.target, -1), multi: e.touches.length > 1 };
     };
     const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1 && gesture) gesture.multi = true;
+      if (e.touches.length > 1 || gesture?.multi) return;
       if (!innerCanScroll(e.target, 1) && !innerCanScroll(e.target, -1)) e.preventDefault();
     };
     const onTouchEnd = (e: TouchEvent) => {
+      if (!gesture || e.touches.length > 0) return;
+      const g = gesture;
+      gesture = null;
       const end = e.changedTouches[0]?.clientY;
-      if (touchY === null || end === undefined) return;
-      const dir = pager.touch(touchY - end, performance.now());
-      touchY = null;
+      if (g.multi || end === undefined) return;
+      const dy = g.y - end;
+      if ((dy > 0 && g.canDown) || (dy < 0 && g.canUp)) return;
+      const dir = pager.touch(dy, performance.now());
       if (dir !== 0) move(dir);
+    };
+    const onTouchCancel = () => {
+      gesture = null;
+    };
+    const onScrollEnd = () => {
+      movingUntil.current = -Infinity;
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const target = asElement(e.target);
       if (target?.closest(TYPING)) return;
-      const r = pager.key(e.key, performance.now(), !!target?.closest(CONTROL));
+      const r = pager.key(e.key, performance.now(), !!target?.closest(CONTROL), e.shiftKey);
       if (r === null) return;
       e.preventDefault();
       if (r === 'first') go(0);
@@ -111,13 +142,19 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('keydown', onKey);
+    window.addEventListener('scrollend', onScrollEnd);
+    document.addEventListener('scrollend', onScrollEnd);
     return () => {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('scrollend', onScrollEnd);
+      document.removeEventListener('scrollend', onScrollEnd);
     };
   }, [go, pager]);
 

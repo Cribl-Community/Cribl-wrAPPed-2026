@@ -8,7 +8,8 @@
 export interface Pager {
   wheel(deltaY: number, deltaMode: number, t: number): -1 | 0 | 1;
   touch(dy: number, t: number): -1 | 0 | 1;
-  key(key: string, t: number, focusOnControl: boolean): -1 | 0 | 1 | 'first' | 'last' | null;
+  /** `shift`: Shift+Space goes back. */
+  key(key: string, t: number, focusOnControl: boolean, shift?: boolean): -1 | 0 | 1 | 'first' | 'last' | null;
 }
 
 export interface PagerOptions {
@@ -20,6 +21,8 @@ export interface PagerOptions {
   lockMs?: number;
 }
 
+/** Default minimum time between moves; the Shell also uses it to bound a programmatic move. */
+export const DEFAULT_LOCK_MS = 750;
 /** Wheel deltaMode 1 counts lines; one line is about 16 px. */
 const LINE_PX = 16;
 /** A swipe must travel more than this to move. */
@@ -28,7 +31,7 @@ const TOUCH_PX = 50;
 export function createPager(o: PagerOptions = {}): Pager {
   const threshold = o.threshold ?? 60;
   const quietMs = o.quietMs ?? 220;
-  const lockMs = o.lockMs ?? 750;
+  const lockMs = o.lockMs ?? DEFAULT_LOCK_MS;
 
   let acc = 0;
   let gestureUsed = false;
@@ -63,11 +66,12 @@ export function createPager(o: PagerOptions = {}): Pager {
       return step(dy > 0 ? 1 : -1, t);
     },
 
-    key(key, t, focusOnControl) {
+    key(key, t, focusOnControl, shift = false) {
       if (key === 'Home') return 'first';
       if (key === 'End') return 'last';
       // Space and Page Down press a focused button or link instead.
       if ((key === ' ' || key === 'PageDown') && focusOnControl) return null;
+      if (key === ' ' && shift) return locked(t) ? 0 : step(-1, t);
       if (key === 'ArrowDown' || key === 'PageDown' || key === ' ') return locked(t) ? 0 : step(1, t);
       if (key === 'ArrowUp' || key === 'PageUp') return locked(t) ? 0 : step(-1, t);
       return null;

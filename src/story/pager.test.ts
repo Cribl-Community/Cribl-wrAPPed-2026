@@ -63,4 +63,10 @@ describe('pager', () => {
     expect(p.key('Home', 0, false)).toBe('first');
     expect(p.key('End', 0, true)).toBe('last');
   });
+
+  it('Shift+Space goes back, and is left alone on a control', () => {
+    const p = createPager();
+    expect(p.key(' ', 0, false, true)).toBe(-1);
+    expect(p.key(' ', 1000, true, true)).toBeNull();
+  });
 });
