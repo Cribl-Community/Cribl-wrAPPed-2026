@@ -11,6 +11,8 @@ import type { CacheRecord, Lock } from './record';
 
 /** The loading screen adds its "taking a while" note after this long. */
 const SLOW_NOTE_MS = 20_000;
+/** If the cache read hasn't settled the plan by then, show the loading screen, not a blank one. */
+const STARTING_MS = 1_000;
 /** While another visitor's refresh holds the lock, re-read the record and lock this often. */
 const WAIT_POLL_MS = 5_000;
 
@@ -121,11 +123,16 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
   };
 
   const run = async (): Promise<void> => {
-    let record = await readRecord();
-    let lock = await readLock();
+    // A slow KV read (up to the request timeout) shows the loading screen after STARTING_MS.
+    let planned = false;
+    void d.sleep(STARTING_MS).then(() => {
+      if (!planned && !done) startLoading();
+    }).catch(() => {});
+    let [record, lock] = await Promise.all([readRecord(), readLock()]);
     for (;;) {
       const now = d.now();
       const plan = planBoot({ record, lock, now });
+      planned = true;
       if (plan.kind === 'show') {
         ready(plan.record.stats, staleDays(plan.record, now));
         if (!plan.refresh) return;
@@ -152,8 +159,7 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
       waiting = true;
       startLoading();
       await d.sleep(WAIT_POLL_MS);
-      record = await readRecord();
-      lock = await readLock();
+      [record, lock] = await Promise.all([readRecord(), readLock()]);
     }
   };
 

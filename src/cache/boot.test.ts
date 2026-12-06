@@ -80,6 +80,23 @@ describe('boot', () => {
     t.noDeletes();
   });
 
+  it('a slow KV read shows the loading screen after about 1 s, never a blank one', async () => {
+    const t = setup();
+    t.kv.store.set(CACHE_KEY, serialize(rec(NOW - 1000)));
+    const asked: string[] = [];
+    // Each KV read takes 3 s of fake time; both are asked for at once.
+    const slowFetch: typeof fetch = async (input, init) => {
+      asked.push(`${init?.method ?? 'GET'} ${String(input).split('/kvstore/')[1]} @${t.clock.now() - NOW}`);
+      if ((init?.method ?? 'GET') === 'GET') await t.clock.sleep(3000);
+      return t.kv.fetch(input, init);
+    };
+    const r = t.run();
+    await t.clock.run(boot({ ...t.deps(fakeLoad(worse()).load), fetch: slowFetch }, r.on));
+    expect(asked.slice(0, 2).sort()).toEqual([`GET ${CACHE_KEY} @0`, `GET ${LOCK_KEY} @0`].sort());
+    expect(r.states).toEqual([{ phase: 'loading', slow: false }, { phase: 'ready', stats: healthy() }]);
+    expect(r.at).toEqual([NOW + 1000, NOW + 3000]);
+  });
+
   it('fresh cache shows with no load and no write', async () => {
     const t = setup();
     t.kv.store.set(CACHE_KEY, serialize(rec(NOW - 1000)));

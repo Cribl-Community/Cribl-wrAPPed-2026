@@ -4,6 +4,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import type { MockKind } from './data/dev/mockStats';
+import StoryError from './story/StoryError';
 
 /** The mocks that reach the full story (`failed` shows the not-enough screen instead). */
 const KINDS: MockKind[] = ['full', 'sparse', 'titan', 'fresh', 'nudges'];
@@ -58,6 +59,11 @@ describe('a11y', () => {
       expect(all.filter((x) => !x.hasAttribute('inert'))).toEqual([el]);
       expect({ slide: el.dataset.slide, found: await violations(el) }).toEqual({ slide: el.dataset.slide, found: [] });
     }
+  });
+
+  it('no axe violations on the story-error screen', async () => {
+    const { container } = render(<StoryError />);
+    expect(await violations(container)).toEqual([]);
   });
 
   it('no axe violations with the share options open', async () => {

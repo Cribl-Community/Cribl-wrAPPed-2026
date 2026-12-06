@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { bootOnce } from './cache/boot';
 import type { BootDeps, BootState } from './cache/boot';
 import type { Progress, StepId } from './data/load';
+import type { WrappedStats } from './data/types';
 import ShareMenu from './share/ShareMenu';
 import { cardContent } from './share/card';
+import ErrorBoundary from './story/ErrorBoundary';
 import Loading from './story/Loading';
 import NotEnough from './story/NotEnough';
 import Shell from './story/Shell';
+import StoryError from './story/StoryError';
 import { buildStory } from './story/model';
-import type { SlideSpec, Story } from './story/model';
+import type { SlideSpec } from './story/model';
 import Ai from './story/slides/Ai';
 import Built from './story/slides/Built';
 import Callout from './story/slides/Callout';
@@ -27,7 +30,7 @@ import type { StoryOk } from './story/slides/slide';
 type View =
   | { kind: 'starting' }
   | { kind: 'loading'; progress?: Progress; slow: boolean; waiting?: boolean; details: Partial<Record<StepId, string>> }
-  | { kind: 'ready'; story: Story };
+  | { kind: 'ready'; stats: WrappedStats; staleDays?: number };
 
 /** The real platform: the fetch proxy, the app's API base, the wall clock. */
 const browserDeps = (): BootDeps => ({
@@ -40,7 +43,8 @@ const browserDeps = (): BootDeps => ({
 });
 
 function nextView(prev: View, s: BootState): View {
-  if (s.phase === 'ready') return { kind: 'ready', story: buildStory(s.stats, s.staleDays) };
+  // The story is built in render, inside the error boundary, never in this state updater.
+  if (s.phase === 'ready') return { kind: 'ready', stats: s.stats, staleDays: s.staleDays };
   const details = prev.kind === 'loading' ? { ...prev.details } : {};
   if (s.progress?.detail !== undefined) details[s.progress.step] = s.progress.detail;
   const view: View = { kind: 'loading', slow: s.slow, details };
@@ -70,6 +74,13 @@ const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
   }
 };
 
+/** The story for a ready view: built here, so a throw in the rules lands in the error boundary. */
+function StoryView({ stats, staleDays }: { stats: WrappedStats; staleDays?: number }) {
+  const story = useMemo(() => buildStory(stats, staleDays), [stats, staleDays]);
+  if (story.kind === 'not-enough') return <NotEnough permissionsNote={story.permissionsNote} />;
+  return <Shell slides={story.slides} staleDays={story.staleDays} renderSlide={slideRenderer(story)} />;
+}
+
 export default function App({ deps }: { deps?: BootDeps }) {
   const [view, setView] = useState<View>({ kind: 'starting' });
 
@@ -80,7 +91,7 @@ export default function App({ deps }: { deps?: BootDeps }) {
       const asked = new URLSearchParams(location.search).get('mock');
       const kind = MOCK_KINDS.find((k) => k === asked) ?? 'full';
       void import('./data/dev/mockStats').then(({ mockStats }) => {
-        if (live) setView({ kind: 'ready', story: buildStory(mockStats(kind)) });
+        if (live) setView({ kind: 'ready', stats: mockStats(kind) });
       });
       return () => {
         live = false;
@@ -97,6 +108,9 @@ export default function App({ deps }: { deps?: BootDeps }) {
 
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
   if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} waiting={view.waiting} details={view.details} />;
-  if (view.story.kind === 'not-enough') return <NotEnough permissionsNote={view.story.permissionsNote} />;
-  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={slideRenderer(view.story)} />;
+  return (
+    <ErrorBoundary fallback={<StoryError />}>
+      <StoryView stats={view.stats} staleDays={view.staleDays} />
+    </ErrorBoundary>
+  );
 }

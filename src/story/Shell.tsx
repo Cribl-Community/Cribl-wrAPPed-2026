@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Background from '../bg/Background';
 import { slidePalette } from '../bg/palette';
 import Controls from './Controls';
+import ErrorBoundary from './ErrorBoundary';
 import { showsIan } from './model';
 import type { SlideSpec } from './model';
 import { GATE_FALLBACK_MS, nearestTop } from './activeGate';
@@ -279,7 +280,10 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
               tabIndex={-1}
               aria-labelledby={headingId}
             >
-              {renderSlide(s, headingId)}
+              {/* One slide that throws is an empty, still-labelled slide; the story goes on. */}
+              <ErrorBoundary fallback={<h2 id={headingId} className="sr-only">Slide unavailable</h2>}>
+                {renderSlide(s, headingId)}
+              </ErrorBoundary>
             </section>
           );
         })}
