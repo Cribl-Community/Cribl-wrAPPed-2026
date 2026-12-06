@@ -17,6 +17,10 @@
     "@capra/dx-tokens-postcss-plugin": "^0.4.0",
     "@capra/icons": "^1.11.1",
     "@capra/theme": "^2.0.2",
+    "@fontsource/source-code-pro": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@fontsource/wix-madefor-display": "^5.3.0",
+    "@fontsource/wix-madefor-text": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
