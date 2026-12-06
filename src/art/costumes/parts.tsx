@@ -34,7 +34,7 @@ function GlyphMark({ x, y, size, c, mark }: { x: number; y: number; size: number
 /** A floating glyph: "?" and "!" as paths (GlyphMark); any other text (a word) in the accent font. */
 export function Glyph({ x, y, size, c, children }: { x: number; y: number; size: number; c: Paint; children: string }) {
   if (children === '?' || children === '!') return <GlyphMark x={x} y={y} size={size} c={c} mark={children} />;
-  return <text x={x} y={y} className={`ian-glyph ian-c-${c} ian-ln`} strokeWidth={GLYPH_LINE} style={{ fontSize: size }} textAnchor="middle">{children}</text>;
+  return <text x={x} y={y} className={`ian-glyph ian-c-${c} ian-ln`} strokeWidth={GLYPH_LINE} style={{ fontSize: size }} textAnchor="middle" aria-hidden="true">{children}</text>;
 }
 
 /** A four-point sparkle centered on (x, y). */

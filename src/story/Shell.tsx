@@ -110,6 +110,9 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     }
     el.classList.remove('out');
     delete el.dataset.next;
+    // Only the active slide is reachable (the rest are `inert`). React lifts it on the next render;
+    // lift it now so the focus below lands and the target's controls work at once.
+    el.removeAttribute('inert');
     activeRef.current = n;
     setActive(n);
     moving.current = true;
@@ -203,7 +206,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     <div ref={rootRef} className="shell" data-motion={motion}>
       <Background palette={slidePalette(slides, active)} paused={paused} reduced={reduced} />
       <main className="story">
-        {slides.map((s) => {
+        {slides.map((s, i) => {
           const headingId = `slide-${s.id}-title`;
           return (
             <section
@@ -213,6 +216,9 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
               data-ian={showsIan(s) ? '' : undefined}
               tabIndex={-1}
               aria-labelledby={headingId}
+              // Off-screen slides are out of the tab order and the accessibility tree, so Tab never
+              // pulls the story to a hidden control. The nav, Pause and the dots sit outside.
+              inert={i !== active}
             >
               {renderSlide(s, headingId)}
             </section>

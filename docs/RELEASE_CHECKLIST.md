@@ -17,8 +17,8 @@ Everything here must be checked before the app ships. The release gates come fro
 
 ## Accessibility
 
-- [x] Automated axe check with no violations on every slide, for the `full`, `sparse`, `titan`, `fresh` and `nudges` mocks, and with the Share options open (`src/a11y.test.tsx`; color contrast is not checked in jsdom).
-- [ ] Keyboard-only walk-through of the whole story: each slide takes focus as it arrives, every control is reachable and visibly focused, Space and Page Down are left alone while a button or link has focus, and the Share menu opens, moves and closes from the keyboard.
+- [x] Automated axe check with no violations on every slide (each checked while it is the active, non-inert slide), for the `full`, `sparse`, `titan`, `fresh` and `nudges` mocks, and with the Share options open (`src/a11y.test.tsx`; color contrast is not checked in jsdom).
+- [ ] Keyboard-only walk-through of the whole story (re-run after fix round 1: off-screen slides are `inert`, and unbuilt scrollers no longer overflow): each slide takes focus as it arrives, every control is reachable and visibly focused, Space and Page Down are left alone while a button or link has focus, and the Share menu opens, moves and closes from the keyboard.
 - [ ] Screen-reader walk-through of the whole story (VoiceOver): it reads final numbers and words, not split letters or odometer digits, Ian and the product marks have text alternatives, and the floaters are silent.
 - [ ] Color contrast checked by hand: gradient and colored text meets WCAG AA against the darkest and brightest point of the glow behind it.
 - [ ] Pause motion stops the shader drift, text sheen, Ian's idle motion and the floaters; reduced motion shows every slide in its final state.
@@ -43,8 +43,8 @@ Everything here must be checked before the app ships. The release gates come fro
 ## Listing
 
 - [ ] README Support section and App Metadata confirmed: support model, support contact, repository and documentation links.
-- [ ] A LICENSE file added (the README points to it), and the license confirmed.
-- [ ] `tags.product` in `package.json` set to match the README's product tags.
+- [ ] License: to be confirmed (Ruling R40). The README says "to be confirmed" and has no LICENSE link; add the license and a LICENSE file once it is chosen.
+- [x] `tags.product` in `package.json` matches the README's product tags (`stream`, `edge`, `search`, `lake`).
 
 ## Build
 

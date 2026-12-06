@@ -508,6 +508,21 @@ describe('fit at the wave peak (props never cover the ears or horns)', () => {
   });
 });
 
+describe('word glyphs', () => {
+  it('every <text> glyph in every costume is aria-hidden; the label already names the costume', () => {
+    let words = 0;
+    for (const c of Object.keys(COSTUMES) as Costume[]) {
+      const { container, unmount } = render(<Ian costume={c} label="Ian" />);
+      for (const t of container.querySelectorAll('text')) {
+        words++;
+        expect(t.getAttribute('aria-hidden'), `${c}: ${t.textContent}`).toBe('true');
+      }
+      unmount();
+    }
+    expect(words).toBeGreaterThan(0);
+  });
+});
+
 describe('Data Sleuth', () => {
   it('draws its "?" and "!" as paths, so no webfont is needed (ruling R39)', () => {
     const { container } = render(<Ian costume="datasleuth" label="Ian" />);

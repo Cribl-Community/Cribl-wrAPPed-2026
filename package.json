@@ -48,6 +48,6 @@
     "createAppScriptVersion": "1.3.0"
   },
   "tags": {
-    "product": []
+    "product": ["stream", "edge", "search", "lake"]
   }
 }

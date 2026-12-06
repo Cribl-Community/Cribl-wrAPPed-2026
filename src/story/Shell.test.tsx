@@ -103,6 +103,41 @@ describe('Shell', () => {
     expect(document.activeElement).toBe(section('recap'));
   });
 
+  it('makes every slide but the active one inert, and never the controls', () => {
+    show();
+    const inert = () => SLIDES.filter((s) => section(s.id).hasAttribute('inert')).map((s) => s.id);
+    expect(inert()).toEqual(['ingested', 'reduced', 'drumroll', 'recap']);
+    for (const b of screen.getAllByRole('button')) expect(b.closest('[inert]')).toBeNull();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Go to slide 4 of 5' }));
+    });
+    expect(inert()).toEqual(['cover', 'ingested', 'reduced', 'recap']);
+  });
+
+  it('go() lifts inert from the target before it focuses it', () => {
+    show();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    let inertAtFocus: boolean | undefined;
+    focus.mockImplementation(function (this: HTMLElement) {
+      if (this === section('reduced')) inertAtFocus = this.hasAttribute('inert');
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Go to slide 3 of 5' }));
+    });
+    expect(inertAtFocus).toBe(false);
+    expect(section('reduced').hasAttribute('inert')).toBe(false);
+    expect(section('cover').hasAttribute('inert')).toBe(true);
+  });
+
+  it('moves inert with the active slide when the reader scrolls (observer, no go())', () => {
+    const pass = captureObserversForOut();
+    show();
+    pass('ingested', 0.6);
+    expect(section('ingested').hasAttribute('inert')).toBe(false);
+    expect(section('cover').hasAttribute('inert')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Go to slide 2 of 5' }).getAttribute('aria-current')).toBe('step');
+  });
+
   it('marks the leaving slide .out as go() fires, so its exits start with the move', () => {
     const pass = captureObserversForOut();
     show();

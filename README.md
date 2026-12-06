@@ -115,8 +115,8 @@ Search jobs are read-only, but the grant on the search endpoints cannot be limit
 ## External API Access
 
 ### Default Configuration
-* `default/policies.yml`: the read-only Cribl API paths listed above.
-* `default/proxies.yml`: empty. The app calls no external services.
+* `config/policies.yml`: the read-only Cribl API paths listed above.
+* `config/proxies.yml`: empty. The app calls no external services.
 
 ### External Endpoints
 The app makes no external calls. Links to Cribl documentation open in your browser.
@@ -200,7 +200,7 @@ Open an issue with the app maintainer to suggest changes.
 
 ## License
 
-See LICENSE.
+The license is to be confirmed.
 
 ## App Metadata
 
@@ -213,8 +213,7 @@ See LICENSE.
 | Support Model | internal-only |
 | Support Label | Internal Only |
 | Support Contact | App maintainer |
-| License | See LICENSE |
-| License File | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) |
+| License | To be confirmed |
 | Product Tags | stream, edge, search, lake |
 | Category | Insights |
 | Audience | admin, platform-owner |

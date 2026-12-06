@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -7,6 +7,9 @@ import type { MockKind } from './data/dev/mockStats';
 
 /** The mocks that reach the full story (`failed` shows the not-enough screen instead). */
 const KINDS: MockKind[] = ['full', 'sparse', 'titan', 'fresh', 'nudges'];
+
+/** jsdom has no layout or paint, so color contrast is checked by hand (release checklist). */
+const OPTIONS: axe.RunOptions = { rules: { 'color-contrast': { enabled: false } } };
 
 afterEach(() => {
   cleanup();
@@ -26,25 +29,43 @@ async function story(kind: MockKind): Promise<HTMLElement> {
   return container;
 }
 
+const sections = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-slide]')];
+
+/** Makes slide `i` the active one, as a reader paging there would (its dot runs go()). */
+function activate(i: number, n: number): void {
+  act(() => {
+    fireEvent.click(screen.getByRole('button', { name: `Go to slide ${i + 1} of ${n}` }));
+  });
+}
+
+/** Axe violations, short enough to read in a failed assertion. */
+async function violations(context: axe.ElementContext) {
+  const result = await axe.run(context, OPTIONS);
+  return result.violations.map((v) => ({ id: v.id, help: v.help, nodes: v.nodes.map((n) => n.html.slice(0, 160)) }));
+}
+
 describe('a11y', () => {
+  // Off-screen slides are inert (hidden from assistive tech), so each slide is checked while it is
+  // the active one, plus the whole page (controls included) once.
   it.each(KINDS)('no axe violations on every slide (mock %s)', async (kind) => {
     const container = await story(kind);
-    expect(screen.getAllByRole('region').length).toBeGreaterThan(3);
-    // jsdom has no layout or paint, so color contrast is checked by hand (release checklist).
-    const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
-    const found = result.violations.map((v) => ({
-      id: v.id,
-      help: v.help,
-      nodes: v.nodes.map((n) => n.html.slice(0, 160)),
-    }));
-    expect(found).toEqual([]);
+    const all = sections(container);
+    expect(all.length).toBeGreaterThan(3);
+    expect(await violations(container)).toEqual([]);
+    for (const [i, el] of all.entries()) {
+      activate(i, all.length);
+      expect(el.hasAttribute('inert'), el.dataset.slide).toBe(false);
+      expect(all.filter((x) => !x.hasAttribute('inert'))).toEqual([el]);
+      expect({ slide: el.dataset.slide, found: await violations(el) }).toEqual({ slide: el.dataset.slide, found: [] });
+    }
   });
 
   it('no axe violations with the share options open', async () => {
     const container = await story('full');
+    const all = sections(container);
+    activate(all.length - 1, all.length);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(screen.getByRole('group', { name: 'Share image' }).hidden).toBe(false);
-    const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
-    expect(result.violations.map((v) => v.id)).toEqual([]);
+    expect(await violations(container)).toEqual([]);
   });
 });
