@@ -22,37 +22,57 @@ policies:
     actions: ['GET']
   - object: '/version/count'
     actions: ['GET']
+  # Group-scoped config reads (/m/:gid/...) are also authorized against the unprefixed path, so each
+  # collection is declared both ways (live, 2026-12-06: prefixed alone returned 403 for every group).
+  - object: '/system/inputs'
+    actions: ['GET']
   - object: '/m/:gid/system/inputs'
     actions: ['GET']
   - object: '/m/*/system/inputs/*'
+    actions: ['GET']
+  - object: '/system/outputs'
     actions: ['GET']
   - object: '/m/:gid/system/outputs'
     actions: ['GET']
   - object: '/m/*/system/outputs/*'
     actions: ['GET']
+  - object: '/p/:pack/system/inputs'
+    actions: ['GET']
   - object: '/m/:gid/p/:pack/system/inputs'
     actions: ['GET']
   - object: '/m/*/p/*/system/inputs/*'
+    actions: ['GET']
+  - object: '/p/:pack/system/outputs'
     actions: ['GET']
   - object: '/m/:gid/p/:pack/system/outputs'
     actions: ['GET']
   - object: '/m/*/p/*/system/outputs/*'
     actions: ['GET']
+  - object: '/pipelines'
+    actions: ['GET']
   - object: '/m/:gid/pipelines'
     actions: ['GET']
   - object: '/m/*/pipelines/*'
+    actions: ['GET']
+  - object: '/routes'
     actions: ['GET']
   - object: '/m/:gid/routes'
     actions: ['GET']
   - object: '/m/*/routes/*'
     actions: ['GET']
+  - object: '/lib/jobs'
+    actions: ['GET']
   - object: '/m/:gid/lib/jobs'
     actions: ['GET']
   - object: '/m/*/lib/jobs/*'
     actions: ['GET']
+  - object: '/packs'
+    actions: ['GET']
   - object: '/m/:gid/packs'
     actions: ['GET']
   - object: '/m/*/packs/*'
+    actions: ['GET']
+  - object: '/system/lookups'
     actions: ['GET']
   - object: '/m/:gid/system/lookups'
     actions: ['GET']

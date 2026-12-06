@@ -46,6 +46,35 @@ export function pathMatches(policy: string, path: string): boolean {
 const allows = (pol: Policy, method: string, path: string) =>
   (pol.actions.includes('*') || pol.actions.includes(method)) && pathMatches(pol.object, path);
 
+/**
+ * The unprefixed form of a group-scoped request, `/m/<gid>/<rest>` → `/<rest>`, or null when the platform does not
+ * also check one. Live evidence (2026-12-06, live-16-18 report, through the real proxy): with only `/m/:gid/<path>`
+ * and `/m/*\/<path>/*` declared, GET /m/{gid}/system/inputs, /system/outputs, /pipelines, /routes, /lib/jobs, /packs
+ * and /system/lookups returned 403 for all 11 groups and for default_search. The probe file (9a49af1), which also
+ * declared `/system/inputs`, `/pipelines`, `/packs` and the rest unprefixed, got 200. Search paths
+ * (`/m/default_search/search/...`) returned 200 with the prefixed entries alone, so they are exempt.
+ */
+export function unprefixed(path: string): string | null {
+  const m = /^\/m\/[^/]+(\/.+)$/.exec(path);
+  if (!m || m[1].startsWith('/search/')) return null;
+  return m[1];
+}
+
+/** Whether the policies grant a request: an entry must match the path, and for a group-scoped config read, another
+ * entry must also match its unprefixed form. */
+export function covered(policies: Policy[], method: string, path: string): boolean {
+  if (!policies.some((p) => allows(p, method, path))) return false;
+  const bare = unprefixed(path);
+  return bare === null || policies.some((p) => allows(p, method, bare));
+}
+
+/** Whether a policy entry is what grants a request, either directly or as the unprefixed form of a group path. */
+export function grants(policy: Policy, method: string, path: string): boolean {
+  if (allows(policy, method, path)) return true;
+  const bare = unprefixed(path);
+  return bare !== null && allows(policy, method, bare);
+}
+
 describe('pathMatches', () => {
   it('a :name segment matches exactly one segment', () => {
     expect(pathMatches('/m/:gid/pipelines', '/m/default/pipelines')).toBe(true);
@@ -66,6 +95,53 @@ describe('pathMatches', () => {
     expect(pathMatches('/master/groups', '/master/groups')).toBe(true);
     expect(pathMatches('/master/groups', '/master/workers')).toBe(false);
     expect(pathMatches('/master/groups', '/master/groups/x')).toBe(false);
+  });
+});
+
+describe('group-scoped reads need the unprefixed path too', () => {
+  const get = (...objects: string[]): Policy[] => objects.map((object) => ({ object, actions: ['GET'] }));
+
+  it('unprefixed strips /m/<gid>, except for search paths and non-group paths', () => {
+    expect(unprefixed('/m/default/packs')).toBe('/packs');
+    expect(unprefixed('/m/WebServers/system/inputs')).toBe('/system/inputs');
+    expect(unprefixed('/m/default/p/pk1/system/outputs')).toBe('/p/pk1/system/outputs');
+    expect(unprefixed('/m/default_search/system/lookups')).toBe('/system/lookups');
+    expect(unprefixed('/m/default_search/search/query')).toBeNull();
+    expect(unprefixed('/m/default_search/search/jobs/j1/results')).toBeNull();
+    expect(unprefixed('/master/groups')).toBeNull();
+    expect(unprefixed('/m/default')).toBeNull();
+  });
+
+  it('a prefixed entry alone does not cover a group config read (the live 403)', () => {
+    const trimmed = get('/m/:gid/packs', '/m/*/packs/*');
+    expect(covered(trimmed, 'GET', '/m/default/packs')).toBe(false);
+    expect(covered(get('/m/:gid/packs', '/packs'), 'GET', '/m/default/packs')).toBe(true);
+    expect(covered(get('/packs'), 'GET', '/m/default/packs')).toBe(false);
+  });
+
+  it('pack-scoped reads need /p/:pack/... unprefixed', () => {
+    const path = '/m/default/p/pk1/system/inputs';
+    expect(covered(get('/m/:gid/p/:pack/system/inputs'), 'GET', path)).toBe(false);
+    expect(covered(get('/m/:gid/p/:pack/system/inputs', '/p/:pack/system/inputs'), 'GET', path)).toBe(true);
+  });
+
+  it('search paths need only the prefixed entry', () => {
+    expect(covered(get('/m/default_search/search/query'), 'GET', '/m/default_search/search/query')).toBe(true);
+    expect(covered(get('/m/*/search/jobs/*'), 'GET', '/m/default_search/search/jobs/j1/results')).toBe(true);
+  });
+
+  it('the method must match on both entries', () => {
+    const mixed: Policy[] = [{ object: '/m/:gid/routes', actions: ['GET'] }, { object: '/routes', actions: ['POST'] }];
+    expect(covered(mixed, 'GET', '/m/default/routes')).toBe(false);
+  });
+
+  it('an unprefixed entry is used by the group request it grants', () => {
+    const [bare] = get('/system/lookups');
+    expect(grants(bare, 'GET', '/m/default_search/system/lookups')).toBe(true);
+    expect(grants(bare, 'GET', '/system/lookups')).toBe(true);
+    expect(grants(bare, 'GET', '/m/default/system/inputs')).toBe(false);
+    const [query] = get('/search/query');
+    expect(grants(query, 'GET', '/m/default_search/search/query')).toBe(false);
   });
 });
 
@@ -92,12 +168,13 @@ describe('policies', () => {
     const reqs = (await recorded()).filter((r) => !r.pathname.startsWith('/kvstore'));
     expect(reqs.length).toBeGreaterThan(20);
 
-    const uncovered =reqs.filter((r) => !policies.some((p) => allows(p, r.method, r.pathname)));
+    const uncovered = reqs.filter((r) => !covered(policies, r.method, r.pathname));
     expect(uncovered.map((r) => `${r.method} ${r.pathname}`)).toEqual([]);
 
     // Reverse: an entry must match a recorded request, or be the item path (`.../*` that extends another entry) of
     // a collection that does. The platform needs the collection and the item path together.
-    const used = (p: Policy) => reqs.some((r) => allows(p, r.method, r.pathname));
+    // An unprefixed entry (`/packs`) is used when a recorded `/m/<gid>/packs` request needs it.
+    const used = (p: Policy) => reqs.some((r) => grants(p, r.method, r.pathname));
     const same = (a: string, b: string) => {
       const x = a.split('/');
       const y = b.split('/');
