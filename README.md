@@ -1,47 +1,51 @@
 # Cribl Wrapped 2026
 
-[One-sentence summary of what this app does.]
-
-This README uses fixed section names and a fixed metadata table so it can be rendered as normal Markdown today and parsed into App Gallery components later.
+Your workspace's year in Cribl, told as a short scroll story with a shareable recap image.
 
 ## Summary
 
-[App Title] is a Cribl app for [primary use case]. It helps users [outcome 1], [outcome 2], and [outcome 3].
+Cribl Wrapped 2026 is a Cribl app that looks back on your workspace's year. It shows how much data you moved and reduced, what you built, which Cribl products you used and what is left to explore, then sums it up in a recap card you can download or copy.
 
-Use this section for the short, customer-facing description that should also work in an overview card or detail page.
+Everything is read-only. The app needs no configuration: install it, share it with your admins and open it.
 
 ## What This App Does
 
-Describe the app in plain language.
-
-Suggested structure:
-* Primary purpose: [brief description]
+* Primary purpose: a year-in-review story of your Cribl workspace, one slide at a time.
 * Key capabilities:
-  * [Capability 1]
-  * [Capability 2]
-  * [Capability 3]
+  * Year totals for data in and data out, and how much you reduced, from your license usage.
+  * What you built: sources, destinations, pipelines, routes, packs, lookups, datasets, dashboards and saved searches.
+  * Recent activity, such as your busiest sources and how much you searched, over about the last 30 days.
+  * Fun callouts and an archetype for your workspace, starring Ian the goat.
+  * Suggestions for Cribl features you have not tried yet, with links to the docs.
+  * A square recap image to download, copy or open, for sharing.
 * Intended users:
-  * [Admin / Analyst / Platform owner / Builder / Other]
+  * Admins and platform owners. Everyone the app is shared with sees the same workspace-wide story.
 * Works with:
-  * [Stream / Edge / Search / Lake / Cribl.Cloud / Hybrid / Other]
+  * Cribl.Cloud, with Stream, Edge, Search and Lake.
 
 ## When To Use This App
 
-List the main scenarios where this app is useful.
-
-* [Use case 1]
-* [Use case 2]
-* [Use case 3]
+* At the end of the year, to celebrate what your team built and moved.
+* To share a summary of your Cribl year with your team or leadership.
+* To find Cribl features you have not tried yet.
 
 ## Before You Install
 
-List anything a user or admin should know before installation.
+* Required Cribl product or deployment type: Cribl.Cloud. Activity stats use Cribl Search and the `cribl_metrics` and `cribl_logs` Lake datasets.
+* Required permissions or roles: an admin installs the app and shares it. The app reads only the paths it declares (see Permissions).
+* Required external systems or APIs: none.
+* Required configuration values: none.
+* Known limits or prerequisites: the app is designed for desktop browsers and a dark look. Activity stats cover about the last 30 days (see Known Limitations).
 
-* Required Cribl product or deployment type: [for example Cribl.Cloud, hybrid, distributed group]
-* Required permissions or roles: [list roles or permissions]
-* Required external systems or APIs: [if any]
-* Required configuration values: [API endpoint, dataset, token source, workspace selection, and so on]
-* Known limits or prerequisites: [quota, feature flag, environment requirements]
+### Search Cost
+
+The app runs a few Cribl Search queries on your Lake datasets, which use your Search compute:
+
+* About 1–2 minutes of Search compute on the first visit.
+* After that, usually once a day, and only when someone opens the app. Nothing runs on a timer.
+* If two people open the app at the same moment, each visit can trigger one refresh.
+
+Results are saved in the app's own storage, so most visits open instantly without searching.
 
 ## Installation
 
@@ -54,11 +58,6 @@ Use Marketplace installation as the default path whenever the app is available t
 4. If the app is distributed as a Marketplace-hosted URL, use the URL to import it.
 5. Review the app details and complete installation.
 
-Why this is the preferred path:
-* Simplest user experience
-* Easier to adopt future releases
-* Cleaner upgrade path when newer versions are published
-
 ### If The App Is Not Yet In The Cribl Marketplace
 1. Go to the app's GitHub repository.
 2. Open the Releases section.
@@ -67,221 +66,160 @@ Why this is the preferred path:
 5. Upload the downloaded `.tgz` file.
 6. Review the app details and complete installation.
 
-Use this path when the app has not yet been published to the Cribl Marketplace or when you need to install a specific release artifact manually.
-
 ## Configuration
 
-Explain exactly what a user needs to fill in when the app is first created or configured.
-
-| Setting | Required | Description | Example | Scope |
-|---|---|---|---|---|
-| [Setting name] | Yes/No | [What this field is for] | [Example value] | [per-user, per-app, shared] |
-| [Setting name] | Yes/No | [What this field is for] | [Example value] | [per-user, per-app, shared] |
-| [Setting name] | Yes/No | [What this field is for] | [Example value] | [per-user, per-app, shared] |
-
-Add guidance such as:
-* Which fields are mandatory
-* Which fields are optional
-* Safe defaults
-* What happens if a field is left blank
-* Whether settings are per-user, per-app, or shared
+No configuration is needed. The app has no settings.
 
 ## How To Use
 
-Describe the happy path for a new user.
-
 ### Typical Workflow
 1. Open the app from the Apps page.
-2. Review or update the app settings.
-3. Provide the required inputs.
-4. Run the main workflow or action.
-5. Review the output, results, or generated state.
+2. The first visit takes a minute or two while the app adds up your year. A progress screen shows what it is reading.
+3. Scroll, or use the arrow keys, Page Up and Page Down, to move one slide at a time. The controls on screen also move between slides and pause motion.
+4. On the last slide, choose Share to download, copy or open your recap image.
 
 ### First-Run Checklist
-* [Step 1]
-* [Step 2]
-* [Step 3]
+* Open the app once and wait for the first load to finish. Later visits open instantly.
+* Check that the story shows your workspace's numbers.
+* Try the Share options on the recap slide.
 
 ## Permissions
 
-Document the permissions the app expects and how it behaves if a user lacks them.
+The app is read-only. It never creates, changes or deletes Cribl configuration. It reads only the Cribl API paths declared in its `policies.yml`, and it does not rely on the signed-in user's own role.
 
-Include:
-* Required permissions for core functionality
-* Optional permissions for enhanced features
-* Any APIs or resources the app reads or writes
-* What users should expect if access is denied
+If a read is denied or fails, the app hides that stat instead of showing zero, and the rest of the story still works. If too little data can be read, the app shows a short "not enough data yet" screen.
 
 ### Cribl API Endpoints Used
 
-List every Cribl API endpoint the app uses. Add one row per endpoint.
-
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/...` | [What the call does and why the app needs it] |
-| POST | `/api/v1/...` | [What the call does and why the app needs it] |
-| PUT | `/api/v1/...` | [What the call does and why the app needs it] |
+| GET | `/api/v1/system/licenses/usage` | Daily data in and out for the year totals |
+| GET | `/api/v1/master/groups`, `/api/v1/products/stream-ai/groups` | Lists Worker and Edge groups |
+| GET | `/api/v1/master/summary/workers` | Counts Workers and Edge Nodes |
+| GET | `/api/v1/version/count` | Counts configuration commits |
+| GET | `/api/v1/m/:gid/system/inputs`, `/api/v1/m/:gid/system/outputs` | Counts sources and destinations, including those in packs |
+| GET | `/api/v1/m/:gid/pipelines`, `/api/v1/m/:gid/routes` | Counts pipelines and routes |
+| GET | `/api/v1/m/:gid/lib/jobs` | Counts collector jobs |
+| GET | `/api/v1/m/:gid/packs` | Counts packs |
+| GET | `/api/v1/m/:gid/system/lookups` | Counts lookups |
+| GET | `/api/v1/m/default_search/search/datasets`, `dashboards`, `saved`, `notebooks` | Counts Search content |
+| GET | `/api/v1/m/default_search/search/local_search/engines` | Checks Lakehouse use |
+| GET | `/api/v1/m/default_search/search/query`, `/api/v1/m/default_search/search/jobs/*` | Runs and reads the activity searches on `cribl_metrics` and `cribl_logs` |
+| GET | `/api/v1/products/lake/lakes/*` | Reads Lake dataset retention, to label activity windows |
+| GET | `/api/v1/system/settings/insights` | Checks whether Insights is turned on |
+| GET | `/api/v1/ai/settings/disabled` | Checks whether Cribl AI is turned on |
+| POST | `/api/v1/system/metrics/query` | Reads recent metrics. Read-only: the body is a query, nothing is written |
 
-Suggested text:
-This app should handle permission differences gracefully where possible. If a user lacks access to an optional API or resource, the app should continue to function for supported workflows and show a helpful message instead of failing completely.
+Search jobs are read-only, but the grant on the search endpoints cannot be limited to this app's own queries. Share the app only with people who may run Searches.
 
 ## External API Access
 
-If applicable, describe any bundled defaults or external access patterns.
-
 ### Default Configuration
-* `default/proxies.yml` — [what it contains]
-* `default/policies.yml` — [what it contains]
-* Any other shipped config — [description]
+* `default/policies.yml`: the read-only Cribl API paths listed above.
+* `default/proxies.yml`: empty. The app calls no external services.
 
 ### External Endpoints
-* [Service name] — [purpose]
-* [Service name] — [purpose]
-
-If the app makes no external calls, say so clearly.
+The app makes no external calls. Links to Cribl documentation open in your browser.
 
 ## Data And Storage
 
-Explain what the app stores or changes.
-
-Example topics:
-* KV keys used by the app
-* Whether data is persisted
-* Whether data is shared across users
-* Cleanup behavior on uninstall, if known
-* Any quotas or limits that affect usage
+* The app saves one snapshot of your year's stats in its own KV store (`stats/v2`), plus a short-lived marker (`stats/refreshing`) so that only one refresh runs at a time.
+* The snapshot is shared by everyone who opens the app. It holds numbers only: no workspace or org name, people, emails or query text.
+* The snapshot refreshes at most about once a day, when someone opens the app. After December 31, 2026 it stops refreshing and keeps your 2026 story.
+* The app uses no browser storage.
+* The recap image is made in your browser. It contains no workspace, org or person names. The workspace name appears only on screen, on the first slide.
 
 ## Support
 
-Choose one support model and remove the others.
-
-Also tell users exactly how to reach the developer or maintainer for this app. Include a clear support path such as an email address, Slack channel, GitHub issues page, support alias, or team name.
-
-### Cribl Built
-This app is built by Cribl and supported by Cribl. Issues, bugs, and questions should follow standard Cribl support channels. Also include the owning team and the best contact path for the app maintainer.
-
-### Partner Built
-This app is built by [Partner Name]. The partner owns support, maintenance, and feature requests for this app. Cribl does not provide direct support for app-specific behavior unless explicitly stated. Also include the partner support contact and the best developer or maintainer contact path.
-
-### Community Built
-This app is provided as a community contribution. It may be useful for learning, experimentation, or shared workflows, but it does not carry an official support commitment from Cribl. Maintenance and updates depend on the community maintainer. Also include how users can reach the maintainer or contributor.
-
 ### Internal Only
-This app is intended for internal use, experiments, demos, or proof-of-concept workflows. It should not be treated as a generally supported production app unless its support model changes. Also include the internal owner and how to contact the developer or team responsible for the app.
+This app is a Cribl-built celebration app. Report issues to the app maintainer.
 
 ## Known Limitations
 
-Use this section to set expectations.
-
-* [Limitation 1]
-* [Limitation 2]
-* [Limitation 3]
+* Year totals for data in and out come from license usage. Most other activity stats cover about the last 30 days, which is how long the `cribl_metrics` and `cribl_logs` Lake datasets keep data by default. Changes made earlier in the year cannot be counted, and each slide labels its window.
+* Numbers are as fresh as the last refresh. If nobody opens the app for a while, the story shows an "Updated N days ago" note until the next visit's refresh lands.
+* The first visit takes a minute or two.
+* Designed for desktop browsers. Phones and touch devices are not supported.
+* Dark look only.
+* Some activity stats read Cribl's own log messages, which can change between Cribl releases.
+* In some browsers, Download can be blocked inside Cribl. Copy image and Open image still work, and the app says so when this happens.
 
 ## Troubleshooting
 
 ### The App Opens But Some Features Do Not Work
 Possible causes:
-* Missing permissions
-* Missing required settings
-* External dependency unavailable
-* Unsupported environment
+* A read was denied or failed. The app hides that stat rather than showing a wrong number.
+* Your Lake datasets keep less than 30 days of data, so some activity stats are hidden or cover a shorter window.
 
-### The App Cannot Connect To An API Or Service
-Check:
-* App settings
-* Network or proxy configuration
-* Credentials or tokens
-* Allowed endpoints
+### The App Shows "Not Enough Data Yet"
+The app could read too little to tell a story. This is common in a brand-new workspace. Try again after the workspace has some activity.
 
-### The App Works Locally But Not In Cribl
-Check:
-* Packaging and deployment version
-* Runtime configuration
-* Required platform globals or APIs
-* Environment-specific permissions
+### The First Load Takes A Long Time
+The first visit searches your Lake datasets and can take a minute or two. Later visits use the saved snapshot and open instantly.
 
 ## Development
-
-If this repository is also intended for builders, include a short developer section.
 
 ```bash
 npm install
 npm run dev
+npm run check
 npm run package
 ```
 
-Document:
-* How to run locally
-* Any important environment differences
-* How to package and test the app
-* Where the main source files live
-
-If your app has backend endpoints (`config/backend.yml` + `backend/`), `npm run build` runs `apps build` to bundle each endpoint into one self-contained file before packaging. Backend endpoint permissions are not declared in `backend.yml`; they use `config/policies.yml` (Cribl API) and `config/proxies.yml` (external egress), app-wide. See `AGENTS.md` for the endpoint contract.
+* `npm run dev` runs the live preview inside Cribl.
+* `npm run check` runs the linter, the type check and the tests.
+* `npm run package` builds the `.tgz` app package and bumps the version.
+* The app is frontend only. Source lives in `src/`; `src/story/` holds the slides and `src/data/` the reads.
 
 ## Project Layout
 
 ```text
 src/
-  App.tsx
-  [other files]
-backend/
-  [ESM endpoint handlers — bundled by `apps build`; omit for a frontend-only app]
+  App.tsx        app entry: loading, story, not-enough screen
+  art/           Ian the goat and product marks
+  bg/            the animated background
+  cache/         the KV snapshot and refresh
+  data/          Cribl API and Search reads
+  rules/         callouts, archetypes and suggestions
+  share/         the recap image and Share menu
+  story/         the scroll story and its slides
 config/
-  backend.yml    [backend endpoint declarations]
-  policies.yml   [Cribl API access grants]
-  proxies.yml    [external domain declarations]
-  schedules.yml  [scheduled backend function declarations]
-  [other config files]
-default/
-  [packaged default config files]
-store/
-  README.md
-LICENSE
+  policies.yml   Cribl API access grants
+  proxies.yml    external domain declarations (none)
 README.md
 ```
 
 ## Versioning And Releases
 
-Explain how versions are managed and how users should consume releases.
-
-* Follow semantic versioning
-* Use tagged releases for reproducible installs
-* Document upgrade notes when configuration or behavior changes
+* Versions follow semantic versioning. `npm run package` bumps the version.
+* Install tagged releases for reproducible installs.
 
 ## Contributing
 
-If contributions are allowed, add:
-* How to open issues
-* How to propose changes
-* Review expectations
-* Any coding or content standards
+Open an issue with the app maintainer to suggest changes.
 
 ## License
 
-This app is licensed under the terms in [LICENSE](./LICENSE).
-
-If needed, add one sentence clarifying any third-party dependencies or additional notices.
+See LICENSE.
 
 ## App Metadata
 
-Use this table as the canonical source for gallery fields. Keep the left column labels exactly as written.
-
 | Field | Value |
 |---|---|
-| App Name | [App Title] |
-| App ID | [app-id] |
-| Version | [x.y.z] |
-| Author | [Cribl, Partner Name, Community, or Internal Team] |
-| Support Model | [cribl-built, partner-built, community-built, internal-only] |
-| Support Label | [Cribl Built, Partner Built, Community Built, Internal Only] |
-| Support Contact | [support channel, email, or URL] |
-| License | [SPDX identifier or "See LICENSE"] |
+| App Name | Cribl Wrapped 2026 |
+| App ID | cribl_2026_wrapped |
+| Version | 1.0.4 |
+| Author | Cribl |
+| Support Model | internal-only |
+| Support Label | Internal Only |
+| Support Contact | App maintainer |
+| License | See LICENSE |
 | License File | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) |
-| Product Tags | [stream, edge, search, lake, insights] |
-| Category | [primary category] |
-| Audience | [admin, analyst, platform-owner, builder, end-user] |
-| Availability | [preview, ga, internal, deprecated] |
-| Requires External Access | [yes or no] |
-| Repository | [repository URL if applicable] |
-| Documentation | [docs URL if applicable] |
-| README Schema Version | [1.0] |
+| Product Tags | stream, edge, search, lake |
+| Category | Insights |
+| Audience | admin, platform-owner |
+| Availability | preview |
+| Requires External Access | no |
+| Repository | |
+| Documentation | |
+| README Schema Version | 1.0 |

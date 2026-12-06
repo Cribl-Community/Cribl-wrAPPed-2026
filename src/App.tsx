@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { isCostume } from './art/costumes';
-import type { Costume } from './art/costumes';
 import { bootOnce } from './cache/boot';
 import type { BootDeps, BootState } from './cache/boot';
 import type { Progress, StepId } from './data/load';
@@ -53,21 +51,10 @@ function nextView(prev: View, s: BootState): View {
 
 const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan', 'nudges', 'fresh'] as const;
 
-/**
- * Dev only: `?costume=<id>` dresses the cover's Ian, to check each costume live (archetype and
- * callout ids both work). Read at render, not
- * at module load, and never in a production build (Vite drops the branch). Unknown ids mean plain.
- */
-function devCostume(): Costume | undefined {
-  if (!import.meta.env.DEV) return undefined;
-  const asked = new URLSearchParams(location.search).get('costume');
-  return isCostume(asked) ? asked : undefined;
-}
-
 /** One slide's content. */
-const slideRenderer = (story: StoryOk, costume?: Costume) => (s: SlideSpec, headingId: string) => {
+const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
   switch (s.id) {
-    case 'cover': return <Cover story={story} headingId={headingId} costume={costume} />;
+    case 'cover': return <Cover story={story} headingId={headingId} />;
     case 'ingested': return <Ingested story={story} headingId={headingId} />;
     case 'reduced': return <Reduced story={story} headingId={headingId} />;
     case 'top': return <Top story={story} headingId={headingId} />;
@@ -111,5 +98,5 @@ export default function App({ deps }: { deps?: BootDeps }) {
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
   if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} waiting={view.waiting} details={view.details} />;
   if (view.story.kind === 'not-enough') return <NotEnough permissionsNote={view.story.permissionsNote} />;
-  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={slideRenderer(view.story, devCostume())} />;
+  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={slideRenderer(view.story)} />;
 }

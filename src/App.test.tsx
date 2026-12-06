@@ -166,38 +166,3 @@ describe('Loading', () => {
     expect(screen.queryByText(SLOW)).toBeNull();
   });
 });
-
-describe('?costume= dev switch', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    history.replaceState(null, '', '/');
-  });
-
-  it('dresses the cover Ian in DEV', async () => {
-    vi.stubEnv('DEV', true);
-    history.replaceState(null, '', '/?costume=titan');
-    const t = setup();
-    t.show();
-    await t.until(COVER);
-    expect(screen.getByRole('img', { name: 'Ian the goat in his Telemetry Titan costume' })).not.toBeNull();
-  });
-
-  it('is ignored in production builds: the cover keeps plain Ian', async () => {
-    vi.stubEnv('DEV', false);
-    history.replaceState(null, '', '/?costume=titan');
-    const t = setup();
-    t.show();
-    await t.until(COVER);
-    expect(screen.getByRole('img', { name: 'Ian the goat, waving hello' }).getAttribute('data-costume')).toBe('plain');
-    expect(screen.queryByRole('img', { name: /Telemetry Titan/ })).toBeNull();
-  });
-
-  it('ignores an unknown costume', async () => {
-    vi.stubEnv('DEV', true);
-    history.replaceState(null, '', '/?costume=unicorn');
-    const t = setup();
-    t.show();
-    await t.until(COVER);
-    expect(screen.getByRole('img', { name: 'Ian the goat, waving hello' })).not.toBeNull();
-  });
-});

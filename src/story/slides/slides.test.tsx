@@ -96,11 +96,6 @@ describe('Cover', () => {
     const spot = container.querySelector('.ian-spot')!;
     expect(container.querySelector('.s-inner')!.compareDocumentPosition(spot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
-
-  it('can wear a costume (the dev switch)', () => {
-    const { getByRole } = render(<Cover story={story()} headingId="h" apiUrl="https://localhost:9000/api/v1" costume="tokentamer" />);
-    expect(getByRole('img', { name: 'Ian the goat in his Token Tamer costume' }).getAttribute('data-costume')).toBe('tokentamer');
-  });
 });
 
 describe('slide headings', () => {
