@@ -81,7 +81,7 @@ body {
 .loading-note { margin: 24px 0 0; color: var(--text-soft); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Placeholder slides until the pager and real slides land */
+/* Placeholder slide layout until the real slides land (paging lives in story/shell.css) */
 .slide {
   min-height: 100vh;
   display: grid;

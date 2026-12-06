@@ -349,7 +349,7 @@ Use one navigation mechanism, not several that compete (for example GSAP Observe
   - quick staggered exits.
 
   Write these into a short motion brief (timings, easing, rules) so every slide feels consistent.
-- **Motion library:** GSAP (ScrollTrigger, SplitText, Observer) behind a thin helper, with Lenis for smooth scroll. Codrops GSAP-Scroll and Museum of Motion are recipe inspiration, not code to copy.
+- **Motion library:** none: CSS animations and transitions driven by IntersectionObserver, with the motion brief's tokens as CSS custom properties in `src/story/motion/`, and native smooth scroll (no GSAP, no Lenis; owner, 2026-12-06). All motion goes through `src/story/motion/`, so a library could be added there later. Codrops GSAP-Scroll and Museum of Motion are recipe inspiration, not code to copy.
 - **Share cards:** a white-to-accent gradient on the main numbers. Export as JPEG at 0.92 (about 0.5 MB); a PNG with the grain was about 3.5 MB. Copy-to-clipboard uses PNG, because the clipboard requires it.
 
 ## Art plan
@@ -441,7 +441,7 @@ Every stat follows the hide-on-failure rule.
 
 ## Architecture sketch
 
-- **Story shell:** a scroll container with Lenis, paged navigation, ScrollTrigger scenes, a progress indicator and ↑/↓ controls.
+- **Story shell:** a scroll container with a hand-written paged-navigation handler (plus a CSS scroll-snap safety net), IntersectionObserver builds, a progress indicator, ↑/↓ and pause controls.
 - **Shader background:** one fixed WebGL canvas with per-slide color uniforms and a capped DPR. A static frame is used for reduced motion, and the CSS-blob fallback when WebGL isn't available.
 - **Slides:** one component per slide. Callout pages are generated from the rule list, with the Ian rig and a costume per callout.
 - **Share renderer:** a fixed square 1080×1080 canvas composition of the recap, with bundled fonts and a still shader frame. It never includes the org or workspace name. It offers Download, Copy image and Open image.

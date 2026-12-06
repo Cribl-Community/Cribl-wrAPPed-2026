@@ -5,6 +5,7 @@ import { YEAR } from './config';
 import type { Progress, StepId } from './data/load';
 import Loading from './story/Loading';
 import NotEnough from './story/NotEnough';
+import Shell from './story/Shell';
 import { buildStory } from './story/model';
 import type { SlideSpec, Story } from './story/model';
 
@@ -52,21 +53,11 @@ function titleOf(s: SlideSpec): string {
   return STAT_TITLES[s.id] ?? s.id;
 }
 
-function StoryView({ slides }: { slides: SlideSpec[] }) {
-  return (
-    <main className="story">
-      {slides.map((s) => {
-        const headingId = `slide-${s.id}-title`;
-        return (
-          <section key={s.id} className="slide" data-slide={s.id} tabIndex={-1} aria-labelledby={headingId}>
-            {s.id === 'cover'
-              ? <h1 id={headingId}>Your {YEAR} in this workspace</h1>
-              : <h2 id={headingId}>{titleOf(s)}</h2>}
-          </section>
-        );
-      })}
-    </main>
-  );
+/** Placeholder slide content until the real slides land: a heading per slide. */
+function placeholderSlide(s: SlideSpec, headingId: string) {
+  return s.id === 'cover'
+    ? <h1 id={headingId}>Your {YEAR} in this workspace</h1>
+    : <h2 id={headingId}>{titleOf(s)}</h2>;
 }
 
 export default function App({ deps }: { deps?: BootDeps }) {
@@ -97,5 +88,5 @@ export default function App({ deps }: { deps?: BootDeps }) {
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
   if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} details={view.details} />;
   if (view.story.kind === 'not-enough') return <NotEnough permissionsNote={view.story.permissionsNote} />;
-  return <StoryView slides={view.story.slides} />;
+  return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={placeholderSlide} />;
 }

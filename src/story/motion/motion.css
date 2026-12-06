@@ -1,0 +1,38 @@
+/*
+ * Motion tokens from docs/MOTION_BRIEF.md ("Shared tokens"). Every timing and easing in the story
+ * comes from here, so a tune changes everywhere at once (the brief allows about ±20%).
+ * CSS only: no GSAP, no Lenis (owner, 2026-12-06).
+ */
+:root {
+  /* Easing */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);       /* text reveals, number rolls, most entrances, page UI */
+  --ease-letters: cubic-bezier(.2, .85, .25, 1); /* letter-by-letter hero titles */
+  --ease-spring: cubic-bezier(.2, .9, .3, 1.35); /* Ian's entrance, small overshoot */
+  --ease-pop: cubic-bezier(.3, 1.5, .5, 1);      /* the pop when a number lands */
+  --ease-exit: cubic-bezier(.55, 0, .75, 0);     /* all exits (accelerate away) */
+
+  /* Durations */
+  --dur-word: 750ms;    /* one word rising into view */
+  --dur-letter: 850ms;  /* one letter of a hero title */
+  --dur-number: 1500ms; /* odometer roll */
+  --dur-block: 750ms;   /* a stat or block fading up (brief: 700–800 ms) */
+  --dur-exit: 380ms;    /* any exit */
+
+  /* Staggers, each with its lead before the first item */
+  --stagger-word: 55ms;
+  --lead-word: 120ms;
+  --stagger-letter: 32ms;
+  --lead-letter: 80ms;
+  --stagger-digit: 110ms;
+  --lead-digit: 150ms;
+
+  /* The whole slide is settled by then */
+  --build-budget: 2500ms;
+}
+
+/*
+ * Idle loops (sheen, shader drift, Ian's idle, floating props) carry `.loop`. The pause control
+ * freezes them; reduced motion never starts them. Builds are not loops: pause leaves them running.
+ */
+[data-motion="paused"] .loop { animation-play-state: paused; }
+[data-motion="reduced"] .loop { animation: none; }
