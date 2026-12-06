@@ -4,6 +4,8 @@ import type { Costume } from './art/costumes';
 import { bootOnce } from './cache/boot';
 import type { BootDeps, BootState } from './cache/boot';
 import type { Progress, StepId } from './data/load';
+import ShareMenu from './share/ShareMenu';
+import { cardContent } from './share/card';
 import Loading from './story/Loading';
 import NotEnough from './story/NotEnough';
 import Shell from './story/Shell';
@@ -76,8 +78,7 @@ const slideRenderer = (story: StoryOk, costume?: Costume) => (s: SlideSpec, head
     case 'products': return <Products story={story} headingId={headingId} />;
     case 'explore': return <Explore story={story} headingId={headingId} items={s.items} />;
     case 'drumroll': return <Drumroll />;
-    // Task 25 fills the Share slot (`share`) with the share menu.
-    case 'recap': return <Recap story={story} headingId={headingId} />;
+    case 'recap': return <Recap story={story} headingId={headingId} share={(ian) => <ShareMenu content={cardContent(story)} ian={ian} />} />;
     default: return <Callout story={story} headingId={headingId} callout={s.callout} />;
   }
 };

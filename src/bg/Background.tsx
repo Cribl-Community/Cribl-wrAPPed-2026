@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { FALLBACK_ALPHA, PALETTES, startShader } from './shader';
 import type { Palette, RGB, ShaderHandle } from './shader';
+import { clearLiveShader, setLiveShader } from './snapshot';
 import './background.css';
 
 interface BackgroundProps {
@@ -37,10 +38,13 @@ export default function Background({ palette, paused, reduced }: BackgroundProps
     canvas.className = 'bg-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     host.append(canvas);
+    // The handle the share card reads (bg/snapshot.ts), set once the shader runs.
+    const registered = { snapshot: (): HTMLCanvasElement | null => null };
     const h = startShader(canvas, {
       still: start.current.still,
       palette: start.current.palette,
       onLost: () => {
+        clearLiveShader(registered);
         canvas.remove();
         setFallback(true);
       },
@@ -51,7 +55,10 @@ export default function Background({ palette, paused, reduced }: BackgroundProps
       return;
     }
     setShader(h);
+    registered.snapshot = () => h.snapshot();
+    setLiveShader(registered);
     return () => {
+      clearLiveShader(registered);
       h.destroy();
       canvas.remove();
       setShader(null);

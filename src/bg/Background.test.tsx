@@ -7,6 +7,7 @@ const start = vi.fn<(canvas: HTMLCanvasElement, o: ShaderOptions) => ShaderHandl
 vi.mock('./shader', async (orig) => ({ ...(await orig<typeof import('./shader')>()), startShader: (c: HTMLCanvasElement, o: ShaderOptions) => start(c, o) }));
 
 const { default: Background } = await import('./Background');
+const { snapshotBackground } = await import('./snapshot');
 
 function handle() {
   return {
@@ -76,6 +77,23 @@ describe('Background', () => {
     act(() => start.mock.calls[0][1].onLost?.());
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelector('.bg-fallback')).not.toBeNull();
+  });
+
+  it('lends the share card its frame while the shader runs, and nothing once it is gone', () => {
+    const frame = document.createElement('canvas');
+    const h = handle();
+    h.snapshot.mockReturnValue(frame);
+    start.mockReturnValue(h);
+    const { unmount } = render(<Background palette="teal" paused={false} reduced={false} />);
+    expect(snapshotBackground()).toBe(frame);
+    unmount();
+    expect(snapshotBackground()).toBeNull();
+
+    start.mockReturnValue(h);
+    render(<Background palette="teal" paused={false} reduced={false} />);
+    expect(snapshotBackground()).toBe(frame);
+    act(() => start.mock.calls[1][1].onLost?.());
+    expect(snapshotBackground()).toBeNull();
   });
 
   it('destroys the shader on unmount', () => {
