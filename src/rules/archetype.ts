@@ -6,6 +6,7 @@ import { formatBytes, formatWindow } from '../data/format';
 import { reductionPercent } from '../data/usage';
 import { and, gte, isTrue, len, map, or } from './logic';
 import { products } from './products';
+import { YEAR_START } from '../config';
 
 export type RungId = 'pipelinepro' | 'edgeranger' | 'datasleuth' | 'tokentamer' | 'titan';
 export interface Rung { id: RungId; name: string; stop: string; line: string }
@@ -50,7 +51,8 @@ const BARS: Record<StatKey, [number, number, number, number, number]> = {
   notebooks: [1, 3, 6, 12, 25],
 };
 
-/** thirty: a 30-day stat, labelled "30 days" at full coverage. Year stats are labelled only when coverage is short. */
+/** thirty: a 30-day stat, labelled "30 days" at full coverage. Year stats (bytes, pct) are labelled "since <Mon D>"
+ *  only when usage starts after Jan 1 (R15). */
 const LABELS: Record<StatKey, { label: string; thirty?: true; kind?: 'bytes' | 'pct' }> = {
   ingested: { label: 'ingested', kind: 'bytes' },
   reduced: { label: 'reduced', kind: 'pct' },
@@ -118,7 +120,15 @@ function display(k: StatKey, v: number): Pick<BrightSpot, 'value' | 'unit'> {
   return { value: Math.round(v).toLocaleString('en-US') };
 }
 
-function windowLabel(k: StatKey, st: Stat<number>): string | undefined {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function windowLabel(k: StatKey, st: Stat<number>, s: WrappedStats): string | undefined {
+  if (LABELS[k].kind) {
+    // Year stats: decided by the first 2026 day, not the row count (R15). UTC, e.g. "since Jun 1".
+    if (!s.usage.ok || s.usage.value.firstDay <= YEAR_START) return undefined;
+    const d = new Date(s.usage.value.firstDay);
+    return `since ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  }
   const w = st.ok ? st.window : undefined;
   return formatWindow(w) ?? (LABELS[k].thirty ? '30 days' : undefined);
 }
@@ -139,7 +149,11 @@ export function computeArchetype(s: WrappedStats): ArchetypeResult {
   if (!allZero) {
     const counted = new Set<StatKey>();
     const steps: number[] = [];
-    for (const r of reached) {
+    // R16: Stream known unused makes Pipeline Pro a skipped rung for the level, unless it is the only rung reached.
+    const stream = products(s).find((p) => p.name === 'Stream')!.used;
+    const streamOff = stream.ok && !stream.value;
+    const levelRungs = streamOff && reached.length > 1 ? reached.filter((r) => r.id !== 'pipelinepro') : reached;
+    for (const r of levelRungs) {
       const keys = RUNG_STATS[r.id];
       const rs = keys.filter((k) => v[k] !== undefined && !counted.has(k)).map((k) => step(k, v[k]!));
       keys.forEach((k) => counted.add(k));
@@ -173,7 +187,7 @@ export function computeArchetype(s: WrappedStats): ArchetypeResult {
   const strong = cands.filter((k) => step(k, v[k]!) >= 3).sort((a, b) => v[b]! / BARS[b][2] - v[a]! / BARS[a][2]);
   const rest = cands.filter((k) => !strong.includes(k)).sort((a, b) => v[b]! / BARS[b][0] - v[a]! / BARS[a][0]);
   const brightSpots = [...strong, ...rest].slice(0, 3).map((k): BrightSpot => {
-    const w = windowLabel(k, st[k]);
+    const w = windowLabel(k, st[k], s);
     return { key: k, ...display(k, v[k]!), label: LABELS[k].label, ...(w ? { window: w } : {}) };
   });
 

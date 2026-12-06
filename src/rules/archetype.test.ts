@@ -3,10 +3,11 @@ import { RUNGS, computeArchetype } from './archetype';
 import { fail, ok } from '../data/types';
 import type { AiUse, Usage, WrappedStats } from '../data/types';
 import { failedStats, withStats } from '../../test/helpers/testStats';
+import { YEAR_START } from '../config';
 
 const W30 = { days: 30 };
-const usage = (inBytes: number, outBytes: number, days = 340): WrappedStats['usage'] =>
-  ok<Usage>({ inBytes, outBytes, firstDay: 0, busiestDay: { t: 0, inBytes: 0 }, weeks: [] }, { days });
+const usage = (inBytes: number, outBytes: number, days = 340, firstDay = YEAR_START): WrappedStats['usage'] =>
+  ok<Usage>({ inBytes, outBytes, firstDay, busiestDay: { t: firstDay, inBytes: 0 }, weeks: [] }, { days });
 const ai = (conversations: number, days = 30): WrappedStats['aiUse'] =>
   ok<AiUse>({ conversations, requests: conversations, tokens: 0, assistants: [] }, { days });
 
@@ -178,11 +179,29 @@ describe('computeArchetype', () => {
     expect(by.searches).toEqual({ key: 'searches', value: '48', label: 'searches', window: '12 days' });
     expect(by.pipelines!.window).toBeUndefined();
     expect(by.aiSources!.window).toBe('30 days');
-    // a year stat shows a window only when its real coverage is short
-    const ingested = (days: number) =>
-      computeArchetype(withStats({ usage: usage(2e12, 1e12, days) })).brightSpots.find((b) => b.key === 'ingested')!;
-    expect(ingested(12).window).toBe('12 days');
-    expect(ingested(300).window).toBeUndefined();
+  });
+
+  it('year stats: a mid-year start is labelled "since <Mon D>" (R15)', () => {
+    const jun1 = Date.UTC(2026, 5, 1);
+    const spots = computeArchetype(withStats({ usage: usage(2e12, 1e12, 189, jun1) })).brightSpots;
+    expect(spots.find((b) => b.key === 'ingested')!.window).toBe('since Jun 1');
+    expect(spots.find((b) => b.key === 'reduced')!.window).toBe('since Jun 1');
+    // decided by the first day, not the row count: a short row count from Jan 1 is still the year
+    const fromJan1 = computeArchetype(withStats({ usage: usage(2e12, 1e12, 12, YEAR_START) })).brightSpots;
+    expect(fromJan1.find((b) => b.key === 'ingested')!.window).toBeUndefined();
+    expect(fromJan1.find((b) => b.key === 'reduced')!.window).toBeUndefined();
+  });
+
+  it('Stream known unused leaves Pipeline Pro out of the level (R16)', () => {
+    const search = { searchesRun: ok(5000, W30), dashboards: ok(25), alerts: ok(25) };
+    const off = computeArchetype(zeros({ ...search, streamGroups: ok(0) }));
+    expect(off.rung.id).toBe('datasleuth');
+    expect(off.level).toBe(5);
+    // Stream unknown: old behaviour, Pipeline Pro zeros count ([0,0,0,0,5,5,5] -> 2)
+    expect(computeArchetype(zeros({ ...search, streamGroups: fail('x') })).level).toBe(2);
+    // Pipeline Pro the only rung reached: its stats still count
+    expect(computeArchetype(zeros({ streamGroups: ok(0), pipelines: ok(15) })).level).toBe(1);
+    expect(computeArchetype(zeros({ streamGroups: ok(0), usage: usage(10e12, 7e12), activeDestinations: ok(4, W30), pipelines: ok(15) })).level).toBe(3);
   });
 
   it("next stop hidden when rung above unconfirmed; Titan gets 'done'", () => {
