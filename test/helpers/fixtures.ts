@@ -1,9 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Allowlisted, renamed live captures. Built by scripts/build-fixtures.mjs. */
-export const FIXTURES_DIR = fileURLToPath(new URL('../fixtures/', import.meta.url));
+/**
+ * Allowlisted, renamed live captures. Built by scripts/build-fixtures.mjs.
+ * Built from the string URL, not `new URL(...)`: under jsdom the global URL is jsdom's, which fileURLToPath rejects.
+ */
+export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '../fixtures');
 
 /** Raw text of a fixture file, e.g. `fixtureText('lake-searches.ndjson')`. */
 export function fixtureText(name: string): string {

@@ -1,0 +1,66 @@
+import { computeArchetype } from '../rules/archetype';
+import type { ArchetypeResult } from '../rules/archetype';
+import { visibleStatSlides } from '../rules/availability';
+import type { StatSlideId } from '../rules/availability';
+import { callouts } from '../rules/callouts';
+import type { Callout, CalloutId } from '../rules/callouts';
+import { explore } from '../rules/explore';
+import type { ExploreItem } from '../rules/explore';
+import { nudges } from '../rules/nudges';
+import type { Nudge } from '../rules/nudges';
+import { allFailed } from '../data/types';
+import type { WrappedStats } from '../data/types';
+
+export type SlideSpec =
+  | { id: 'cover' }
+  | { id: StatSlideId }
+  | { id: `callout-${CalloutId}`; callout: Callout }
+  | { id: 'explore'; items: ExploreItem[] }
+  | { id: 'drumroll' }
+  | { id: 'recap' };
+
+export type Story =
+  | { kind: 'not-enough'; permissionsNote: boolean }
+  | {
+    kind: 'story';
+    slides: SlideSpec[];
+    archetype: ArchetypeResult;
+    callouts: Callout[];
+    nudges: Nudge[];
+    stats: WrappedStats;
+    staleDays?: number;
+  };
+
+/** Fewer stat slides than this shows the "not enough data yet" screen instead of the story. */
+const MIN_STAT_SLIDES = 3;
+
+/**
+ * The story for these stats: cover, the visible stat slides in spec order, one page per callout,
+ * explore (only with items), drumroll, recap. Too few stat slides is `not-enough`, with the
+ * Permissions note when every read failed.
+ */
+export function buildStory(stats: WrappedStats, staleDays?: number): Story {
+  const statSlides = visibleStatSlides(stats);
+  if (statSlides.length < MIN_STAT_SLIDES) return { kind: 'not-enough', permissionsNote: allFailed(stats) };
+
+  const earned = callouts(stats);
+  const toExplore = explore(stats);
+  const slides: SlideSpec[] = [
+    { id: 'cover' },
+    ...statSlides.map((id): SlideSpec => ({ id })),
+    ...earned.map((c): SlideSpec => ({ id: `callout-${c.id}`, callout: c })),
+    ...(toExplore.length > 0 ? [{ id: 'explore', items: toExplore } as const] : []),
+    { id: 'drumroll' },
+    { id: 'recap' },
+  ];
+  const story: Story = {
+    kind: 'story',
+    slides,
+    archetype: computeArchetype(stats),
+    callouts: earned,
+    nudges: nudges(stats, toExplore),
+    stats,
+  };
+  if (staleDays !== undefined) story.staleDays = staleDays;
+  return story;
+}

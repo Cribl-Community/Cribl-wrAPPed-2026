@@ -1,0 +1,38 @@
+/* Cribl Wrapped: dark-only Cribl palette and type tokens (inspiration/brand/colors.md, fonts.md). */
+:root {
+  color-scheme: dark;
+
+  /* Base */
+  --c-coal: #020E1B;        /* Coal Lump: the base background */
+  --c-obscurity: #002432;   /* lifted areas */
+  --c-snow: #FFFFFF;
+  --c-mist: #ECFBFB;
+
+  /* Glow colors, one dominant per slide */
+  --c-teal: #00CCCC;
+  --c-cyan: #00FFFF;
+  --c-violet: #5955FF;
+  --c-kumquat: #FF6600;
+  --c-lime: #DDFF87;
+
+  /* Soft teal tints for secondary text */
+  --c-dragons-egg: #99EBEB;
+  --c-sea-smoke: #CCF5F5;
+
+  /* Text */
+  --text: var(--c-mist);
+  --text-strong: var(--c-snow);
+  --text-soft: var(--c-dragons-egg);
+  --text-dim: rgba(236, 251, 251, 0.45);
+  --track: rgba(236, 251, 251, 0.12);
+
+  /* Type */
+  --font-display: 'Wix Madefor Display', system-ui, sans-serif; /* big numbers and titles, 700–800 */
+  --font-text: 'Wix Madefor Text', system-ui, sans-serif;       /* body and buttons, 400 / 600 */
+  --font-accent: 'Space Grotesk', system-ui, sans-serif;        /* eyebrows and labels, 500 / 600 */
+  --font-code: 'Source Code Pro', ui-monospace, monospace;      /* code-like values, 500 */
+  --tracking-eyebrow: 0.14em;
+
+  /* Brand gradient for bars and sheens */
+  --grad-brand: linear-gradient(90deg, var(--c-cyan), var(--c-violet), var(--c-kumquat), var(--c-lime));
+}
