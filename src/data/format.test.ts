@@ -35,7 +35,7 @@ describe('formatWindow', () => {
 
 describe('workspaceFromApiUrl', () => {
   it('extracts the workspace name', () => {
-    expect(workspaceFromApiUrl('https://main-infallible-woger-fhvvwq3.cribl.cloud/api/v1')).toBe('main');
+    expect(workspaceFromApiUrl('https://main-acme1234.cribl.cloud/api/v1')).toBe('main');
     expect(workspaceFromApiUrl('https://localhost:9000/api/v1')).toBeUndefined();
     expect(workspaceFromApiUrl('not a url')).toBeUndefined();
   });

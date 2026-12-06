@@ -74,7 +74,7 @@ const tokens = (() => {
 describe('Cover', () => {
   it('names the workspace on a Cloud URL', () => {
     const { getByRole } = render(
-      <Cover story={story()} headingId="h" apiUrl="https://main-infallible-woger-fhvvwq3.cribl.cloud/api/v1" />,
+      <Cover story={story()} headingId="h" apiUrl="https://main-acme1234.cribl.cloud/api/v1" />,
     );
     expect(getByRole('heading', { level: 1 }).getAttribute('aria-label')).toBe('Your 2026 in the main workspace');
   });
