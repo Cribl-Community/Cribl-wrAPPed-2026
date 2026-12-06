@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": "pack_1",
+      "source": "file:pack_1",
+      "author": "Cribl, Inc."
+    },
+    {
+      "id": "pack_5",
+      "source": "file:pack_5.crbl"
+    },
+    {
+      "id": "pack_3",
+      "source": "https://packs.cribl.io/pack_3.crbl"
+    },
+    {
+      "id": "pack_4",
+      "source": "https://packs.cribl.io/pack_4.crbl"
+    },
+    {
+      "id": "pack_2",
+      "source": "https://packs.cribl.io/pack_2.crbl"
+    },
+    {
+      "id": "pack_7",
+      "source": "file:pack_7.crbl"
+    },
+    {
+      "id": "pack_8",
+      "source": "file:pack_8"
+    },
+    {
+      "id": "pack_6",
+      "source": "file:pack_6"
+    }
+  ],
+  "count": 8
+}

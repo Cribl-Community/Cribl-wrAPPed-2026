@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "id": "input_18",
+      "type": "system_metrics",
+      "disabled": false,
+      "connections": [
+        {
+          "output": "devnull"
+        }
+      ]
+    },
+    {
+      "id": "input_19",
+      "type": "system_state",
+      "disabled": false,
+      "connections": [
+        {
+          "output": "devnull"
+        }
+      ]
+    },
+    {
+      "id": "input_20",
+      "type": "windows_metrics",
+      "disabled": false,
+      "connections": [
+        {
+          "output": "devnull"
+        }
+      ]
+    },
+    {
+      "id": "input_21",
+      "type": "kube_metrics",
+      "disabled": true
+    },
+    {
+      "id": "input_22",
+      "type": "kube_logs",
+      "disabled": true
+    },
+    {
+      "id": "input_23",
+      "type": "kube_events",
+      "disabled": true
+    },
+    {
+      "id": "input_24",
+      "type": "file",
+      "disabled": true
+    },
+    {
+      "id": "input_25",
+      "type": "file",
+      "disabled": true
+    },
+    {
+      "id": "input_26",
+      "type": "journal_files",
+      "disabled": true
+    },
+    {
+      "id": "input_2",
+      "type": "cribl",
+      "disabled": true
+    },
+    {
+      "id": "input_1",
+      "type": "criblmetrics",
+      "disabled": true
+    },
+    {
+      "id": "input_27",
+      "type": "win_event_logs",
+      "disabled": true
+    }
+  ],
+  "count": 12
+}

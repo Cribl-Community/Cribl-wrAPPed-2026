@@ -1,0 +1,227 @@
+{
+  "items": [
+    {
+      "id": "dataset_1",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_2",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_3",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_4",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_5",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_6",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_7",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_8",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_9",
+      "type": "cribl_edge",
+      "provider": "cribl_edge"
+    },
+    {
+      "id": "dataset_10",
+      "type": "cribl_leader",
+      "provider": "cribl_leader"
+    },
+    {
+      "id": "dataset_11",
+      "type": "cribl_leader",
+      "provider": "cribl_leader"
+    },
+    {
+      "id": "dataset_12",
+      "type": "s3",
+      "provider": "cribl_s3sample_provider"
+    },
+    {
+      "id": "default",
+      "type": "cribl_meta",
+      "provider": "cribl_meta"
+    },
+    {
+      "id": "aws_s3_flowlogs",
+      "type": "s3",
+      "provider": "aws_s3_flowlogs"
+    },
+    {
+      "id": "azure_blob_flowlogs",
+      "type": "azure_blob",
+      "provider": "azure_blob_flowlogs"
+    },
+    {
+      "id": "google_gcs_flowlogs",
+      "type": "gcs",
+      "provider": "google_storge_flowlogs"
+    },
+    {
+      "id": "dataset_13",
+      "type": "amazon_security_lake",
+      "provider": "provider_1"
+    },
+    {
+      "id": "dataset_14",
+      "type": "s3",
+      "provider": "provider_2"
+    },
+    {
+      "id": "dataset_15",
+      "type": "api_aws",
+      "provider": "provider_3"
+    },
+    {
+      "id": "dataset_16",
+      "type": "s3",
+      "provider": "provider_4"
+    },
+    {
+      "id": "dataset_17",
+      "type": "cribl_search",
+      "provider": "lakehouse",
+      "engine": "engine_1",
+      "engineDeleted": true,
+      "managedBy": "engine_2"
+    },
+    {
+      "id": "dataset_18",
+      "type": "cribl_search",
+      "provider": "lakehouse",
+      "engine": "engine_3",
+      "engineDeleted": true
+    },
+    {
+      "id": "dataset_19",
+      "type": "cribl_search",
+      "provider": "lakehouse",
+      "engine": "engine_4",
+      "engineDeleted": false
+    },
+    {
+      "id": "dataset_20",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_21",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_22",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_23",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_24",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_25",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_26",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_27",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_28",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_29",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "cribl_logs",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "cribl_metrics",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "default_events",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "default_logs",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "default_metrics",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "default_spans",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_30",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_31",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_32",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    },
+    {
+      "id": "dataset_33",
+      "type": "cribl_lake",
+      "provider": "cribl_lake"
+    }
+  ],
+  "count": 43
+}

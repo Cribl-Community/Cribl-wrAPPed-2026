@@ -1,0 +1,7 @@
+{"isFinished":true,"offset":0,"limit":1000,"persistedEventCount":6,"totalEventCount":6,"job":{"id":"1796544792919.9wy50b","status":"completed"}}
+{"output":"devnull:devnull","bytes":37685,"lastSeen":1794550080.01}
+{"output":"devnull:devnull","worker_group":"group_9","bytes":577015129,"lastSeen":1796544660.086}
+{"output":"devnull:devnull","worker_group":"group_8","bytes":13831641,"lastSeen":1796544600.173}
+{"output":"devnull:devnull","worker_group":"default","bytes":433965,"lastSeen":1795190310.336}
+{"output":"cribl_lake:pack_6.output_12","worker_group":"default","bytes":137762502,"lastSeen":1796543160.7}
+{"output":"cribl_http:output_12","worker_group":"group_9","bytes":136428433,"lastSeen":1796543160.748}

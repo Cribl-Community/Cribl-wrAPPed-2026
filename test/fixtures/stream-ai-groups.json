@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "id": "group_11",
+      "type": "stream_ai",
+      "provisioned": true
+    }
+  ],
+  "count": 1
+}

@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "type": "default"
+    },
+    {
+      "id": "devnull",
+      "type": "devnull"
+    },
+    {
+      "id": "output_4",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_5",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_6",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_7",
+      "type": "router"
+    },
+    {
+      "id": "output_2",
+      "type": "webhook"
+    },
+    {
+      "id": "output_8",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_9",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_3",
+      "type": "s3"
+    },
+    {
+      "id": "output_10",
+      "type": "cribl_lake"
+    },
+    {
+      "id": "output_11",
+      "type": "s3"
+    }
+  ],
+  "count": 12
+}

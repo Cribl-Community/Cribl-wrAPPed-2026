@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "lib": "cribl"
+    },
+    {
+      "lib": "cribl"
+    },
+    {
+      "schedule": {
+        "notifications": {
+          "disabled": false,
+          "items": [
+            {}
+          ]
+        }
+      }
+    },
+    {
+      "schedule": {
+        "notifications": {
+          "disabled": true
+        }
+      }
+    },
+    {
+      "schedule": {
+        "notifications": {
+          "disabled": false,
+          "items": [
+            {}
+          ]
+        }
+      }
+    }
+  ],
+  "count": 5
+}

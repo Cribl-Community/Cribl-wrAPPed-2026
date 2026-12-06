@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "routes": [
+        {
+          "name": "route_7",
+          "pipeline": "pipeline_5",
+          "output": "default",
+          "disabled": false
+        }
+      ]
+    }
+  ],
+  "count": 1
+}

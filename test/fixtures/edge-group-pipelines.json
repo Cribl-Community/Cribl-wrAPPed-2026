@@ -1,0 +1,133 @@
+{
+  "items": [
+    {
+      "id": "pipeline_2",
+      "conf": {
+        "functions": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "disabled": false
+          },
+          {
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipeline_3",
+      "conf": {
+        "functions": [
+          {
+            "disabled": false
+          },
+          {},
+          {}
+        ]
+      }
+    },
+    {
+      "id": "pipeline_4",
+      "conf": {
+        "functions": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "devnull",
+      "conf": {
+        "functions": [
+          {
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipeline_5",
+      "conf": {
+        "functions": [
+          {
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipeline_6",
+      "conf": {
+        "functions": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      }
+    },
+    {
+      "id": "passthru",
+      "conf": {
+        "functions": []
+      }
+    },
+    {
+      "id": "pipeline_7",
+      "conf": {
+        "functions": [
+          {},
+          {},
+          {}
+        ]
+      }
+    },
+    {
+      "id": "pipeline_8",
+      "conf": {
+        "functions": [
+          {},
+          {},
+          {},
+          {
+            "disabled": false
+          },
+          {},
+          {
+            "disabled": false
+          },
+          {},
+          {},
+          {},
+          {}
+        ]
+      }
+    },
+    {
+      "id": "pipeline_27",
+      "conf": {
+        "functions": [
+          {}
+        ]
+      }
+    }
+  ],
+  "count": 10
+}

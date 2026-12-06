@@ -1,0 +1,63 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "type": "stream",
+      "provisioned": true,
+      "isSearch": false
+    },
+    {
+      "id": "group_1",
+      "type": "stream"
+    },
+    {
+      "id": "group_2",
+      "type": "edge"
+    },
+    {
+      "id": "group_3",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_4",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_5",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_6",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_7",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_8",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "group_9",
+      "type": "edge",
+      "isSearch": false
+    },
+    {
+      "id": "default_search",
+      "type": "search",
+      "isSearch": true
+    },
+    {
+      "id": "group_10",
+      "type": "outpost"
+    }
+  ],
+  "count": 12
+}

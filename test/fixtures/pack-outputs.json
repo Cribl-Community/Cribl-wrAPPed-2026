@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "type": "default"
+    },
+    {
+      "id": "devnull",
+      "type": "devnull"
+    },
+    {
+      "id": "output_12",
+      "type": "cribl_lake"
+    }
+  ],
+  "count": 3
+}

@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "routes": [
+        {
+          "name": "route_1",
+          "pipeline": "passthru",
+          "output": "default",
+          "disabled": false
+        },
+        {
+          "name": "route_2",
+          "pipeline": "pipeline_24",
+          "output": "output_7",
+          "disabled": true
+        },
+        {
+          "name": "route_3",
+          "pipeline": "passthru",
+          "output": "output_9",
+          "disabled": true
+        },
+        {
+          "name": "route_4",
+          "pipeline": "pipeline_12",
+          "output": "output_9",
+          "disabled": true
+        },
+        {
+          "name": "route_5",
+          "pipeline": "passthru",
+          "output": "output_9",
+          "disabled": true
+        },
+        {
+          "name": "route_6",
+          "pipeline": "passthru",
+          "output": "output_8",
+          "disabled": true
+        },
+        {
+          "name": "route_7",
+          "pipeline": "pipeline_5",
+          "output": "default",
+          "disabled": true
+        },
+        {
+          "name": "route_8",
+          "pipeline": "pipeline_11",
+          "output": "devnull",
+          "disabled": true
+        }
+      ]
+    }
+  ],
+  "count": 1
+}

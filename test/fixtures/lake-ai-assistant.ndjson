@@ -1,0 +1,5 @@
+{"isFinished":true,"offset":0,"limit":1000,"persistedEventCount":4,"totalEventCount":4,"job":{"id":"1796544836503.c2R2Vb","status":"completed"}}
+{"channel":"agent:copilot_editor","requests":13,"conversations":1,"tokens":269167}
+{"channel":"agent:get_recommended_schemas","requests":1,"conversations":1,"tokens":11306}
+{"channel":"agent:pipeline-generator-agent","requests":15,"conversations":1,"tokens":637625}
+{"channel":"agent:kql-agent","requests":4,"conversations":1,"tokens":26667}

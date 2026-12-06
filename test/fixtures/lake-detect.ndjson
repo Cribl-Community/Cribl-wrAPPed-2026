@@ -1,0 +1,11 @@
+{"isFinished":true,"offset":0,"limit":1000,"persistedEventCount":10,"totalEventCount":10,"job":{"id":"1796544861367.t7xMfc","status":"completed"}}
+{"message":"signal notifications: skipped, Cribl Detect is not enabled","n":43196}
+{"message":"control coverage: skipped, Cribl Detect is not enabled","n":720}
+{"message":"compile: skipped, Cribl Detect is not enabled","n":720}
+{"message":"detection alerts: skipped, Cribl Detect is not enabled","n":25719}
+{"message":"triage-scheduler: ENTER","n":25719}
+{"message":"triage admission: skipped, Cribl Detect is not enabled","n":25719}
+{"message":"triage-scheduler: running","n":25719}
+{"message":"triage-scheduler: AI triage is not enabled, exiting","n":51438}
+{"message":"threat feed refresh: skipped, Cribl Detect is not enabled","n":18}
+{"message":"event inventory: skipped, Cribl Detect is not enabled","n":18}

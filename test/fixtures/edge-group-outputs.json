@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "default",
+      "type": "default"
+    },
+    {
+      "id": "devnull",
+      "type": "devnull"
+    }
+  ],
+  "count": 2
+}

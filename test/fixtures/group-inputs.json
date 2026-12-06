@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "id": "input_1",
+      "type": "criblmetrics",
+      "disabled": true
+    },
+    {
+      "id": "input_2",
+      "type": "cribl",
+      "disabled": true
+    },
+    {
+      "id": "input_3",
+      "type": "http",
+      "disabled": true
+    },
+    {
+      "id": "input_4",
+      "type": "cribl_http",
+      "disabled": true,
+      "connections": [
+        {
+          "output": "output_1"
+        }
+      ]
+    },
+    {
+      "id": "input_5",
+      "type": "cribl_tcp",
+      "disabled": false,
+      "connections": [
+        {}
+      ]
+    },
+    {
+      "id": "input_6",
+      "type": "elastic",
+      "disabled": true
+    },
+    {
+      "id": "input_7",
+      "type": "syslog",
+      "disabled": true
+    },
+    {
+      "id": "input_8",
+      "type": "splunk",
+      "disabled": true
+    },
+    {
+      "id": "input_9",
+      "type": "syslog",
+      "disabled": true,
+      "connections": []
+    },
+    {
+      "id": "input_10",
+      "type": "syslog",
+      "disabled": false,
+      "connections": [
+        {
+          "output": "output_2"
+        },
+        {
+          "output": "output_3"
+        }
+      ]
+    },
+    {
+      "id": "input_11",
+      "type": "tcp",
+      "disabled": true
+    },
+    {
+      "id": "input_12",
+      "type": "tcpjson",
+      "disabled": true,
+      "connections": []
+    },
+    {
+      "id": "input_13",
+      "type": "open_telemetry",
+      "disabled": true
+    },
+    {
+      "id": "input_14",
+      "type": "splunk_hec",
+      "disabled": false
+    },
+    {
+      "id": "input_15",
+      "type": "appscope",
+      "disabled": true
+    },
+    {
+      "id": "input_16",
+      "type": "appscope",
+      "disabled": true
+    },
+    {
+      "id": "input_17",
+      "type": "datagen",
+      "disabled": false,
+      "connections": [
+        {
+          "output": "devnull",
+          "pipeline": "pipeline_1"
+        }
+      ]
+    }
+  ],
+  "count": 17
+}

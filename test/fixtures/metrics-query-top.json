@@ -1,0 +1,6239 @@
+{
+  "results": [
+    {
+      "bytes": 636408
+    },
+    {
+      "bytes": 564478,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3486,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61873,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4581,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 191,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 640547
+    },
+    {
+      "bytes": 564713,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2268,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1813,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67265,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4286,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 202,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 665634
+    },
+    {
+      "bytes": 564061,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 17207,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 74017,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8158,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 392,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 647998
+    },
+    {
+      "bytes": 564183,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 8365,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66862,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6828,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 660772
+    },
+    {
+      "bytes": 564125,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 15677,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 71459,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7751,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641933
+    },
+    {
+      "bytes": 564382,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3198,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67916,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4478,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 160,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664889
+    },
+    {
+      "bytes": 564323,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 17790,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73052,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7690,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 236,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638476
+    },
+    {
+      "bytes": 564768,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2147,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65360,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4244,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 159,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 639483
+    },
+    {
+      "bytes": 563868,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4420,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64669,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4766,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 630562
+    },
+    {
+      "bytes": 564303,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 957,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 59568,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3974,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 640419
+    },
+    {
+      "bytes": 564030,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4372,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65490,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4767,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 672974
+    },
+    {
+      "bytes": 564681,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 17874,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 79423,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9236,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638541
+    },
+    {
+      "bytes": 564055,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68717,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 190,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 637768
+    },
+    {
+      "bytes": 564573,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2316,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1974,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64083,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4310,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 512,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 631468
+    },
+    {
+      "bytes": 564616,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3004,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1868,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 57344,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4387,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 249,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 697658
+    },
+    {
+      "bytes": 563702,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 34585,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1837,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 85703,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11472,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 359,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 702041
+    },
+    {
+      "bytes": 564169,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 26944,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2056,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 96458,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11094,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 1320,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 724514
+    },
+    {
+      "bytes": 564477,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 37001,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1854,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 106132,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 14858,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 192,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 701054
+    },
+    {
+      "bytes": 564386,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 23633,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1943,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 100257,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 10342,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 493,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 752007
+    },
+    {
+      "bytes": 564419,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 56394,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 109370,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 19202,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 862,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 744407
+    },
+    {
+      "bytes": 564634,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 54046,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 104857,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 18684,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 388,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 649123
+    },
+    {
+      "bytes": 563841,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 10291,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67336,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5895,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 646473
+    },
+    {
+      "bytes": 564374,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4376,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1838,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70795,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4712,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 378,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 646823
+    },
+    {
+      "bytes": 564000,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3094,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73532,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4437,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664366
+    },
+    {
+      "bytes": 564668,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 8876,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 83240,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5784,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 645870
+    },
+    {
+      "bytes": 564275,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1166,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 74461,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4049,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 159,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 696463
+    },
+    {
+      "bytes": 564418,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 19786,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1873,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 100780,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9436,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 170,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641161
+    },
+    {
+      "bytes": 564475,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1166,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 69711,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4049,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 648207
+    },
+    {
+      "bytes": 563967,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 10808,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65515,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6157,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 646737
+    },
+    {
+      "bytes": 563958,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3498,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2199,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70807,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4587,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 1688,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 636446
+    },
+    {
+      "bytes": 564429,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3116,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1925,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61872,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4448,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 656,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 651469
+    },
+    {
+      "bytes": 564498,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 13757,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64980,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6474,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 642065
+    },
+    {
+      "bytes": 564391,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4664,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66394,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4856,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641934
+    },
+    {
+      "bytes": 564731,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 6895,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 63250,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5298,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681956
+    },
+    {
+      "bytes": 563804,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 29835,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 75915,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 10642,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 666995
+    },
+    {
+      "bytes": 564328,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 15337,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1928,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 76961,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8299,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 142,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 639651
+    },
+    {
+      "bytes": 564063,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 69683,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 326,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 642316
+    },
+    {
+      "bytes": 564550,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3392,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67791,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4545,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 239,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 678175
+    },
+    {
+      "bytes": 564294,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 16630,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 87513,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7978,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 665632
+    },
+    {
+      "bytes": 564386,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 10950,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 81263,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6994,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 240,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 684230
+    },
+    {
+      "bytes": 564556,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 22388,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1999,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 84455,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9987,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 845,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 639350
+    },
+    {
+      "bytes": 563959,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2330,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66984,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4317,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 699923
+    },
+    {
+      "bytes": 564016,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 30471,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 92033,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11643,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 723023
+    },
+    {
+      "bytes": 564459,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 37150,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1716,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 104968,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 14730,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 703464
+    },
+    {
+      "bytes": 564453,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 17833,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1842,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 111063,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7740,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 533,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 662959
+    },
+    {
+      "bytes": 564690,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 12780,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1935,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 76614,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6513,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 427,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 635556
+    },
+    {
+      "bytes": 564191,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3323,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1716,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61597,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4522,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 207,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 692168
+    },
+    {
+      "bytes": 563823,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 29172,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1836,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 82221,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 14686,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 430,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 651760
+    },
+    {
+      "bytes": 564033,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 12767,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1837,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66234,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6704,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 185,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638969
+    },
+    {
+      "bytes": 564697,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4353,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 63192,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4752,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 215,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 703412
+    },
+    {
+      "bytes": 564522,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 36983,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1797,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 86467,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 13409,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 234,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 661079
+    },
+    {
+      "bytes": 564092,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 8336,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 78968,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6812,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 192,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 862,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 18,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 18,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 666675
+    },
+    {
+      "bytes": 564612,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5140,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 90324,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4839,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 704239
+    },
+    {
+      "bytes": 564449,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 31101,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 94957,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11972,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 659560
+    },
+    {
+      "bytes": 563628,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 9628,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1797,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 78302,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5878,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 282,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 15,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 45,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 678256
+    },
+    {
+      "bytes": 564312,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 28590,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73308,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 10286,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 30,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 647497
+    },
+    {
+      "bytes": 564438,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 9073,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1796,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66140,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5836,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 214,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 646915
+    },
+    {
+      "bytes": 564444,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 7923,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67219,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5569,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638353
+    },
+    {
+      "bytes": 564609,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2285,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65385,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4314,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 808298
+    },
+    {
+      "bytes": 564331,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 93208,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1837,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 120465,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 28020,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 437,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 746297
+    },
+    {
+      "bytes": 563703,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 43148,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 120868,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 16818,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 710397
+    },
+    {
+      "bytes": 564498,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1930,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 23967,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 74266,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4176,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 41156,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 404,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 683549
+    },
+    {
+      "bytes": 564301,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 20946,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1880,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 87801,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8029,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 592,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681781
+    },
+    {
+      "bytes": 564324,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 23911,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 82620,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8937,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 189,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 738092
+    },
+    {
+      "bytes": 564502,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 55500,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 99493,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 16560,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 238,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 653699
+    },
+    {
+      "bytes": 564259,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5440,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 77405,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4835,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 653945
+    },
+    {
+      "bytes": 564105,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5539,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 77532,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5009,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 627561
+    },
+    {
+      "bytes": 564262,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1807,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 57527,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 185,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 785056
+    },
+    {
+      "bytes": 564349,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 95173,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 100699,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 23075,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 701742
+    },
+    {
+      "bytes": 564706,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 33360,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 89474,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 12442,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 663323
+    },
+    {
+      "bytes": 564123,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4523,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 88109,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4808,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681942
+    },
+    {
+      "bytes": 564253,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 16267,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 92385,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7277,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 635641
+    },
+    {
+      "bytes": 564327,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3120,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61984,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4450,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 689919
+    },
+    {
+      "bytes": 564204,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 30891,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1836,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 79074,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 13524,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 390,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 672841
+    },
+    {
+      "bytes": 564004,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 16362,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 82067,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8648,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681563
+    },
+    {
+      "bytes": 564751,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 24001,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 78730,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 12321,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 629820
+    },
+    {
+      "bytes": 564309,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1870,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1807,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 57538,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4115,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 181,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 656613
+    },
+    {
+      "bytes": 564451,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 6524,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 78678,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5200,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 642075
+    },
+    {
+      "bytes": 563840,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3172,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1809,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68579,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4459,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 216,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 643554
+    },
+    {
+      "bytes": 564268,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5510,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67113,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4903,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 642284
+    },
+    {
+      "bytes": 564411,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4516,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1867,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65775,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4611,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 242,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 862,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664838
+    },
+    {
+      "bytes": 564335,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 17465,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73368,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7707,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 203,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 694523
+    },
+    {
+      "bytes": 564427,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 28746,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 87788,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11802,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 646880
+    },
+    {
+      "bytes": 564581,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3917,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1889,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 71413,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4536,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 544,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641407
+    },
+    {
+      "bytes": 564080,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4592,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66155,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4820,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638142
+    },
+    {
+      "bytes": 564371,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4282,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 63016,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4713,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664884
+    },
+    {
+      "bytes": 563919,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 18539,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70996,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9395,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 236,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 698016
+    },
+    {
+      "bytes": 564473,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 33160,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1930,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 85059,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 12620,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 774,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 649374
+    },
+    {
+      "bytes": 564644,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 6282,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 71377,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4883,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 388,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 647601
+    },
+    {
+      "bytes": 564155,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 6980,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2016,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68623,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5219,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 608,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 638610
+    },
+    {
+      "bytes": 563835,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2191,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1959,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65339,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4270,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 1016,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 717331
+    },
+    {
+      "bytes": 564712,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 43474,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 92751,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 14634,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 686710
+    },
+    {
+      "bytes": 563947,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 26162,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 83452,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11139,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 210,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 701061
+    },
+    {
+      "bytes": 564492,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 28192,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 93748,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 12869,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 651688
+    },
+    {
+      "bytes": 564641,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4449,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 76067,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4771,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 673376
+    },
+    {
+      "bytes": 564180,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 14110,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 80455,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9020,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 3851,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 644591
+    },
+    {
+      "bytes": 564055,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3416,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70556,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4546,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 218,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 630478
+    },
+    {
+      "bytes": 564368,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1134,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 59183,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4033,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 651140
+    },
+    {
+      "bytes": 564509,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 12060,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1834,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 65781,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6560,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 396,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681620
+    },
+    {
+      "bytes": 563942,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 23492,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 81915,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 10511,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 655340
+    },
+    {
+      "bytes": 564490,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 9652,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1858,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73190,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5842,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 308,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 683287
+    },
+    {
+      "bytes": 564391,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 19031,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 88215,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9707,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 144,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 719628
+    },
+    {
+      "bytes": 564323,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 41571,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 97751,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 14223,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 662432
+    },
+    {
+      "bytes": 563845,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 15188,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 74329,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7032,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 239,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 643524
+    },
+    {
+      "bytes": 564679,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 8071,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1838,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 63179,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5329,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 428,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 637089
+    },
+    {
+      "bytes": 563981,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1952,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64945,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4180,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 233,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 642847
+    },
+    {
+      "bytes": 564435,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3233,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1798,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68744,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4484,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 153,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 657365
+    },
+    {
+      "bytes": 564642,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 13480,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70697,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 6786,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 635566
+    },
+    {
+      "bytes": 564374,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2133,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2080,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61616,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4241,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 1122,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 635652
+    },
+    {
+      "bytes": 563969,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1055,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1754,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64612,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4023,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 239,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 787120
+    },
+    {
+      "bytes": 564501,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 76492,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1875,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 120638,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 23443,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 171,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 683194
+    },
+    {
+      "bytes": 564358,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 7968,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1837,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 103045,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5566,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 420,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 694989
+    },
+    {
+      "bytes": 564253,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 28140,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1796,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 89248,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 11399,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 153,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 645156
+    },
+    {
+      "bytes": 564092,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4158,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1876,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 69942,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4656,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 432,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 729466
+    },
+    {
+      "bytes": 564563,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 49457,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1915,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 96423,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 16446,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 662,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 647638
+    },
+    {
+      "bytes": 563951,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5417,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1810,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 71324,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4934,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 202,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664178
+    },
+    {
+      "bytes": 564713,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 10617,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1796,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 79383,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7314,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 355,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 681754
+    },
+    {
+      "bytes": 564447,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 16763,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 89781,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8778,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 186,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 661631
+    },
+    {
+      "bytes": 563957,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5348,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1876,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 84999,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4947,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 504,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 648439
+    },
+    {
+      "bytes": 564300,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5044,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1838,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 72039,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4825,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 393,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641016
+    },
+    {
+      "bytes": 564203,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2229,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68535,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4289,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 645774
+    },
+    {
+      "bytes": 564328,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4246,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1816,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 70013,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4692,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 136,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 451,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 15,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 643491
+    },
+    {
+      "bytes": 564386,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1166,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1830,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 71002,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4049,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 102,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 1048,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 1484,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 651248
+    },
+    {
+      "bytes": 564569,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 5650,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2038,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 72953,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 5035,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 1003,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 641055
+    },
+    {
+      "bytes": 564492,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2152,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 68423,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4228,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 629194
+    },
+    {
+      "bytes": 563743,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 59658,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 213,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 633297
+    },
+    {
+      "bytes": 564345,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 63412,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 639535
+    },
+    {
+      "bytes": 564061,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 2235,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67435,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4044,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 639326
+    },
+    {
+      "bytes": 564542,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 69244,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 636885
+    },
+    {
+      "bytes": 564429,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66916,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 636368
+    },
+    {
+      "bytes": 564239,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 4511,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1799,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 61039,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4566,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 214,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 634546
+    },
+    {
+      "bytes": 564328,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1836,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64365,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3685,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 332,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 896993
+    },
+    {
+      "bytes": 564281,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 155622,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 2857,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 134971,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 35764,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 3498,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 637266
+    },
+    {
+      "bytes": 564030,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1800,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67481,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 175,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 637926
+    },
+    {
+      "bytes": 564575,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1844,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 66665,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 200,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 862,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 662991
+    },
+    {
+      "bytes": 564230,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 15454,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73076,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 8471,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 645480
+    },
+    {
+      "bytes": 564583,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1166,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1836,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73452,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4049,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 394,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 664238
+    },
+    {
+      "bytes": 564161,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 14375,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 76263,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 7679,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 644278
+    },
+    {
+      "bytes": 564183,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 1057,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 73261,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4017,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 637476
+    },
+    {
+      "bytes": 564057,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1920,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 67125,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 594,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 670883
+    },
+    {
+      "bytes": 564398,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 19861,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 75443,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 9421,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 643661
+    },
+    {
+      "bytes": 564320,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 3462,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 69550,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 4569,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 633335
+    },
+    {
+      "bytes": 564560,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 62258,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 977,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 977,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 635163
+    },
+    {
+      "bytes": 564586,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 1760,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 64513,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 3780,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 524,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 524,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    },
+    {
+      "bytes": 56025
+    },
+    {
+      "bytes": 56025,
+      "input": "datagen:input_17"
+    },
+    {
+      "bytes": 0,
+      "input": "cribl_http:pack_6.input_28"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_30"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_31"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_32"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_33"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_34"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10"
+    },
+    {
+      "bytes": 0,
+      "input": "syslog:input_10:tcp"
+    },
+    {
+      "bytes": 0,
+      "input": "file:input_35"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "id": "dataset_20"
+    },
+    {
+      "id": "dataset_21"
+    },
+    {
+      "id": "dataset_22"
+    },
+    {
+      "id": "dataset_23"
+    },
+    {
+      "id": "dataset_24"
+    },
+    {
+      "id": "dataset_25"
+    },
+    {
+      "id": "dataset_26"
+    },
+    {
+      "id": "dataset_27"
+    },
+    {
+      "id": "dataset_28"
+    },
+    {
+      "id": "dataset_29"
+    },
+    {
+      "id": "cribl_logs"
+    },
+    {
+      "id": "cribl_metrics"
+    },
+    {
+      "id": "default_events"
+    },
+    {
+      "id": "default_logs"
+    },
+    {
+      "id": "default_metrics"
+    },
+    {
+      "id": "default_spans"
+    },
+    {
+      "id": "dataset_30"
+    },
+    {
+      "id": "dataset_31"
+    },
+    {
+      "id": "dataset_32"
+    },
+    {
+      "id": "dataset_33"
+    }
+  ],
+  "count": 20
+}

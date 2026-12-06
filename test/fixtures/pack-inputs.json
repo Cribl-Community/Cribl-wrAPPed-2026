@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": "input_28",
+      "type": "cribl_http",
+      "disabled": false
+    },
+    {
+      "id": "input_29",
+      "type": "http",
+      "disabled": false
+    }
+  ],
+  "count": 2
+}
