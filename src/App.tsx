@@ -11,7 +11,7 @@ import type { SlideSpec, Story } from './story/model';
 
 type View =
   | { kind: 'starting' }
-  | { kind: 'loading'; progress?: Progress; slow: boolean; details: Partial<Record<StepId, string>> }
+  | { kind: 'loading'; progress?: Progress; slow: boolean; waiting?: boolean; details: Partial<Record<StepId, string>> }
   | { kind: 'ready'; story: Story };
 
 /** The real platform: the fetch proxy, the app's API base, the wall clock. */
@@ -28,7 +28,10 @@ function nextView(prev: View, s: BootState): View {
   if (s.phase === 'ready') return { kind: 'ready', story: buildStory(s.stats, s.staleDays) };
   const details = prev.kind === 'loading' ? { ...prev.details } : {};
   if (s.progress?.detail !== undefined) details[s.progress.step] = s.progress.detail;
-  return s.progress ? { kind: 'loading', progress: s.progress, slow: s.slow, details } : { kind: 'loading', slow: s.slow, details };
+  const view: View = { kind: 'loading', slow: s.slow, details };
+  if (s.progress) view.progress = s.progress;
+  if (s.waiting) view.waiting = true;
+  return view;
 }
 
 const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan'] as const;
@@ -86,7 +89,7 @@ export default function App({ deps }: { deps?: BootDeps }) {
   }, [deps]);
 
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
-  if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} details={view.details} />;
+  if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} waiting={view.waiting} details={view.details} />;
   if (view.story.kind === 'not-enough') return <NotEnough permissionsNote={view.story.permissionsNote} />;
   return <Shell slides={view.story.slides} staleDays={view.story.staleDays} renderSlide={placeholderSlide} />;
 }

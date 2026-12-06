@@ -23,3 +23,6 @@ export const ROTATE_MS = 3000;
 /** Added by boot's slow flag (about 20 s in). */
 export const SLOW_NOTE =
   'The first visit takes a minute or two while we add up your year. After that we save a snapshot, so it opens instantly.';
+
+/** Shown in place of the checklist while another visit holds the refresh lock. */
+export const WAITING_NOTE = "Someone's already wrapping your year. Picking it up when it's ready.";

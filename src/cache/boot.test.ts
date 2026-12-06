@@ -169,7 +169,7 @@ describe('boot', () => {
     const r = t.run();
     const p = boot(t.deps(load), r.on);
     await t.clock.advance(5_000);
-    expect(r.states).toEqual([{ phase: 'loading', slow: false }]);
+    expect(r.states).toEqual([{ phase: 'loading', slow: false, waiting: true }]);
     t.kv.store.set(CACHE_KEY, serialize(rec(NOW + 3_000)));
     await t.clock.advance(5_000);
     expect(last(r)).toEqual({ phase: 'ready', stats: healthy() });
@@ -188,6 +188,11 @@ describe('boot', () => {
     const r = t.run();
     await t.clock.run(boot(t.deps(load), r.on));
     expect(calls).toEqual([NOW + 10_000]);
+    // waiting while the lock held, then the checklist takes over with no waiting flag
+    const loadingStates = r.states.filter((s) => s.phase === 'loading');
+    expect(loadingStates[0]).toEqual({ phase: 'loading', slow: false, waiting: true });
+    expect(loadingStates.some((s) => s.waiting === true)).toBe(true);
+    expect(loadingStates.at(-1)).not.toHaveProperty('waiting');
     expect(t.kv.log.filter((l) => l === `GET ${LOCK_KEY}`)).toHaveLength(3);
     expect(t.kv.log.filter((l) => l === `GET ${CACHE_KEY}`).length).toBeGreaterThanOrEqual(3);
     expect(last(r)).toEqual({ phase: 'ready', stats: healthy() });

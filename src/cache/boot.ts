@@ -15,7 +15,7 @@ const SLOW_NOTE_MS = 20_000;
 const WAIT_POLL_MS = 5_000;
 
 export type BootState =
-  | { phase: 'loading'; progress?: Progress; slow: boolean }
+  | { phase: 'loading'; progress?: Progress; slow: boolean; waiting?: boolean }
   | { phase: 'ready'; stats: WrappedStats; staleDays?: number };
 
 export interface BootDeps extends LoadDeps { load?: typeof loadStats }
@@ -98,8 +98,12 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
   let done = false;
   let slow = false;
   let progress: Progress | undefined;
+  /** True while another visit holds the refresh lock and this one only polls. */
+  let waiting = false;
   const emitLoading = () => {
-    if (!done) emit(progress ? { phase: 'loading', progress, slow } : { phase: 'loading', slow });
+    if (done) return;
+    const s: BootState = progress ? { phase: 'loading', progress, slow } : { phase: 'loading', slow };
+    emit(waiting ? { ...s, waiting: true } : s);
   };
   const startLoading = () => {
     if (loading) return;
@@ -131,7 +135,10 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
         return;
       }
       if (plan.kind === 'compute') {
+        const wasWaiting = waiting;
+        waiting = false;
         startLoading();
+        if (wasWaiting) emitLoading();
         if (plan.save) await takeLock();
         const next = await load(d, (p) => {
           progress = p;
@@ -142,6 +149,7 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
         return;
       }
       // wait: another visitor is refreshing. Show its record as soon as it lands; compute once its lock lapses.
+      waiting = true;
       startLoading();
       await d.sleep(WAIT_POLL_MS);
       record = await readRecord();
