@@ -15,7 +15,7 @@ const rec = (patch: Partial<CacheRecord> = {}): CacheRecord =>
 
 describe('record', () => {
   it('keys', () => {
-    expect(CACHE_KEY).toBe('stats/v1');
+    expect(CACHE_KEY).toBe('stats/v2');
     expect(LOCK_KEY).toBe('stats/refreshing');
   });
   it('› round-trip keeps version, year, computedAt', () => {
@@ -56,7 +56,7 @@ describe('parseRecord', () => {
     expect(parseRecord('')).toBeUndefined();
     expect(parseRecord('{not json')).toBeUndefined();
     expect(parseRecord('null')).toBeUndefined();
-    expect(parseRecord(serialize(rec({ version: 2 as unknown as 1 })))).toBeUndefined();
+    expect(parseRecord(serialize(rec({ version: (STATS_VERSION + 1) as typeof STATS_VERSION })))).toBeUndefined();
     expect(parseRecord(serialize(rec({ year: 2025 as unknown as 2026 })))).toBeUndefined();
     expect(parseRecord(JSON.stringify({ ...rec(), computedAt: 'x' }))).toBeUndefined();
     expect(parseRecord(JSON.stringify({ ...rec(), stats: undefined }))).toBeUndefined();

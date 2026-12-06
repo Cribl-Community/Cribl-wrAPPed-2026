@@ -5,7 +5,7 @@ export const DAY = 86_400_000
 export const YEAR_START = Date.UTC(2026, 0, 1)
 export const YEAR_END = Date.UTC(2027, 0, 1)
 
-export const STATS_VERSION = 1
+export const STATS_VERSION = 2
 export const MAX_IN_FLIGHT = 6
 export const LOAD_DEADLINE_MS = 150_000
 export const REQUEST_TIMEOUT_MS = 30_000
