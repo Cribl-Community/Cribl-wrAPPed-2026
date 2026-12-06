@@ -8,10 +8,14 @@ import NotEnough from './story/NotEnough';
 import Shell from './story/Shell';
 import { buildStory } from './story/model';
 import type { SlideSpec, Story } from './story/model';
+import Ai from './story/slides/Ai';
+import Built from './story/slides/Built';
 import Cover from './story/slides/Cover';
 import Hoofprint from './story/slides/Hoofprint';
 import Ingested from './story/slides/Ingested';
+import Products from './story/slides/Products';
 import Reduced from './story/slides/Reduced';
+import Search from './story/slides/Search';
 import Top from './story/slides/Top';
 import type { StoryOk } from './story/slides/slide';
 
@@ -42,12 +46,8 @@ function nextView(prev: View, s: BootState): View {
 
 const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan'] as const;
 
-// Placeholder titles until the remaining slides land (Tasks 21+).
+// Placeholder titles until the remaining slides land (Tasks 22+).
 const STAT_TITLES: Record<string, string> = {
-  built: 'What you built',
-  search: 'Search & Lake',
-  ai: 'AI assistant',
-  products: 'Products in use',
   explore: 'Still to explore',
   drumroll: 'Who were you this year?',
   recap: `Your ${YEAR} recap`,
@@ -71,6 +71,10 @@ const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
     case 'reduced': return <Reduced story={story} headingId={headingId} />;
     case 'top': return <Top story={story} headingId={headingId} />;
     case 'hoofprint': return <Hoofprint story={story} headingId={headingId} />;
+    case 'built': return <Built story={story} headingId={headingId} />;
+    case 'search': return <Search story={story} headingId={headingId} />;
+    case 'ai': return <Ai story={story} headingId={headingId} />;
+    case 'products': return <Products story={story} headingId={headingId} />;
     default: return placeholderSlide(s, headingId);
   }
 };

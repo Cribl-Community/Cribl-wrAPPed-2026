@@ -57,6 +57,7 @@
   --grad-teal-text: linear-gradient(90deg, var(--c-cyan), var(--c-teal), var(--c-violet-soft), var(--c-cyan));
   --grad-violet-text: linear-gradient(90deg, var(--c-violet-soft), var(--c-violet-text), var(--c-cyan), var(--c-violet-soft));
   --grad-cyan-text: linear-gradient(90deg, var(--c-cyan), var(--c-lime), var(--c-teal), var(--c-cyan));
+  --grad-lime-text: linear-gradient(90deg, var(--c-lime), var(--c-cyan), var(--c-teal), var(--c-lime));
 
   /*
    * Highlight words in body lines: an edge and a mid stop, swept by the sheen. Every stop meets

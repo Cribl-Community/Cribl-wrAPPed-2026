@@ -12,11 +12,18 @@ import type { Story } from '../model';
 import GrowthGraph from '../backdrops/GrowthGraph';
 import RankBars from '../backdrops/RankBars';
 import SavedGraph from '../backdrops/SavedGraph';
+import Ai from './Ai';
+import Built from './Built';
 import Cover from './Cover';
 import Hoofprint from './Hoofprint';
 import Ingested from './Ingested';
+import Products from './Products';
 import Reduced from './Reduced';
+import Search from './Search';
 import Top from './Top';
+import { StatIcon } from '../../art/icons';
+import type { IconName } from '../../art/icons';
+import { LOGO_FILES } from '../../art/logos';
 
 afterEach(cleanup);
 
@@ -40,6 +47,15 @@ const usage = full.usage.ok ? full.usage.value : undefined;
 if (!usage) throw new Error('mock usage');
 const top = full.top.ok ? full.top.value : undefined;
 if (!top) throw new Error('mock top');
+
+/** `--name: value;` pairs from tokens.css, with `var(--x)` references resolved. */
+const tokens = (() => {
+  const raw = new Map<string, string>();
+  for (const m of readFileSync('src/styles/tokens.css', 'utf8').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) raw.set(m[1], m[2].trim());
+  const resolve = (v: string, d = 0): string =>
+    d > 8 ? v : v.replace(/var\((--[\w-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? `var(${n})`, d + 1));
+  return (k: string) => resolve(raw.get(k) ?? '');
+})();
 
 describe('Cover', () => {
   it('names the workspace on a Cloud URL', () => {
@@ -184,7 +200,7 @@ describe('Hoofprint', () => {
 });
 
 describe('every slide carries its heading id', () => {
-  it.each([Cover, Ingested, Reduced, Top, Hoofprint])('%o', (C) => {
+  it.each([Cover, Ingested, Reduced, Top, Hoofprint, Built, Search, Ai, Products])('%o', (C) => {
     const { container } = render(<C story={story()} headingId="slide-x-title" />);
     expect(container.querySelector('#slide-x-title')?.tagName).toMatch(/^H[12]$/);
   });
@@ -242,14 +258,6 @@ describe('big numbers', () => {
     expect(h.container.querySelectorAll('.s-stat-n .m-scr-g')).toHaveLength(4);
   });
 
-  /** `--name: value;` pairs from tokens.css, with `var(--x)` references resolved. */
-  const tokens = (() => {
-    const raw = new Map<string, string>();
-    for (const m of readFileSync('src/styles/tokens.css', 'utf8').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) raw.set(m[1], m[2].trim());
-    const resolve = (v: string, d = 0): string =>
-      d > 8 ? v : v.replace(/var\((--[\w-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? `var(${n})`, d + 1));
-    return (k: string) => resolve(raw.get(k) ?? '');
-  })();
 
   it('the hero number is hidden before the slide builds and fades in at its digits\' lead', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
@@ -267,11 +275,277 @@ describe('big numbers', () => {
   it('every gradient a slide gives its numbers is a text gradient that passes 3:1 at L=0.03', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     const used = [...css.matchAll(/--grad:\s*var\((--[\w-]+)\)/g)].map((m) => m[1]);
-    expect(new Set(used)).toEqual(new Set(['--grad-year-text', '--grad-teal-text', '--grad-violet-text', '--grad-cyan-text']));
+    expect(new Set(used)).toEqual(new Set(['--grad-year-text', '--grad-teal-text', '--grad-violet-text', '--grad-cyan-text', '--grad-lime-text']));
     for (const k of used) {
       const stops = tokens(k).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
       expect(stops.length, k).toBeGreaterThan(1);
       for (const hex of stops) expect(contrastOnLuminance(hex, TEXT_ZONE_CEILING), `${k} ${hex}`).toBeGreaterThanOrEqual(AA_LARGE);
     }
+  });
+});
+
+/** The labels of the stats a slide shows, in order. */
+const statLabels = (el: HTMLElement) => [...el.querySelectorAll('.s-stat-l')].map((n) => n.textContent);
+/** Each stat's sub-label, keyed by its label. */
+const subOf = (el: HTMLElement, label: string) =>
+  [...el.querySelectorAll('.s-stat')].find((n) => n.querySelector('.s-stat-l')?.textContent === label)?.querySelector('.s-stat-sub')?.textContent;
+
+const BUILT: [keyof WrappedStats, string][] = [
+  ['activeSources', 'Sources'], ['activeDestinations', 'Destinations'], ['pipelines', 'Pipelines'], ['routes', 'Routes'],
+  ['collectors', 'Collectors'], ['packs', 'Packs'], ['lookups', 'Lookup files'], ['commits', 'Commits'],
+];
+const SEARCH: [keyof WrappedStats, string][] = [
+  ['searchesRun', 'Searches run'], ['engines', 'Lakehouse engines'], ['dashboards', 'Dashboards'], ['alerts', 'Alerts'],
+  ['notebooks', 'Notebooks'], ['savedSearches', 'Saved searches'], ['searchDatasets', 'Search datasets'], ['lakeDatasets', 'Lake datasets'],
+];
+
+describe('Built', () => {
+  it('shows every stat in the spec order, with its sub-label', () => {
+    const { container } = render(<Built story={story()} headingId="h" />);
+    expect(statLabels(container)).toEqual(BUILT.map(([, l]) => l));
+    expect(subOf(container, 'Sources')).toBe('Ingesting within the last 30 days');
+    expect(subOf(container, 'Destinations')).toBe('Receiving within the last 30 days');
+    expect(subOf(container, 'Commits')).toBe('All time');
+    expect(subOf(container, 'Pipelines')).toBeUndefined();
+  });
+
+  it.each(BUILT)('a failed %s is omitted, not 0', (k, label) => {
+    const { container } = render(<Built story={story({ [k]: fail('403') })} headingId="h" />);
+    expect(statLabels(container)).not.toContain(label);
+    expect(statLabels(container)).toHaveLength(BUILT.length - 1);
+  });
+
+  it('labels a short window with its real coverage', () => {
+    const { container } = render(<Built story={story({ activeSources: ok(3, { days: 12 }), activeDestinations: ok(2, { days: 0 }) })} headingId="h" />);
+    expect(subOf(container, 'Sources')).toBe('Ingesting within the last 12 days');
+    expect(subOf(container, 'Destinations')).toBe('Receiving within the last 24 hours');
+  });
+
+  it('› Packs sub-label lists only non-zero sources, with counts', () => {
+    const packs = (d: number, f: number, b: number, p: number) =>
+      ok({ total: d + f + b + p, bySource: { dispensary: d, file: f, built: b, preinstalled: p } });
+    const sub = (d: number, f: number, b: number, p: number) => {
+      const { container, unmount } = render(<Built story={story({ packs: packs(d, f, b, p) })} headingId="h" />);
+      const out = subOf(container, 'Packs');
+      unmount();
+      return out;
+    };
+    expect(sub(6, 2, 3, 3)).toBe('6 from Dispensary, 2 Uploaded, 3 Built, 3 Preinstalled');
+    expect(sub(4, 0, 0, 1)).toBe('4 from Dispensary, 1 Preinstalled');
+    expect(sub(0, 2, 0, 0)).toBe('2 Uploaded');
+    expect(sub(0, 0, 0, 0)).toBeUndefined();
+  });
+
+  it('draws one decorative icon per stat, and the gears hidden behind', () => {
+    const { container } = render(<Built story={story()} headingId="h" />);
+    const icons = container.querySelectorAll('.s-stat .s-icon');
+    expect(icons).toHaveLength(BUILT.length);
+    for (const i of icons) expect(i.getAttribute('aria-hidden')).toBe('true');
+    const bd = container.querySelector('.backdrop');
+    expect(bd?.getAttribute('aria-hidden')).toBe('true');
+    expect(bd?.classList.contains('loop')).toBe(true);
+    expect(container.querySelectorAll('.bd-gear')).toHaveLength(4);
+  });
+});
+
+describe('Search & Lake', () => {
+  it('shows every stat in the spec order, with its sub-label', () => {
+    const { container } = render(<Search story={story()} headingId="h" />);
+    expect(statLabels(container)).toEqual(SEARCH.map(([, l]) => l));
+    expect(subOf(container, 'Searches run')).toBe('By people, within the last 30 days');
+    expect(subOf(container, 'Alerts')).toBe('Saved searches that notify someone');
+    expect(subOf(container, 'Saved searches')).toBe("Not counting Cribl's examples");
+    expect(subOf(container, 'Search datasets')).toBe('Not counting built-ins');
+    expect(subOf(container, 'Lake datasets')).toBe('Not counting built-ins');
+  });
+
+  it.each(SEARCH)('a failed %s is omitted, not 0', (k, label) => {
+    const { container } = render(<Search story={story({ [k]: fail('403') })} headingId="h" />);
+    expect(statLabels(container)).not.toContain(label);
+    expect(statLabels(container)).toHaveLength(SEARCH.length - 1);
+  });
+
+  it('labels a short search window with its real coverage', () => {
+    const { container } = render(<Search story={story({ searchesRun: ok(6, { days: 12 }) })} headingId="h" />);
+    expect(subOf(container, 'Searches run')).toBe('By people, within the last 12 days');
+  });
+
+  it('draws one icon per stat and the magnifier, all hidden', () => {
+    const { container } = render(<Search story={story()} headingId="h" />);
+    expect(container.querySelectorAll('.s-stat .s-icon[aria-hidden="true"]')).toHaveLength(SEARCH.length);
+    expect(container.querySelector('.backdrop')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('.bd-mag')).not.toBeNull();
+  });
+});
+
+describe('AI assistant', () => {
+  const ai = full.aiUse.ok ? full.aiUse.value : undefined;
+  if (!ai) throw new Error('mock aiUse');
+
+  it('shows conversations extra-large, the tokens line, then requests and assistants', () => {
+    const { container } = render(<Ai story={story()} headingId="h" />);
+    expect(screen.getByRole('img', { name: `${ai.conversations} AI conversations` })).not.toBeNull();
+    expect(container.querySelector('.s-big')?.classList.contains('s-step')).toBe(true);
+    expect(allText(container)).toContain('…and the assistant did 1.3M tokens of work for you');
+    expect(statLabels(container)).toEqual(['Requests', 'Assistants used']);
+    expect(subOf(container, 'Assistants used')).toBe(ai.assistants.join(', '));
+  });
+
+  it('› AI slide hidden at 0 conversations', () => {
+    const shown = story();
+    expect(shown.slides.map((x) => x.id)).toContain('ai');
+    const zero = story({ aiUse: ok({ ...ai, conversations: 0 }, { days: 30 }) });
+    expect(zero.slides.map((x) => x.id)).not.toContain('ai');
+    const failed = story({ aiUse: fail('deadline') });
+    expect(failed.slides.map((x) => x.id)).not.toContain('ai');
+  });
+
+  it('a failed read shows no numbers', () => {
+    const { container } = render(<Ai story={story({ aiUse: fail('deadline') })} headingId="h" />);
+    expect(allText(container)).not.toMatch(/\d/);
+    expect(container.querySelector('.s-stat')).toBeNull();
+  });
+
+  it('leaves out the tokens line at 0 tokens and the assistants sub-label with no names', () => {
+    const { container } = render(<Ai story={story({ aiUse: ok({ ...ai, tokens: 0, assistants: [] }, { days: 30 }) })} headingId="h" />);
+    expect(allText(container)).not.toMatch(/tokens/);
+    expect(statLabels(container)).toEqual(['Requests']);
+  });
+
+  it('labels a short window', () => {
+    const { container } = render(<Ai story={story({ aiUse: ok(ai, { days: 9 }) })} headingId="h" />);
+    expect(allText(container)).toContain('last 9 days');
+  });
+
+  it('draws the robot, hidden', () => {
+    const { container } = render(<Ai story={story()} headingId="h" />);
+    expect(container.querySelector('.backdrop')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('.bd-robot')).not.toBeNull();
+  });
+});
+
+describe('Products in use', () => {
+  const logos = (el: HTMLElement) => [...el.querySelectorAll<HTMLImageElement>('.logo img')];
+
+  it('› Products N of 8 counts only used', () => {
+    // Full mock: Stream, Edge, Search, Lake, Insights, Stream AI, Guard used; Detect known off.
+    const { container } = render(<Products story={story()} headingId="h" />);
+    expect(allText(container)).toContain('7 of 8 Cribl products are working for you');
+    cleanup();
+    const fewer = render(<Products story={story({ guard: ok(false), insights: ok(false) })} headingId="h" />);
+    expect(allText(fewer.container)).toContain('5 of 8 Cribl products are working for you');
+  });
+
+  it('shows used products first and bright, unused dim', () => {
+    const { container } = render(<Products story={story()} headingId="h" />);
+    const items = [...container.querySelectorAll('.logo')];
+    expect(items).toHaveLength(8);
+    const off = items.map((n) => n.classList.contains('off'));
+    expect(off).toEqual([false, false, false, false, false, false, false, true]);
+    expect(logos(container).at(-1)?.alt).toBe('Cribl Detect');
+    expect(container.querySelector('.logo.off .sr-only')?.textContent).toBe(', not in use');
+    expect(container.querySelector('.logo:not(.off) .sr-only')?.textContent).toBe(', in use');
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    expect(css).toMatch(/\.logo\.off \{[^}]*opacity: 0\.22;[^}]*filter: grayscale\(1\);/);
+  });
+
+  it('› a failed product is left out', () => {
+    const { container } = render(<Products story={story({ guard: fail('403') })} headingId="h" />);
+    expect(container.querySelectorAll('.logo')).toHaveLength(7);
+    expect(logos(container).map((i) => i.alt)).not.toContain('Cribl Guard');
+    // Still counted against all 8: the read failed, it was not "not used".
+    expect(allText(container)).toContain('6 of 8 Cribl products are working for you');
+  });
+
+  it('loads each logo as an image with the product name as alt; Insights and Guard name themselves once', () => {
+    const { container } = render(<Products story={story()} headingId="h" />);
+    const alts = logos(container).map((i) => i.alt).sort();
+    expect(alts).toEqual(['Cribl Edge', 'Cribl Detect', 'Cribl Guard', 'Cribl Insights', 'Cribl Lake', 'Cribl Search', 'Cribl Stream', 'Cribl Stream AI'].sort());
+    for (const i of logos(container)) expect(i.getAttribute('src')).toBeTruthy();
+    expect(container.querySelector('svg:not([aria-hidden])')).toBeNull();
+    const names = [...container.querySelectorAll('.logo-name')];
+    expect(names.map((n) => n.textContent)).toEqual(expect.arrayContaining(['Cribl Insights', 'Cribl Guard']));
+    for (const n of names) expect(n.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('› logo files are byte-identical to the official originals', () => {
+    expect(Object.keys(LOGO_FILES)).toHaveLength(8);
+    for (const [file, original] of Object.entries(LOGO_FILES)) {
+      const copy = readFileSync(`src/assets/logos/${file}`);
+      expect(copy.equals(readFileSync(original)), file).toBe(true);
+    }
+  });
+});
+
+describe('nudges', () => {
+  const zeroPacks = ok({ total: 0, bySource: { dispensary: 0, file: 0, built: 0, preinstalled: 0 } });
+
+  it('› nudge renders on its slide with link', () => {
+    const s = story({ packs: zeroPacks, hoarder: ok(false) });
+    expect(s.nudges.map((n) => n.id)).toEqual(expect.arrayContaining(['packrat', 'hoarder']));
+    const { container } = render(<Built story={s} headingId="h" />);
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('.nudge a')];
+    const text = (a: HTMLAnchorElement) => a.querySelector('.nudge-text')?.textContent;
+    expect(links.map(text)).toEqual(expect.arrayContaining(['No packs yet? Browse the Packs Dispensary']));
+    const pack = links.find((a) => text(a) === 'No packs yet? Browse the Packs Dispensary');
+    expect(pack?.getAttribute('href')).toBe('https://marketplace.cribl.io/');
+    for (const a of links) {
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toBe('noopener');
+    }
+    cleanup();
+    // Only on its own slide.
+    const other = render(<Search story={s} headingId="h" />);
+    expect(other.container.querySelector('.nudge')).toBeNull();
+  });
+
+  it('shows UI Nerd on Search and Bot Buddy on Products', () => {
+    const ai = full.aiUse.ok ? full.aiUse.value : undefined;
+    if (!ai) throw new Error('mock aiUse');
+    const s = story({ dashboards: ok(0), aiUse: ok({ ...ai, conversations: 0 }, { days: 30 }) });
+    const search = render(<Search story={s} headingId="h" />);
+    expect(search.container.querySelector('.nudge a .nudge-text')?.textContent).toBe('Turn a favorite search into a dashboard');
+    cleanup();
+    const products = render(<Products story={s} headingId="h" />);
+    expect(products.container.querySelector('.nudge a .nudge-text')?.textContent).toBe('Your AI assistant is on. Say hi to it');
+  });
+
+  it('no nudge when nothing calls for one', () => {
+    const { container } = render(<Built story={story()} headingId="h" />);
+    expect(container.querySelector('.nudge')).toBeNull();
+  });
+
+  it('nudges are Kumquat text, never red, and pass 4.5:1 at L=0.03', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const rule = /\.nudge a \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/color: var\(--c-kumquat-text\);/);
+    expect(css).not.toMatch(/\.nudge[^{]*\{[^}]*(red|#f00|#ff0000)/i);
+    expect(contrastOnLuminance(tokens('--c-kumquat-text'), TEXT_ZONE_CEILING)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// Exhaustive: adding or removing an icon without updating this fails tsc.
+const ICON_SET = {
+  streamGroups: true, edgeFleets: true, streamWorkers: true, edgeNodes: true,
+  sources: true, destinations: true, pipelines: true, routes: true, collectors: true, packs: true, lookups: true, commits: true,
+  searches: true, engines: true, dashboards: true, alerts: true, notebooks: true, savedSearches: true, searchDatasets: true, lakeDatasets: true,
+  requests: true, assistants: true,
+} satisfies Record<IconName, true>;
+const ICON_NAMES = Object.keys(ICON_SET) as IconName[];
+
+describe('stat icons', () => {
+  it('every icon draws something and is hidden from assistive tech', () => {
+    for (const name of ICON_NAMES) {
+      const { container, unmount } = render(<StatIcon name={name} />);
+      const svg = container.querySelector('svg');
+      expect(svg?.getAttribute('aria-hidden'), name).toBe('true');
+      expect(svg?.children.length, name).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+
+  it('Hoofprint shows one icon per stat', () => {
+    const { container } = render(<Hoofprint story={story()} headingId="h" />);
+    expect(container.querySelectorAll('.s-stat .s-icon[aria-hidden="true"]')).toHaveLength(4);
   });
 });

@@ -61,6 +61,20 @@
   --dur-hoof: 550ms;
   --stagger-hoof: 170ms;
   --dur-backdrop-exit: 300ms; /* un-builds with the rest of the slide */
+  /* Illustrative backdrops (prototype values, owner-approved): gears, magnifier, robot */
+  --dur-gear-in: 900ms;    /* a gear pops in */
+  --stagger-gear: 140ms;
+  --gear-tooth: 2.6s;      /* spin time per tooth: a 24-tooth gear turns once a minute */
+  --dur-fade-backdrop: 900ms; /* the magnifier fades in */
+  --bd-glide: 8s;          /* magnifier: across (8 s) and back (8 s) */
+  --bd-glide-bob: 2.75s;   /* magnifier: up or down (5.5 s a full bob) */
+  --dur-robot-in: 900ms;   /* robot and bubble pop up */
+  --lead-bubble: 900ms;    /* the bubble follows the robot */
+  --bd-bob: 3.2s;          /* robot bob */
+  --bd-blink: 4.6s;        /* robot blink */
+  --bd-wave: 2.4s;         /* robot wave and antenna glow */
+  --bd-type: 1.4s;         /* "typing" dots */
+  --stagger-type: 180ms;
 }
 
 /*

@@ -291,6 +291,9 @@ describe('motion.css', () => {
       const statLead = tok('--step-gap') + 3 * tok('--stagger-stat');
       expect(stepLead + Math.max(odoRoll, odoPop, scrPop), `${n} digits after a step`).toBeLessThanOrEqual(budget);
       expect(statLead + scrPop, `${n} digits in the 4th stat`).toBeLessThanOrEqual(budget);
+      // Built and Search: 8 stats in step 1 (7 staggers). AI: its 2nd stat in step 3.
+      expect(tok('--step-gap') + 7 * tok('--stagger-stat') + scrPop, `${n} digits in the 8th stat`).toBeLessThanOrEqual(budget);
+      expect(3 * tok('--step-gap') + tok('--stagger-stat') + scrPop, `${n} digits in the AI slide's 2nd stat`).toBeLessThanOrEqual(budget);
     }
     // Short numbers keep the brief's full stagger.
     expect(Math.min(tok('--stagger-digit'), tok('--digit-spread') / 3)).toBe(tok('--stagger-digit'));
