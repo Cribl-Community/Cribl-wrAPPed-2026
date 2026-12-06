@@ -1,0 +1,242 @@
+# Product API access declaration. Declare Cribl product API paths your app needs to access.
+# At install time, admins see exactly which platform resources the app will use. These grants
+# apply app-wide, to both the frontend and every backend endpoint.
+#
+# Cribl Wrapped is READ-ONLY: entries are GET, except read-only query endpoints marked below.
+# Never add PUT/PATCH/DELETE or any call that changes configuration.
+#
+# PROBING SET (2026-12-04): candidate endpoints being tested in the live environment to learn
+# what data exists. Trim to only the paths the app actually uses before shipping.
+
+policies:
+  # Leader / org-level
+  - object: '/system/info'
+    actions: ['GET']
+  - object: '/master/groups'
+    actions: ['GET']
+  - object: '/master/groups/*'
+    actions: ['GET']
+  - object: '/products/*/groups'
+    actions: ['GET']
+  - object: '/products/*/groups/*'
+    actions: ['GET']
+  - object: '/system/metrics'
+    actions: ['GET']
+  # Metrics queries are POST but read-only (the body is a query, nothing is written).
+  - object: '/system/metrics/query'
+    actions: ['POST']
+  - object: '/insights/metrics/query'
+    actions: ['POST']
+  - object: '/version'
+    actions: ['GET']
+  - object: '/version/*'
+    actions: ['GET']
+
+  # Per config group (Stream worker groups, Edge fleets)
+  - object: '/m/:gid/system/inputs'
+    actions: ['GET']
+  - object: '/m/:gid/system/outputs'
+    actions: ['GET']
+  - object: '/m/:gid/system/status/inputs'
+    actions: ['GET']
+  - object: '/m/:gid/system/status/outputs'
+    actions: ['GET']
+  - object: '/m/:gid/pipelines'
+    actions: ['GET']
+  - object: '/m/:gid/routes'
+    actions: ['GET']
+  - object: '/m/:gid/lib/jobs'
+    actions: ['GET']
+  - object: '/m/:gid/system/inputs/*'
+    actions: ['GET']
+  - object: '/m/:gid/system/outputs/*'
+    actions: ['GET']
+  - object: '/m/:gid/lib/jobs/*'
+    actions: ['GET']
+  - object: '/m/:gid/system/status/*'
+    actions: ['GET']
+  - object: '/m/:gid/pipelines/*'
+    actions: ['GET']
+  - object: '/m/:gid/routes/*'
+    actions: ['GET']
+  # PROBE: unprefixed forms, to learn how group-scoped calls are authorized.
+  - object: '/system/inputs'
+    actions: ['GET']
+  - object: '/system/outputs'
+    actions: ['GET']
+  - object: '/pipelines'
+    actions: ['GET']
+  - object: '/routes'
+    actions: ['GET']
+  - object: '/lib/jobs'
+    actions: ['GET']
+  - object: '/m/:gid/version'
+    actions: ['GET']
+  - object: '/m/:gid/version/*'
+    actions: ['GET']
+
+  # Search (always default_search)
+  - object: '/m/default_search/search/usage-groups'
+    actions: ['GET']
+  - object: '/m/default_search/search/datasets'
+    actions: ['GET']
+
+  # PROBE: item-level variants to learn which pattern unfilters group list results.
+  - object: '/m/*/system/inputs/*'
+    actions: ['GET']
+  - object: '/m/*/pipelines/*'
+    actions: ['GET']
+  - object: '/system/inputs/*'
+    actions: ['GET']
+  - object: '/pipelines/*'
+    actions: ['GET']
+  - object: '/m/:gid/routes/:id'
+    actions: ['GET']
+  - object: '/m/:gid/system/outputs/:id'
+    actions: ['GET']
+  - object: '/m/*/system/outputs/*'
+    actions: ['GET']
+  - object: '/routes/*'
+    actions: ['GET']
+  - object: '/lib/jobs/*'
+    actions: ['GET']
+
+  # PROBE (patterns seen in Cribl-Community apps CriblVision and ArMo)
+  - object: '/system/licenses/usage'
+    actions: ['GET']
+  - object: '/system/licenses'
+    actions: ['GET']
+  - object: '/master/workers'
+    actions: ['GET']
+  - object: '/master/summary/workers'
+    actions: ['GET']
+  - object: '/master/workers/*'
+    actions: ['GET']
+
+  # PROBE round 2 (2026-12-04): stats the owner added to the MVP.
+  # NOTE: '/apps' and '/apps/*' are REJECTED by the platform ("Apps management paths are not allowed").
+  - object: '/m/:gid/packs'
+    actions: ['GET']
+  - object: '/m/*/packs/*'
+    actions: ['GET']
+  - object: '/m/:gid/system/lookups'
+    actions: ['GET']
+  - object: '/m/*/system/lookups/*'
+    actions: ['GET']
+  - object: '/system/users'
+    actions: ['GET']
+  - object: '/system/users/*'
+    actions: ['GET']
+  - object: '/system/teams'
+    actions: ['GET']
+  - object: '/system/teams/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/dashboards'
+    actions: ['GET']
+  - object: '/m/*/search/dashboards/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/notebooks'
+    actions: ['GET']
+  - object: '/m/*/search/notebooks/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/saved'
+    actions: ['GET']
+  - object: '/m/*/search/saved/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs'
+    actions: ['GET']
+  - object: '/m/*/search/jobs/*'
+    actions: ['GET']
+  - object: '/m/*/search/datasets/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/dataset-providers'
+    actions: ['GET']
+  - object: '/m/*/search/dataset-providers/*'
+    actions: ['GET']
+  - object: '/products/lake/lakes'
+    actions: ['GET']
+  - object: '/products/lake/lakes/*'
+    actions: ['GET']
+  - object: '/system/settings/insights'
+    actions: ['GET']
+  - object: '/insights/inventory/*'
+    actions: ['GET']
+  - object: '/ai/settings/features'
+    actions: ['GET']
+  - object: '/ai/settings/disabled'
+    actions: ['GET']
+  - object: '/ai/workflows'
+    actions: ['GET']
+  - object: '/ai/workflows/*'
+    actions: ['GET']
+  - object: '/ai/guard/findings'
+    actions: ['GET']
+  - object: '/ai/settings/guard/selected-model'
+    actions: ['GET']
+  - object: '/workspaces/*'
+    actions: ['GET']
+  - object: '/cloudConfig'
+    actions: ['GET']
+  - object: '/packs'
+    actions: ['GET']
+  - object: '/packs/*'
+    actions: ['GET']
+  - object: '/system/lookups'
+    actions: ['GET']
+  - object: '/system/lookups/*'
+    actions: ['GET']
+  - object: '/search/jobs'
+    actions: ['GET']
+  - object: '/search/jobs/*'
+    actions: ['GET']
+  - object: '/search/notebooks'
+    actions: ['GET']
+  - object: '/search/notebooks/*'
+    actions: ['GET']
+  - object: '/ai/guard/findings/*'
+    actions: ['GET']
+  # PROBE round 3: long-lived activity signal
+  - object: '/system/status/inputs'
+    actions: ['GET']
+  - object: '/system/status/outputs'
+    actions: ['GET']
+  - object: '/m/*/system/status/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/query'
+    actions: ['GET']
+  - object: '/search/query'
+    actions: ['GET']
+  - object: '/m/default_search/system-insights/ttl'
+    actions: ['GET']
+  # Pack-scoped sources/destinations (to check "still enabled" for pack inputs/outputs)
+  - object: '/m/:gid/p/:pack/system/inputs'
+    actions: ['GET']
+  - object: '/m/:gid/p/:pack/system/outputs'
+    actions: ['GET']
+  - object: '/m/*/p/*/system/inputs/*'
+    actions: ['GET']
+  - object: '/m/*/p/*/system/outputs/*'
+    actions: ['GET']
+  - object: '/p/*/system/inputs'
+    actions: ['GET']
+  - object: '/p/*/system/outputs'
+    actions: ['GET']
+  - object: '/p/*/system/inputs/*'
+    actions: ['GET']
+  - object: '/p/*/system/outputs/*'
+    actions: ['GET']
+  # PROBE round 4 (from the secops HAR): engines, users count, AI sessions, subscriptions
+  - object: '/m/default_search/search/local_search/engines'
+    actions: ['GET']
+  - object: '/m/default_search/search/federated-search/engines'
+    actions: ['GET']
+  - object: '/products/stream/users'
+    actions: ['GET']
+  - object: '/ai/sessions/*'
+    actions: ['GET']
+  - object: '/ai/settings/features'
+    actions: ['GET']
+  - object: '/products/stream/groups'
+    actions: ['GET']
+  - object: '/products/stream/groups/*'
+    actions: ['GET']

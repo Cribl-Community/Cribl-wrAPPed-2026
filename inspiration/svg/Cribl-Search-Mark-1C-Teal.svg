@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #0fb9b8;
+      }
+
+      .cls-2 {
+        fill: #0cc;
+      }
+    </style>
+  </defs>
+  <g id="Search.LOCKUP">
+    <g id="Search.mark">
+      <path id="tealAccent" class="cls-1" d="M37.273,24.675A41.993,41.993,0,0,0,77.9,97.98l-6.526-11.3a1.388,1.388,0,0,0-1.68-.618,27.805,27.805,0,1,1,8-4.619,1.386,1.386,0,0,0-.3,1.762l6.525,11.3a41.994,41.994,0,0,0-46.642-69.83Z"/>
+      <path id="teal" class="cls-2" d="M59.983,36.559A23.449,23.449,0,1,0,83.432,60.008,23.449,23.449,0,0,0,59.983,36.559Z"/>
+    </g>
+  </g>
+</svg>
