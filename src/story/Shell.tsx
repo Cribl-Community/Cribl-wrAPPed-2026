@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Background from '../bg/Background';
 import { slidePalette } from '../bg/palette';
@@ -27,19 +27,32 @@ const CONTROL = 'button, a[href], summary, [role="button"], [role="link"]';
 const asElement = (t: EventTarget | null): Element | null => (t instanceof Element ? t : null);
 
 /**
- * Inner scrollers (a long list) keep the wheel until they reach an edge in the direction `dy`.
- * Ported from the prototype.
+ * The inner scroller (a long list) at or above `t` that can still scroll in the direction `dy`, or
+ * null. Inner scrollers keep the wheel and keys until they reach an edge. Ported from the prototype.
  */
-function innerCanScroll(t: EventTarget | null, dy: number): boolean {
+function scrollerFor(t: EventTarget | null, dy: number): HTMLElement | null {
   for (let el = asElement(t) as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
     const st = getComputedStyle(el);
     if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight) {
-      if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
-      if (dy < 0 && el.scrollTop > 0) return true;
+      if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return el;
+      if (dy < 0 && el.scrollTop > 0) return el;
     }
   }
-  return false;
+  return null;
 }
+const innerCanScroll = (t: EventTarget | null, dy: number): boolean => scrollerFor(t, dy) !== null;
+
+/** The direction a scrolling key goes, or 0 for any other key (Home and End always page). */
+function keyDir(key: string, shift: boolean): -1 | 0 | 1 {
+  if (key === ' ') return shift ? -1 : 1;
+  if (key === 'ArrowDown' || key === 'PageDown') return 1;
+  if (key === 'ArrowUp' || key === 'PageUp') return -1;
+  return 0;
+}
+
+/** How far a key scrolls a hovered scroller: about a line for arrows, most of a box for the rest. */
+const keyStep = (key: string, el: HTMLElement): number =>
+  key === 'ArrowDown' || key === 'ArrowUp' ? 40 : Math.max(40, Math.round(el.clientHeight * 0.875));
 
 /**
  * The story: one section per slide, paged so one gesture moves one slide, with builds as slides
@@ -70,6 +83,17 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     activeRef.current = i;
     setActive(i);
   }, []);
+  /**
+   * Only the active slide is reachable: the rest are `inert`, so Tab never pulls the story to a
+   * hidden control (the nav, Pause and the dots sit outside). Owned here, not by a JSX prop, so a
+   * lift in go() can never be left behind by a render React skips.
+   */
+  const applyInert = useCallback((i: number) => {
+    rootRef.current?.querySelectorAll<HTMLElement>('[data-slide]').forEach((x, k) => x.toggleAttribute('inert', k !== i));
+  }, []);
+  useLayoutEffect(() => {
+    applyInert(active);
+  }, [active, slides, applyInert]);
   const endGate = useCallback(() => {
     clearTimeout(gateTimer.current);
     gateTimer.current = undefined;
@@ -77,12 +101,18 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     moving.current = false;
     const els = rootRef.current?.querySelectorAll<HTMLElement>('[data-slide]');
     if (!els || els.length === 0) return;
-    // A move that never reached its target (the reader scrolled elsewhere) leaves no `.arriving`.
-    els.forEach((x) => x.classList.remove('arriving'));
+    // Nothing is leaving or arriving any more. A redirected move (End, then Home) or a move the
+    // reader scrolled away from can leave a mark on a slide the observer never reports again, and
+    // a stale `.out` hides Ian there; so clear the marks on every slide.
+    els.forEach((x) => {
+      x.classList.remove('out', 'arriving');
+      delete x.dataset.next;
+    });
     const i = nearestTop(els, activeRef.current);
     activeRef.current = i;
     setActive(i);
-  }, []);
+    applyInert(i);
+  }, [applyInert]);
   useEffect(() => () => clearTimeout(gateTimer.current), []);
   useBuild(rootRef, slides, onActive);
 
@@ -99,6 +129,9 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     // and cross-fades with the leaving Ian's exit (`.in` only lands at 25% visible, ~230 ms in).
     // It clears when `.in` lands (useBuild), on the next move, and when the move ends.
     els.forEach((x) => x.classList.remove('arriving'));
+    // Only a one-slide move: a far jump scrolls for over a second, so the entrance would finish
+    // off-screen; the target builds on `.in` instead.
+    const adjacent = Math.abs(n - activeRef.current) === 1;
     if (leaving && leaving !== el) {
       leaving.classList.add('out');
       // What comes next picks the leaving Ian's exit curve (ian.css, ruling R37): into a slide that
@@ -106,12 +139,12 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
       // and the scroll carries him off.
       if (el.dataset.ian !== undefined) leaving.dataset.next = 'ian';
       else delete leaving.dataset.next;
-      if (!el.classList.contains('in')) el.classList.add('arriving');
+      if (adjacent && !el.classList.contains('in')) el.classList.add('arriving');
     }
     el.classList.remove('out');
     delete el.dataset.next;
-    // Only the active slide is reachable (the rest are `inert`). React lifts it on the next render;
-    // lift it now so the focus below lands and the target's controls work at once.
+    // Only the active slide is reachable (the rest are `inert`). The layout effect moves it on the
+    // next render; lift it now so the focus below lands and the target's controls work at once.
     el.removeAttribute('inert');
     activeRef.current = n;
     setActive(n);
@@ -169,11 +202,36 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
       gesture = null;
     };
     const onScrollEnd = () => endGate();
+    /** The element under the pointer, so keys can scroll a hovered list that doesn't have focus. */
+    let hovered: Element | null = null;
+    const onPointerOver = (e: MouseEvent) => {
+      hovered = asElement(e.target);
+    };
+    const onPointerOut = (e: MouseEvent) => {
+      if (e.relatedTarget === null) hovered = null;
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const target = asElement(e.target);
       if (target?.closest(TYPING)) return;
-      const r = pager.key(e.key, performance.now(), !!target?.closest(CONTROL), e.shiftKey);
+      const onControl = !!target?.closest(CONTROL);
+      // Inner scrollers scroll on their own until they reach an edge; only then does the key page.
+      const dir = keyDir(e.key, e.shiftKey);
+      const pressesControl = onControl && (e.key === ' ' || e.key === 'PageDown');
+      if (dir !== 0 && !pressesControl) {
+        // A focused scroller: the browser scrolls it.
+        if (innerCanScroll(target, dir)) return;
+        // A hovered one: the browser won't send it keys, so scroll it here.
+        const h = hovered?.isConnected && !hovered.closest('[inert]') ? scrollerFor(hovered, dir) : null;
+        if (h) {
+          e.preventDefault();
+          const top = dir * keyStep(e.key, h);
+          if (typeof h.scrollBy === 'function') h.scrollBy({ top, behavior: reducedRef.current ? 'auto' : 'smooth' });
+          else h.scrollTop += top;
+          return;
+        }
+      }
+      const r = pager.key(e.key, performance.now(), onControl, e.shiftKey);
       if (r === null) return;
       e.preventDefault();
       if (r === 'first') go(0);
@@ -186,6 +244,8 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     window.addEventListener('touchend', onTouchEnd);
     window.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('keydown', onKey);
+    window.addEventListener('mouseover', onPointerOver);
+    window.addEventListener('mouseout', onPointerOut);
     window.addEventListener('scrollend', onScrollEnd);
     document.addEventListener('scrollend', onScrollEnd);
     return () => {
@@ -195,6 +255,8 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mouseover', onPointerOver);
+      window.removeEventListener('mouseout', onPointerOut);
       window.removeEventListener('scrollend', onScrollEnd);
       document.removeEventListener('scrollend', onScrollEnd);
     };
@@ -206,7 +268,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     <div ref={rootRef} className="shell" data-motion={motion}>
       <Background palette={slidePalette(slides, active)} paused={paused} reduced={reduced} />
       <main className="story">
-        {slides.map((s, i) => {
+        {slides.map((s) => {
           const headingId = `slide-${s.id}-title`;
           return (
             <section
@@ -216,9 +278,6 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
               data-ian={showsIan(s) ? '' : undefined}
               tabIndex={-1}
               aria-labelledby={headingId}
-              // Off-screen slides are out of the tab order and the accessibility tree, so Tab never
-              // pulls the story to a hidden control. The nav, Pause and the dots sit outside.
-              inert={i !== active}
             >
               {renderSlide(s, headingId)}
             </section>

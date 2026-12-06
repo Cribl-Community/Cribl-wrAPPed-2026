@@ -185,11 +185,20 @@ describe('Shell', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Go to slide 2 of 5' }));
       });
       expect(arriving()).toEqual([]);
-      // A move that never builds its target (the reader scrolled away) clears when the move ends.
+      // A far jump never marks its target: its entrance would play off-screen (it builds on .in).
       act(() => {
         fireEvent.click(screen.getByRole('button', { name: 'Go to slide 5 of 5' }));
       });
-      expect(arriving()).toEqual(['recap']);
+      expect(arriving()).toEqual([]);
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Go to slide 2 of 5' }));
+      });
+      expect(arriving()).toEqual([]);
+      // A move that never builds its target (the reader scrolled away) clears when the move ends.
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+      });
+      expect(arriving()).toEqual(['reduced']);
       act(() => {
         vi.advanceTimersByTime(GATE_FALLBACK_MS + 10);
       });
@@ -458,6 +467,135 @@ describe('Shell', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('clears every stale .out, .arriving and data-next when a move ends, the redirected leaver included', () => {
+    vi.useFakeTimers();
+    try {
+      captureObserversForOut();
+      show();
+      // End, then Home before the recap arrives: the recap was marked as it left, and the observer
+      // never reports it again (it never got on screen).
+      act(() => {
+        fireEvent.keyDown(window, { key: 'End' });
+      });
+      act(() => {
+        fireEvent.keyDown(window, { key: 'Home' });
+      });
+      expect(section('recap').classList.contains('out')).toBe(true);
+      expect(section('recap').dataset.next).toBe('ian');
+      act(() => {
+        window.dispatchEvent(new Event('scrollend'));
+      });
+      const marked = [...document.querySelectorAll<HTMLElement>('[data-slide]')]
+        .filter((x) => x.classList.contains('out') || x.classList.contains('arriving') || x.dataset.next !== undefined);
+      expect(marked).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('re-asserts inert when a move ends, so a lifted slide never stays reachable', () => {
+    show();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    });
+    section('recap').removeAttribute('inert');
+    act(() => {
+      window.dispatchEvent(new Event('scrollend'));
+    });
+    const inert = () => SLIDES.filter((s) => section(s.id).hasAttribute('inert')).map((s) => s.id);
+    expect(inert()).toEqual(['cover', 'reduced', 'drumroll', 'recap']);
+  });
+
+  describe('keys and inner scrollers', () => {
+    const key = (target: EventTarget, k: string, shiftKey = false) => {
+      const ev = new KeyboardEvent('keydown', { key: k, shiftKey, bubbles: true, cancelable: true });
+      act(() => {
+        target.dispatchEvent(ev);
+      });
+      return ev;
+    };
+
+    it('a focused scroller that can still scroll keeps ↓, PageDown and Space (the browser scrolls it)', () => {
+      show();
+      const list = screen.getByTestId('list');
+      scrollable(list);
+      for (const k of ['ArrowDown', 'PageDown', ' ']) {
+        const ev = key(list, k);
+        expect(ev.defaultPrevented).toBe(false);
+        expect(currentDot()).toBe('Go to slide 1 of 5');
+      }
+    });
+
+    it('a focused scroller at its edge lets the key turn the page', () => {
+      show();
+      const list = screen.getByTestId('list');
+      scrollable(list);
+      list.scrollTop = 400;
+      const ev = key(list, 'ArrowDown');
+      expect(ev.defaultPrevented).toBe(true);
+      expect(currentDot()).toBe('Go to slide 2 of 5');
+    });
+
+    it('↑, PageUp and Shift+Space scroll a focused scroller back before they page', () => {
+      show();
+      const list = screen.getByTestId('list');
+      scrollable(list);
+      list.scrollTop = 200;
+      for (const [k, shift] of [['ArrowUp', false], ['PageUp', false], [' ', true]] as const) {
+        expect(key(list, k, shift).defaultPrevented).toBe(false);
+      }
+      expect(currentDot()).toBe('Go to slide 1 of 5');
+    });
+
+    it('a hovered scroller that can scroll takes the key, scrolled by the app', () => {
+      show();
+      const list = screen.getByTestId('list');
+      scrollable(list);
+      fireEvent.mouseOver(list);
+      const ev = key(section('cover'), 'ArrowDown');
+      expect(ev.defaultPrevented).toBe(true);
+      expect(list.scrollTop).toBeGreaterThan(0);
+      expect(currentDot()).toBe('Go to slide 1 of 5');
+      const before = list.scrollTop;
+      key(section('cover'), 'PageDown');
+      expect(list.scrollTop).toBeGreaterThan(before);
+      expect(currentDot()).toBe('Go to slide 1 of 5');
+      // At its bottom edge, the key turns the page.
+      list.scrollTop = 400;
+      key(section('cover'), 'ArrowDown');
+      expect(currentDot()).toBe('Go to slide 2 of 5');
+    });
+
+    it('a hovered scroller does not take keys once the pointer has left the page', () => {
+      show();
+      const list = screen.getByTestId('list');
+      scrollable(list);
+      fireEvent.mouseOver(list);
+      fireEvent.mouseOut(list, { relatedTarget: null });
+      key(section('cover'), 'ArrowDown');
+      expect(list.scrollTop).toBe(0);
+      expect(currentDot()).toBe('Go to slide 2 of 5');
+    });
+
+    it('Space on a button inside a scroller still presses the button', () => {
+      render(
+        <Shell
+          slides={SLIDES}
+          renderSlide={(s, headingId) => (
+            <>
+              <h2 id={headingId}>Slide {s.id}</h2>
+              {s.id === 'cover' && <div data-testid="box" style={{ overflowY: 'auto' }}><button type="button">Press</button></div>}
+            </>
+          )}
+        />,
+      );
+      scrollable(screen.getByTestId('box'));
+      const ev = key(screen.getByRole('button', { name: 'Press' }), ' ');
+      expect(ev.defaultPrevented).toBe(false);
+      expect(currentDot()).toBe('Go to slide 1 of 5');
+    });
   });
 
   it('Shift+Space moves back', () => {
