@@ -28,7 +28,7 @@ const BUILTIN_PROVIDERS = new Set(['cribl_edge', 'cribl_leader', 'cribl_meta', '
 const LAKE_BUILTIN = /^(cribl_(logs|metrics)|default_(events|logs|metrics|spans))$/;
 const FLOWLOGS = /_flowlogs$/;
 
-type Obj = Record<string, unknown>;
+export type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null;
 const objs = (j: unknown, path: string): Obj[] => items(j, path).map((x) => {
   if (!isObj(x)) throw new ShapeError(path);
@@ -66,11 +66,19 @@ const isOwnDataset = (d: Obj): boolean =>
   && !d.managedBy
   && !(d.provider === 'cribl_lake' && LAKE_BUILTIN.test(String(d.id)));
 
-export async function readSearchConfig(c: ApiClient): Promise<SearchConfig> {
+/** The Search datasets list. Read once and shared, so the Lakehouse search can start early. */
+export const readDatasets = (c: ApiClient): Promise<Obj[]> => list(c, `${S}/search/datasets`);
+
+/** Lakehouse-engine dataset ids whose engine still exists, exactly as returned. */
+export const lakehouseIdsOf = (datasets: Obj[]): string[] =>
+  datasets.filter((d) => d.provider === 'lakehouse' && d.engine && !d.engineDeleted).map((d) => String(d.id));
+
+/** `datasets` is an already-started readDatasets(c); without it the datasets are read here. */
+export async function readSearchConfig(c: ApiClient, datasets?: Promise<Obj[]>): Promise<SearchConfig> {
   const [dash, saved, ds, nbs, engines, packs, lookups, lakeDs, lakehouses, count] = await Promise.allSettled([
     list(c, `${S}/search/dashboards`),
     list(c, `${S}/search/saved`),
-    list(c, `${S}/search/datasets`),
+    datasets ?? readDatasets(c),
     list(c, `${S}/search/notebooks`),
     list(c, `${S}/search/local_search/engines`),
     list(c, `${S}/packs`),
@@ -100,8 +108,7 @@ export async function readSearchConfig(c: ApiClient): Promise<SearchConfig> {
       }
       return { total, bySource };
     }),
-    lakehouseDatasetIds: stat(ds, (v) =>
-      v.filter((d) => d.provider === 'lakehouse' && d.engine && !d.engineDeleted).map((d) => String(d.id))),
+    lakehouseDatasetIds: stat(ds, lakehouseIdsOf),
     hasSecOcsf: stat(ds, (v) => v.some((d) => /^sec_ocsf_/.test(String(d.id)))),
     lakeDatasets: stat(lakeDs, (v) => v.filter((d) => !LAKE_BUILTIN.test(String(d.id))).length),
     lakehouses: stat(lakehouses, len),
