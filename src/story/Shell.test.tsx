@@ -164,6 +164,41 @@ describe('Shell', () => {
     }
   });
 
+  it('marks the leaving slide data-next="callout" only when the target is a callout, and clears it', () => {
+    const pass = captureObserversForOut();
+    const c = (id: 'packrat' | 'inquisitor'): SlideSpec => ({ id: `callout-${id}`, callout: { id, name: id, line: id } });
+    render(
+      <Shell
+        slides={[{ id: 'cover' }, c('packrat'), c('inquisitor'), { id: 'drumroll' }]}
+        renderSlide={(s, headingId) => <h2 id={headingId}>Slide {s.id}</h2>}
+      />,
+    );
+    const next = (id: string) => section(id).dataset.next;
+    const step = () => act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    });
+    step(); // cover → Pack Rat
+    expect(next('cover')).toBe('callout');
+    step(); // Pack Rat → Inquisitor
+    expect(next('callout-packrat')).toBe('callout');
+    step(); // Inquisitor → drumroll: not a callout
+    expect(section('callout-inquisitor').classList.contains('out')).toBe(true);
+    expect(next('callout-inquisitor')).toBeUndefined();
+    // Clears with .out once the slide has left, and on the slide it pages back to.
+    pass('cover', 0.02);
+    expect(next('cover')).toBeUndefined();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+    }); // drumroll → Inquisitor
+    expect(next('drumroll')).toBe('callout');
+    expect(next('callout-inquisitor')).toBeUndefined();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+    }); // Inquisitor → Pack Rat, which had the mark from leaving earlier: the target's mark clears
+    expect(next('callout-inquisitor')).toBe('callout');
+    expect(next('callout-packrat')).toBeUndefined();
+  });
+
   it('pause button toggles data-motion', () => {
     const { container } = show();
     const root = container.querySelector('[data-motion]')!;

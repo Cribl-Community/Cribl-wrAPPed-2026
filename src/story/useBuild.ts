@@ -29,7 +29,10 @@ export function useBuild(root: RefObject<HTMLElement | null>, slidesKey: unknown
         if (e.intersectionRatio >= BUILD_AT) {
           el.classList.add('in');
           el.classList.remove('arriving');
-        } else if (e.intersectionRatio < UNBUILD_BELOW) el.classList.remove('in', 'out');
+        } else if (e.intersectionRatio < UNBUILD_BELOW) {
+          el.classList.remove('in', 'out');
+          delete el.dataset.next;
+        }
         const i = els.indexOf(el);
         if (e.intersectionRatio > ACTIVE_ABOVE && i >= 0) onActiveRef.current(i);
       }

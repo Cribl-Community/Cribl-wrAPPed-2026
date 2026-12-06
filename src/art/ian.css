@@ -65,7 +65,7 @@
    animation and the exit a transition to the hidden pose. Builds, not loops: pause lets them run.
    - The exit starts when Shell pages away (`.out`, set as the move starts), and again covers a
      slide that simply loses `.in`.
-   - Ian's exit uses the fast-start `--ease-out`, not `--ease-exit`: the page scroll carries him off
+   - Ian's exit uses the fast-start `--ease-out` (except callout to callout, below), not `--ease-exit`: the page scroll carries him off
      screen in about 300 ms, so most of the fade and lift must land early (over 80% by 250 ms).
    - The entrance starts on `.arriving` (Shell marks the target as the move starts, with `.out` on
      the leaving slide), so the incoming Ian cross-fades with the outgoing one; other builds wait
@@ -84,6 +84,9 @@
     scale var(--dur-ian-exit) var(--ease-out),
     rotate var(--dur-ian-exit) var(--ease-out);
 }
+/* Callout to callout (ruling R35): the incoming Ian fades in from the click, so the outgoing one
+   leaves on the slow-start --ease-exit and the page scroll carries him off; the two cross-fade. */
+[data-motion]:not([data-motion="reduced"]) [data-slide].out[data-next="callout"] .ian { transition-timing-function: var(--ease-exit); }
 [data-slide]:is(.in, .arriving):not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
 @keyframes ian-in {
   from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.8; rotate: -6deg; }

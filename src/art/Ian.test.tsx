@@ -195,6 +195,25 @@ describe('Ian', () => {
     }
   });
 
+  it('callout to callout, the exit starts slow (--ease-exit): over 0.3 opacity at 240 ms, so the scroll carries him', () => {
+    const ian = readFileSync('src/art/ian.css', 'utf8');
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const rule = /\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]\.out\[data-next="callout"\] \.ian \{ transition-timing-function: var\((--[\w-]+)\); \}/.exec(ian);
+    expect(rule?.[1]).toBe('--ease-exit');
+    // It comes after the general exit rule (same specificity), so it wins.
+    expect(ian.indexOf(rule![0])).toBeGreaterThan(ian.indexOf(':is([data-slide]:not(.in):not(.arriving), [data-slide].out) .ian {'));
+    const [x1, y1, x2, y2] = /--ease-exit: cubic-bezier\(([^)]*)\)/.exec(motion)![1].split(',').map(Number);
+    const dur = Number(/--dur-ian-exit: (\d+)ms;/.exec(motion)?.[1]);
+    const bez = (a: number, b: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+    let [lo, hi] = [0, 1];
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (bez(x1, x2, mid) < 240 / dur) lo = mid;
+      else hi = mid;
+    }
+    expect(1 - bez(y1, y2, (lo + hi) / 2)).toBeGreaterThanOrEqual(0.3);
+  });
+
   it('no rectangle behind Ian: no background, no filters, nothing as big as the frame', () => {
     for (const c of ALL) {
       const { container, unmount } = render(<Ian costume={c} label="Ian" />);

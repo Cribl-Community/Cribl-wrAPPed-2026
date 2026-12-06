@@ -100,9 +100,14 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     els.forEach((x) => x.classList.remove('arriving'));
     if (leaving && leaving !== el) {
       leaving.classList.add('out');
+      // What comes next picks the leaving Ian's exit curve (ian.css): into a callout, the incoming
+      // Ian fades in from the click, so the outgoing one holds and the scroll carries him off.
+      if (el.dataset.slide?.startsWith('callout-')) leaving.dataset.next = 'callout';
+      else delete leaving.dataset.next;
       if (!el.classList.contains('in')) el.classList.add('arriving');
     }
     el.classList.remove('out');
+    delete el.dataset.next;
     activeRef.current = n;
     setActive(n);
     moving.current = true;
