@@ -53,4 +53,13 @@ describe('products', () => {
     expect(used(withStats({ lakeDatasets: ok(0), lakehouses: ok(0), lakehouseSearched: ok([], { days: 30 }) }), 'Lake')).toEqual(ok(false));
     expect(used(withStats({ lakeDatasets: ok(0) }), 'Lake').ok).toBe(false);
   });
+  it('short-window zeros are unknown, short-window use is known', () => {
+    const short = (n: number) => ok(n, { days: 3 });
+    const search = { searchGroup: ok(true), dashboards: ok(0) };
+    expect(used(withStats({ ...search, searchesRun: short(0) }), 'Search').ok).toBe(false);
+    expect(used(withStats({ ...search, searchesRun: short(5) }), 'Search')).toEqual(ok(true));
+    const lake = { lakeDatasets: ok(0), lakehouses: ok(0) };
+    expect(used(withStats({ ...lake, lakehouseSearched: ok([], { days: 3 }) }), 'Lake').ok).toBe(false);
+    expect(used(withStats({ ...lake, lakehouseSearched: ok(['d'], { days: 3 }) }), 'Lake')).toEqual(ok(true));
+  });
 });
