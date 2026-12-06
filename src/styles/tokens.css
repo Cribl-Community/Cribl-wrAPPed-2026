@@ -14,6 +14,9 @@
   --c-violet: #5955FF;
   --c-kumquat: #FF6600;
   --c-lime: #DDFF87;
+  /* Light tints of violet and kumquat, for highlight sheens and the violet text fallback */
+  --c-violet-soft: #B3B1FF;
+  --c-kumquat-soft: #FFB380;
 
   /* Soft teal tints for secondary text */
   --c-dragons-egg: #99EBEB;
@@ -35,4 +38,20 @@
 
   /* Brand gradient for bars and sheens */
   --grad-brand: linear-gradient(90deg, var(--c-cyan), var(--c-violet), var(--c-kumquat), var(--c-lime));
+  /* Default sheen for gradient display text (titles, big numbers); a slide may set --grad instead */
+  --grad-sheen: linear-gradient(100deg, var(--c-cyan), var(--c-violet), var(--c-cyan));
+
+  /*
+   * Highlight words in body lines: an edge and a mid stop, swept by the sheen. Every stop meets
+   * 4.5:1 on coal (contrast.test.ts). Violet is 3.86:1, so violet words use the solid fallback.
+   */
+  --hl-teal-edge: var(--c-cyan);
+  --hl-teal-mid: var(--c-teal);
+  --hl-violet: var(--c-violet-soft);
+  --hl-kumquat-edge: var(--c-kumquat-soft);
+  --hl-kumquat-mid: var(--c-kumquat);
+  --hl-cyan-edge: var(--c-cyan);
+  --hl-cyan-mid: var(--c-dragons-egg);
+  --hl-lime-edge: var(--c-lime);
+  --hl-lime-mid: var(--c-cyan);
 }

@@ -17,6 +17,8 @@
   --dur-number: 1500ms; /* odometer roll */
   --dur-block: 750ms;   /* a stat or block fading up (brief: 700–800 ms) */
   --dur-exit: 380ms;    /* any exit */
+  --dur-pop: 650ms;     /* the number pop, 1.14 → 0.97 → 1 (prototype value) */
+  --dur-scramble: 400ms; /* first scramble digit locks; each next one --stagger-digit later (prototype) */
 
   /* Staggers, each with its lead before the first item */
   --stagger-word: 55ms;
@@ -26,13 +28,140 @@
   --stagger-digit: 110ms;
   --lead-digit: 150ms;
 
+  /* Sheen loops (brief: 5–8 s linear, one full gradient pass) */
+  --sheen-word: 5s;     /* highlight words */
+  --sheen-number: 6s;   /* big numbers */
+  --sheen-title: 7.5s;  /* hero titles */
+
   /* The whole slide is settled by then */
   --build-budget: 2500ms;
 }
 
 /*
+ * Text and number primitives (Words, Chars, Odometer, Scramble). Builds are transitions keyed off
+ * `.in` on the slide; leaving the slide runs a separate, unstaggered exit (`--dur-exit`,
+ * `--ease-exit`), never a snap. Sheens are animations on `.loop` elements, kept apart from the
+ * build, so pause freezes the sheen and never a build.
+ */
+
+/* A clip the split part rises out of; the padding keeps descenders and the tilt from clipping. */
+.m-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.06em 0.04em 0.12em;
+  margin: -0.06em -0.04em -0.12em;
+}
+
+/* Body line: each word rises from 110%. */
+.m-word {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform var(--dur-exit) var(--ease-exit);
+}
+[data-slide].in .m-word {
+  transform: none;
+  transition: transform var(--dur-word) var(--ease-out) calc(var(--lead-word) + var(--i, 0) * var(--stagger-word));
+}
+
+/* Highlight words: their color, a sheen, and a glyph-shaped shadow (gradient fill is see-through,
+   so a text-shadow would show through it as black). */
+.m-hl {
+  font-weight: 700;
+  filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--c-coal) 85%, transparent));
+}
+.m-hl .m-ink {
+  background-image: linear-gradient(100deg, var(--hl-edge), var(--hl-mid), var(--hl-edge));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: m-sheen var(--sheen-word) linear infinite;
+}
+.m-hl-teal { --hl-edge: var(--hl-teal-edge); --hl-mid: var(--hl-teal-mid); }
+.m-hl-kumquat { --hl-edge: var(--hl-kumquat-edge); --hl-mid: var(--hl-kumquat-mid); }
+.m-hl-cyan { --hl-edge: var(--hl-cyan-edge); --hl-mid: var(--hl-cyan-mid); }
+.m-hl-lime { --hl-edge: var(--hl-lime-edge); --hl-mid: var(--hl-lime-mid); }
+/* Violet is under 4.5:1 on coal, so violet words are the solid fallback, with no sheen. */
+.m-hl-violet .m-ink {
+  background: none;
+  color: var(--hl-violet);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}
+@keyframes m-sheen { to { background-position: 200% 50%; } }
+
+/* Hero title: each letter tilts up from 115%; words never break inside. */
+.m-cword { display: inline-block; white-space: nowrap; }
+.m-ch {
+  display: inline-block;
+  transform: translateY(115%) rotate(8deg);
+  transform-origin: 0 100%;
+  transition: transform var(--dur-exit) var(--ease-exit);
+}
+[data-slide].in .m-ch {
+  transform: none;
+  transition: transform var(--dur-letter) var(--ease-letters) calc(var(--lead-letter) + var(--i, 0) * var(--stagger-letter));
+}
+
+/* One continuous gradient across separately moving letters and digits, anchored to the viewport. */
+.m-grad {
+  background-image: var(--grad, var(--grad-sheen));
+  background-size: 90vw 100%;
+  background-repeat: repeat-x;
+  background-attachment: fixed;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: m-sheen-fixed var(--sheen-title) linear infinite;
+}
+.m-num .m-grad { animation-duration: var(--sheen-number); }
+@keyframes m-sheen-fixed { to { background-position: 90vw 0; } }
+
+/* Numbers: one clipped column per digit, its strip moves to the value. */
+.m-num { display: inline-flex; align-items: flex-start; line-height: 1; font-variant-numeric: tabular-nums; }
+.m-col { display: inline-block; height: 1em; line-height: 1; overflow: hidden; }
+.m-odo-strip, .m-scr-strip { display: block; transform: translateY(0); }
+.m-odo-strip > span, .m-scr-strip > span { display: block; height: 1em; line-height: 1; }
+.m-odo-sep, .m-scr-sep { line-height: 1; white-space: pre; }
+
+/* Odometer: each digit rolls a full turn and on to its value, staggered. */
+.m-odo-strip { transition: transform var(--dur-exit) var(--ease-exit); }
+[data-slide].in .m-odo-strip {
+  transform: translateY(calc(-1em * (10 + var(--d))));
+  transition: transform var(--dur-number) var(--ease-out) calc(var(--lead-digit) + var(--i, 0) * var(--stagger-digit));
+}
+
+/* Scramble: each digit steps through its random glyphs and locks in, left to right. */
+.m-scr-strip { transition: transform var(--dur-exit) steps(var(--k)); }
+[data-slide].in .m-scr-strip {
+  transform: translateY(calc(-1em * var(--k)));
+  transition: transform calc(var(--dur-scramble) + var(--i, 0) * var(--stagger-digit)) steps(var(--k));
+}
+
+/* The single pop once the last digit lands. A build, not a loop: pause lets it finish. */
+[data-slide].in .m-odo {
+  animation: m-pop var(--dur-pop) var(--ease-pop) both;
+  animation-delay: calc(var(--lead-digit) + (var(--n, 1) - 1) * var(--stagger-digit) + var(--dur-number));
+}
+[data-slide].in .m-scr {
+  animation: m-pop var(--dur-pop) var(--ease-pop) both;
+  animation-delay: calc(var(--dur-scramble) + (var(--n, 1) - 1) * var(--stagger-digit));
+}
+@keyframes m-pop { 0% { scale: 1; } 40% { scale: 1.14; } 70% { scale: 0.97; } 100% { scale: 1; } }
+
+/* Reduced motion: every primitive shows its final state, with no transitions or pop. */
+[data-motion="reduced"] [data-slide] :is(.m-word, .m-ch) { transform: none; transition: none; }
+[data-motion="reduced"] [data-slide] .m-odo-strip { transform: translateY(calc(-1em * (10 + var(--d)))); transition: none; }
+[data-motion="reduced"] [data-slide] .m-scr-strip { transform: translateY(calc(-1em * var(--k))); transition: none; }
+[data-motion="reduced"] [data-slide] .m-num { animation: none; }
+
+/*
  * Idle loops (sheen, shader drift, Ian's idle, floating props) carry `.loop`. The pause control
  * freezes them; reduced motion never starts them. Builds are not loops: pause leaves them running.
+ * Kept last so they win over the loops' own `animation` shorthands above.
  */
 [data-motion="paused"] .loop { animation-play-state: paused; }
 [data-motion="reduced"] .loop { animation: none; }
