@@ -36,13 +36,13 @@ policies:
     actions: ['GET']
   - object: '/m/*/system/outputs/*'
     actions: ['GET']
-  - object: '/p/:pack/system/inputs'
+  - object: '/p/*/system/inputs'
     actions: ['GET']
   - object: '/m/:gid/p/:pack/system/inputs'
     actions: ['GET']
   - object: '/m/*/p/*/system/inputs/*'
     actions: ['GET']
-  - object: '/p/:pack/system/outputs'
+  - object: '/p/*/system/outputs'
     actions: ['GET']
   - object: '/m/:gid/p/:pack/system/outputs'
     actions: ['GET']

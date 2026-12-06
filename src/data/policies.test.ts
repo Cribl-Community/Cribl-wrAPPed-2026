@@ -119,10 +119,15 @@ describe('group-scoped reads need the unprefixed path too', () => {
     expect(covered(get('/packs'), 'GET', '/m/default/packs')).toBe(false);
   });
 
-  it('pack-scoped reads need /p/:pack/... unprefixed', () => {
+  // Live evidence (2026-12-06): the unprefixed `/p/:pack/system/inputs` did NOT grant (403 on every pack read), while
+  // `/p/*/system/inputs` did (200, as in the probe policy). `:name` is fine for the prefixed entries (`/m/:gid/...`), but
+  // the unprefixed pack entries must use `*`.
+  it('pack-scoped reads need /p/*/... unprefixed', () => {
     const path = '/m/default/p/pk1/system/inputs';
     expect(covered(get('/m/:gid/p/:pack/system/inputs'), 'GET', path)).toBe(false);
-    expect(covered(get('/m/:gid/p/:pack/system/inputs', '/p/:pack/system/inputs'), 'GET', path)).toBe(true);
+    expect(covered(get('/m/:gid/p/:pack/system/inputs', '/p/*/system/inputs'), 'GET', path)).toBe(true);
+    expect(covered(get('/m/:gid/p/:pack/system/inputs', '/p/*/system/inputs'), 'GET', '/m/default/p/ata/system/inputs')).toBe(true);
+    expect(pathMatches('/p/*/system/inputs', '/p/ata/system/inputs')).toBe(true);
   });
 
   it('search paths need only the prefixed entry', () => {
