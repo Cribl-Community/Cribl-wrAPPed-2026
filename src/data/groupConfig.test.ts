@@ -136,7 +136,7 @@ describe('readGroupConfig', () => {
     }
   });
 
-  it('inherited group copies skipped; same pack in two groups counts twice', async () => {
+  it('inherited packs not counted but their items are read; same pack in two groups counts twice', async () => {
     const r = { ...empty('default'), ...empty('fleet') };
     r['/m/default/packs'] = L([{ id: 'shared', source: 'file:shared.crbl' }, { id: 'copy', source: 'group:other' }]);
     r['/m/fleet/packs'] = L([{ id: 'shared', source: 'file:shared.crbl' }]);
@@ -144,10 +144,13 @@ describe('readGroupConfig', () => {
       r[`/m/${g}/p/shared/system/inputs`] = L([]);
       r[`/m/${g}/p/shared/system/outputs`] = L([]);
     }
-    const { client, paths } = fakeClient(r);
+    r['/m/default/p/copy/system/inputs'] = L([{ id: 'a', type: 'http', disabled: false }]);
+    r['/m/default/p/copy/system/outputs'] = L([{ id: 'o', type: 's3' }]);
+    const { client } = fakeClient(r);
     const c = await readGroupConfig(client, [stream, edge]);
+    expect(c.inputs?.get('default|http:copy.a')).toEqual({ disabled: false });
+    expect(c.outputs?.get('default|s3:copy.o')).toEqual({ disabled: false });
     expect(c.packs).toEqual({ ok: true, value: { total: 2, bySource: { dispensary: 0, file: 2, built: 0, preinstalled: 0 } } });
-    expect(paths.some((p) => p.includes('/p/copy/'))).toBe(false);
   });
 
   it('guard true only for enabled sensitive_data_scanner', async () => {

@@ -73,7 +73,7 @@ function startGroup(c: ApiClient, group: Group): GroupRead {
   const lookups = get(at('/system/lookups')).then((j) => items(j, at('/system/lookups')).length);
   const packItems = packs.then((list) =>
     Promise.all(
-      list.filter((p) => p.source !== 'inherited').map(async (pack): Promise<PackItems> => {
+      list.map(async (pack): Promise<PackItems> => {
         const pid = encodeURIComponent(pack.id);
         const [pi, po] = await Promise.all([
           get(at(`/p/${pid}/system/inputs`)).then((j) => ios(j, at(`/p/${pid}/system/inputs`))),
