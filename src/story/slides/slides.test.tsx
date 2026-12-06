@@ -70,6 +70,50 @@ describe('Cover', () => {
     expect(getByRole('heading', { level: 1 }).getAttribute('aria-label')).toBe('Your 2026');
     expect(allText(container)).not.toMatch(/workspace/);
   });
+
+  it('shows plain Ian with his label, beside the copy', () => {
+    const { container, getByRole } = render(<Cover story={story()} headingId="h" apiUrl="https://localhost:9000/api/v1" />);
+    const ian = getByRole('img', { name: 'Ian the goat, waving hello' });
+    expect(ian.getAttribute('data-costume')).toBe('plain');
+    // Ian is foreground art in his own zone, never inside the text column.
+    expect(container.querySelector('.s-inner')?.contains(ian)).toBe(false);
+    expect(container.querySelector('.s')?.classList.contains('s-ian')).toBe(true);
+  });
+
+  it('can wear a costume (the dev switch)', () => {
+    const { getByRole } = render(<Cover story={story()} headingId="h" apiUrl="https://localhost:9000/api/v1" costume="tokentamer" />);
+    expect(getByRole('img', { name: 'Ian the goat in his Token Tamer costume' }).getAttribute('data-costume')).toBe('tokentamer');
+  });
+});
+
+describe('Ian zone (ruling R30: art never overlaps text)', () => {
+  const slidesCss = readFileSync('src/story/slides/slides.css', 'utf8');
+  const ianCss = readFileSync('src/art/ian.css', 'utf8');
+  const rule = (css: string, sel: string) => {
+    const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|\\n)${esc} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+  };
+
+  it('the content pads clear of Ian: his column is the zone width plus its edge and gap', () => {
+    expect(rule(slidesCss, '.s.s-ian')).toMatch(/padding-right: calc\(var\(--ian-right\) \+ var\(--ian-w\) \+ var\(--ian-gap\)\);/);
+    const spot = rule(ianCss, '.ian-spot');
+    expect(spot).toMatch(/right: var\(--ian-right\);/);
+    expect(spot).toMatch(/width: var\(--ian-w\);/);
+  });
+
+  it('the zone is vw and vh with px caps, and Ian stays clear of the dots and the controls', () => {
+    expect(tokens('--ian-w')).toMatch(/^clamp\(\d+px, min\(\d+vw, \d+vh\), \d+px\)$/);
+    const [, minPx, vw, vh, maxPx] = /clamp\((\d+)px, min\((\d+)vw, (\d+)vh\), (\d+)px\)/.exec(tokens('--ian-w'))!.map(Number);
+    const right = Number(/(\d+)px/.exec(tokens('--ian-right'))?.[1]);
+    // The dots sit 20 px from the right edge and are 10 px wide (13 px when current).
+    expect(right).toBeGreaterThanOrEqual(48);
+    for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1080]]) {
+      const ianW = Math.min(maxPx, Math.max(minPx, Math.min((vw * w) / 100, (vh * h) / 100)));
+      // Ian is 4:5 and centered; his bottom stays above the controls (20 px + 40 px tall, plus air).
+      const bottomGap = (h - ianW * 1.25) / 2;
+      expect(bottomGap, `${w}×${h}`).toBeGreaterThan(100);
+    }
+  });
 });
 
 describe('Ingested', () => {

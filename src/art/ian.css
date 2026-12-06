@@ -1,0 +1,105 @@
+/*
+ * Ian the goat: paint, placement and motion. Colors from tokens.css; timings from motion.css.
+ * Motion follows motion.css: the final state is the default, hidden only under
+ * `[data-slide]:not(.in)` with motion on. Idle loops carry `.loop` (pause freezes them, reduced
+ * motion never starts them) and only run while Ian's slide is shown.
+ */
+
+/* ---- Paint: one class per token color; `ian-c-*` fills, `ian-s-*` strokes, `ian-ln` the outline ---- */
+.ian-c-fur { fill: var(--ian-fur); }
+.ian-c-shade { fill: var(--ian-shade); }
+.ian-c-line { fill: var(--ian-line); }
+.ian-c-horn { fill: var(--ian-horn); }
+.ian-c-horndark { fill: var(--ian-horn-dark); }
+.ian-c-teal { fill: var(--ian-teal); }
+.ian-c-muzzle { fill: var(--ian-muzzle); }
+.ian-c-blush { fill: var(--ian-blush); }
+.ian-c-glass { fill: var(--ian-glass); }
+.ian-c-kumquat { fill: var(--c-kumquat); }
+.ian-c-lime { fill: var(--c-lime); }
+.ian-c-violet { fill: var(--c-violet); }
+.ian-c-violetsoft { fill: var(--c-violet-soft); }
+.ian-c-cyan { fill: var(--c-cyan); }
+.ian-s-fur { stroke: var(--ian-fur); }
+.ian-s-shade { stroke: var(--ian-shade); }
+.ian-s-line { stroke: var(--ian-line); }
+.ian-s-horn { stroke: var(--ian-horn); }
+.ian-s-horndark { stroke: var(--ian-horn-dark); }
+.ian-s-teal { stroke: var(--ian-teal); }
+.ian-s-kumquat { stroke: var(--c-kumquat); }
+.ian-s-lime { stroke: var(--c-lime); }
+.ian-s-violet { stroke: var(--c-violet); }
+.ian-s-violetsoft { stroke: var(--c-violet-soft); }
+.ian-s-cyan { stroke: var(--c-cyan); }
+.ian-ln { stroke: var(--ian-line); stroke-linejoin: round; stroke-linecap: round; }
+.ian-glyph { font-family: var(--font-accent); font-weight: 800; paint-order: stroke; }
+
+/* ---- The image: no background, and overflow visible so a prop at the frame's edge isn't cut ---- */
+.ian { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---- Silhouette: every part of the bust in one violet fill (inner lines vanish); the glow follows
+   the shape (drop-shadow), never a box. The "?" marks keep their own color. ---- */
+.ian-mono .ian-bob [class*="ian-c-"] { fill: var(--ian-sil-fill); stroke: var(--ian-sil-fill); opacity: 1; }
+.ian-mono .ian-bob [class*="ian-s-"] { stroke: var(--ian-sil-fill); }
+.ian-mono {
+  filter:
+    drop-shadow(0 0 1.5px var(--ian-sil-edge))
+    drop-shadow(0 0 3px var(--ian-sil-edge))
+    drop-shadow(0 0 18px var(--ian-sil-glow));
+}
+
+/* ---- Placement: Ian's zone on a slide (the cover). The slide pads its content clear of it. ---- */
+.ian-spot {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  right: var(--ian-right);
+  top: 50%;
+  width: var(--ian-w);
+  margin-top: calc(var(--ian-w) * -0.625);
+}
+/* Desktop only: below the checked sizes there's no clear zone, so he steps aside. */
+@media (max-width: 820px), (max-height: 500px) { .ian-spot { display: none; } }
+
+/* ---- Entrance and exit (motion brief): two different moves, so the entrance is a keyframe
+   animation and the exit a transition to the hidden pose. Builds, not loops: pause lets them run. ---- */
+.ian { transform-origin: 50% 90%; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .ian {
+  opacity: 0;
+  translate: 0 var(--ian-exit-y);
+  scale: 0.92;
+  rotate: 3deg;
+  transition:
+    opacity var(--dur-ian-exit) var(--ease-exit),
+    translate var(--dur-ian-exit) var(--ease-exit),
+    scale var(--dur-ian-exit) var(--ease-exit),
+    rotate var(--dur-ian-exit) var(--ease-exit);
+}
+[data-slide].in .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) both; }
+@keyframes ian-in {
+  from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.8; rotate: -6deg; }
+  40% { opacity: 1; }
+  to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+[data-motion="reduced"] .ian { animation: none !important; transition: none !important; }
+
+/* ---- Idle loops: bob, wave, blink, floaters; the silhouette trembles instead of bobbing ---- */
+.ian-bob { animation: ian-bob var(--ian-bob) ease-in-out infinite; }
+.ian-arm { transform-box: view-box; transform-origin: 274px 382px; animation: ian-wave var(--ian-wave) ease-in-out infinite; }
+.ian-eyes { transform-box: fill-box; transform-origin: center; animation: ian-blink var(--ian-blink) linear infinite; }
+.ian-float { animation: ian-float var(--ian-float) ease-in-out var(--d, 0ms) infinite; }
+.ian-tremble { animation: ian-tremble var(--ian-tremble) linear infinite; }
+.ian-mono :is(.ian-bob, .ian-arm, .ian-eyes) { animation: none; }
+/* Loops run only while Ian's slide is shown (and outside a slide, where they're never hidden). */
+[data-slide]:not(.in) :is(.ian-bob, .ian-arm, .ian-eyes, .ian-float, .ian-tremble) { animation-play-state: paused; }
+@keyframes ian-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(-1 * var(--ian-bob-by)); } }
+@keyframes ian-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: calc(-1 * var(--ian-wave-by)); } }
+/* Shut for about 100 ms of the 4.6 s cycle (2%). */
+@keyframes ian-blink { 0%, 96.9%, 99.1%, 100% { scale: 1 1; } 98% { scale: 1 0.1; } }
+@keyframes ian-float { 0%, 100% { translate: 0 0; opacity: 0.75; } 50% { translate: 0 -10px; opacity: 1; } }
+@keyframes ian-tremble {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -1.5px 0.5px; }
+  50% { translate: 1.5px -0.5px; }
+  75% { translate: -1px -0.5px; }
+}

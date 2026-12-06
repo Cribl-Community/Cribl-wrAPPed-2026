@@ -77,6 +77,18 @@
   --bd-wave: 2.4s;         /* robot wave and antenna glow */
   --bd-type: 1.4s;         /* "typing" dots */
   --stagger-type: 180ms;
+  /* Ian (brief: "Per-element choreography", "Idle loops", "Exits and returns") */
+  --dur-ian-in: 900ms;     /* springs in from 40 px lower, 0.8 scale, -6 deg */
+  --ian-in-y: 40px;
+  --dur-ian-exit: 420ms;   /* lifts 30 px, scales to 0.92, tilts and fades */
+  --ian-exit-y: -30px;
+  --ian-bob: 3.2s;
+  --ian-bob-by: 8px;
+  --ian-wave: 2.4s;
+  --ian-wave-by: 7deg;
+  --ian-blink: 4.6s;       /* eyes shut for about 100 ms of it */
+  --ian-float: 2.6s;       /* floating props and "?" marks, staggered */
+  --ian-tremble: 120ms;    /* the drumroll silhouette's shake */
 }
 
 /*
