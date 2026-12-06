@@ -53,13 +53,13 @@ An implementer who reads `reference/prototype/data.ts` will copy it. Do not copy
 
 ## Decisions this plan makes (owner may override)
 
-- **Motion without GSAP: needs the owner's OK before Task 17.** The spec names GSAP (ScrollTrigger, SplitText, Observer) and Lenis. The approved prototype's feel comes from CSS animations plus IntersectionObserver, so this plan keeps that and skips GSAP and Lenis, which also removes the GSAP licensing release gate. All motion goes through `src/story/motion/`, so GSAP can be added there later. If the owner agrees, update the spec's Visual system and Architecture lines in the same commit as Task 17. If not, Task 17–18 use GSAP behind the same `motion/` helpers.
+- **Motion without GSAP: OK'd by the owner (2026-12-06).** The spec names GSAP (ScrollTrigger, SplitText, Observer) and Lenis. The approved prototype's feel comes from CSS animations plus IntersectionObserver, so this plan keeps that and skips GSAP and Lenis, which also removes the GSAP licensing release gate. All motion goes through `src/story/motion/`, so GSAP can be added there later. If the owner agrees, update the spec's Visual system and Architecture lines in the same commit as Task 17. If not, Task 17–18 use GSAP behind the same `motion/` helpers.
 - **Monitoring fallback for Top 5 only.** If the Lake activity search fails, Top 5 falls back to `POST /system/metrics/query` labeled "recently (last 24 hours)". Active source and destination counts stay unknown, because a 1-day window isn't "30 days".
 - **Whole-load deadline is 150 s; the refresh lock lasts 4 minutes.** The lock outlives the deadline plus the save, so a second visit doesn't start a duplicate refresh while the first is still saving. A read still running at the deadline is cancelled and fails as `deadline`.
 - **The refresh lock is best-effort.** The KV API has no conditional write (`PUT /kvstore/{key}` takes no version or `If-Match`), so two tabs can both refresh. The save step re-reads the cache and applies the publish rule to that fresh copy, so the worse of two concurrent results never replaces the better one.
-- **Nudge vs explore duplicates use an explicit map** (owner to confirm): UI Nerd ↔ Search, Data Hoarder ↔ Lake. Pack Rat and Bot Buddy never duplicate an explore item (Bot Buddy is about the assistant, not the Stream AI product).
+- **Nudge vs explore duplicates use an explicit map** (owner OK'd 2026-12-06, with the proposed nudge copy): UI Nerd ↔ Search, Data Hoarder ↔ Lake. Pack Rat and Bot Buddy never duplicate an explore item (Bot Buddy is about the assistant, not the Stream AI product).
 - **A workspace with no Stream or Edge config groups** hides the Stream-only stats (pipelines, routes, collectors, Stream packs, lookups, Data Hoarder, Guard) as unknown, not 0, so no Stream nudges or "0 pipelines" appear for a Search-only customer.
-- **Release gates stay release gates** (dark-only exception, automatic KV overwrite). The cache key is built in one place (`cache/record.ts`) so the spec's dated-snapshot fallback stays a small change.
+- **Release gates stay release gates** (owner, 2026-12-06: dark-only exception, automatic KV overwrite). The cache key is built in one place (`cache/record.ts`) so the spec's dated-snapshot fallback stays a small change.
 - `STATS_VERSION = 1` is a code constant, not the `package.json` version, which `npm run package` bumps.
 
 ## Review Focus
@@ -633,7 +633,7 @@ Tests are co-located as `*.test.ts(x)`. UI tests start with `// @vitest-environm
   | Data Hoarder | hoarder false | built | "Want a full-fidelity copy? Send a source straight to storage" | `https://docs.cribl.io/lake/` |
   | UI Nerd | dashboards === 0 and searchesRun ≥ 1 | search | "Turn a favorite search into a dashboard" | `https://docs.cribl.io/search/` |
 
-  The nudge copy is proposed; the owner may edit it. **Duplicates use an explicit map:** the UI Nerd nudge is dropped when the Search explore item shows, and the Data Hoarder nudge when the Lake explore item shows. Pack Rat and Bot Buddy are never dropped. A Search-only workspace gets no Pack Rat or Data Hoarder nudge, because those stats are unknown there (Task 6).
+  The nudge copy is approved by the owner (2026-12-06). **Duplicates use an explicit map:** the UI Nerd nudge is dropped when the Search explore item shows, and the Data Hoarder nudge when the Lake explore item shows. Pack Rat and Bot Buddy are never dropped. A Search-only workspace gets no Pack Rat or Data Hoarder nudge, because those stats are unknown there (Task 6).
 
   **Explore.** The spec's 7 rules, in this order: search, edge, lake, apps, guard, detect, streamai. Each needs every input `confirmed`.
   - Search: searchesRun === 0 and dashboards === 0.
@@ -887,7 +887,7 @@ Follow `docs/MOTION_BRIEF.md` for every timing; put its tokens in `src/story/mot
 
 ### Task 17: Paged navigation, builds, controls, focus
 
-**Before starting:** the owner has OK'd "Motion without GSAP" (see Decisions), or this task and Task 18 use GSAP behind the same interfaces.
+**Before starting:** the owner OK'd "Motion without GSAP" (2026-12-06).
 
 **Files:** Create `src/story/pager.ts` (+ test), `src/story/Shell.tsx`, `src/story/Controls.tsx`, `src/story/useBuild.ts`, `src/story/useMotionPrefs.ts`, `src/story/Shell.test.tsx`. If the owner OK'd no GSAP, modify the spec's Visual system and Architecture lines to match.
 
