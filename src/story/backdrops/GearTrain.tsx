@@ -54,13 +54,13 @@ const VIEW_BOX = [Math.min(...XS), Math.min(...YS), Math.max(...XS) - Math.min(.
 
 /**
  * What you built (motion brief): a train of four meshing gears in the lime outline style, low on
- * the right and running off the slide's edges. They pop in one at a time, then turn slowly while the
+ * the right and running off the slide's bottom edge, inside the art band (backdrops.css). They pop in one at a time, then turn slowly while the
  * slide is shown (speeds follow tooth counts; neighbours turn opposite ways). Illustrative, not data.
  */
 export default function GearTrain() {
   const id = `gf${useId().replace(/[^\w-]/g, '')}`;
   return (
-    <div className="backdrop backdrop-gears loop" aria-hidden="true">
+    <div className="backdrop backdrop-band backdrop-gears loop" aria-hidden="true">
       <svg className="bd-gears" viewBox={VIEW_BOX} preserveAspectRatio="xMaxYMax meet" focusable="false">
         <defs>
           <radialGradient id={id}>

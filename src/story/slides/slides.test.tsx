@@ -549,3 +549,77 @@ describe('stat icons', () => {
     expect(container.querySelectorAll('.s-stat .s-icon[aria-hidden="true"]')).toHaveLength(4);
   });
 });
+
+describe('art band (ruling R30: background art never sits behind text)', () => {
+  const slidesCss = readFileSync('src/story/slides/slides.css', 'utf8');
+  const bdCss = readFileSync('src/story/backdrops/backdrops.css', 'utf8');
+  /** The declarations of the rule whose selector is exactly `sel`. */
+  const rule = (css: string, sel: string) => {
+    const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|\\n)${esc} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+  };
+
+  it('the band is vh with px caps, so it cannot grow with aspect ratio', () => {
+    expect(tokens('--art-band')).toMatch(/^clamp\(\d+px, \d+(\.\d+)?vh, \d+px\)$/);
+  });
+
+  it('art slides pad their content clear of the band and the drift', () => {
+    expect(rule(slidesCss, '.s.s-art')).toMatch(/padding-bottom: calc\(var\(--art-band\) \+ var\(--bd-drift-by\)\);/);
+    for (const C of [Built, Search, Ai]) {
+      const { container, unmount } = render(<C story={story()} headingId="h" />);
+      expect(container.querySelector('.s')?.classList.contains('s-art')).toBe(true);
+      expect(container.querySelector('.backdrop')?.classList.contains('backdrop-band')).toBe(true);
+      unmount();
+    }
+  });
+
+  it('band art is the band tall, at the bottom, and clipped to its own box', () => {
+    const band = rule(bdCss, '.backdrop-band');
+    expect(band).toMatch(/top: auto;/);
+    expect(band).toMatch(/bottom: 0;/);
+    expect(band).toMatch(/height: var\(--art-band\);/);
+    expect(rule(bdCss, '.backdrop-band svg')).toMatch(/overflow: hidden;/);
+    // No band backdrop sets its own height or top, which would let it leave the band.
+    for (const sel of ['.backdrop-gears', '.backdrop-mag', '.backdrop-robot']) {
+      expect(rule(bdCss, sel), sel).not.toMatch(/(^|[;\s])(height|top|inset):/);
+    }
+    // The gears' SVG is 1.5 bands tall with half below the slide: its top is the band's top.
+    const gears = rule(bdCss, '.bd-gears');
+    expect(gears).toMatch(/bottom: calc\(-0\.5 \* var\(--art-band\)\);/);
+    expect(gears).toMatch(/height: calc\(1\.5 \* var\(--art-band\)\);/);
+  });
+
+  it('the magnifier fits the band by width: meet, and wider than any checked desktop band', () => {
+    const { container } = render(<Search story={story()} headingId="h" />);
+    const svg = container.querySelector('.bd-mag');
+    expect(svg?.getAttribute('preserveAspectRatio')).toMatch(/meet$/);
+    const [, , w, h] = (svg?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+    // Band aspect at 1280×720, 1440×900 and 1920×1080 (18vh) is under 13 : 1.
+    for (const [vw, vh] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+      expect(w / h, `${vw}×${vh}`).toBeGreaterThan(vw / Math.min(200, Math.max(88, 0.18 * vh)));
+    }
+  });
+
+  it('the magnifier zoom has one source: the lens transform and the keyframes read the same value', () => {
+    const { container } = render(<Search story={story()} headingId="h" />);
+    const zoom = (container.querySelector('.bd-mag') as SVGElement | null)?.style.getPropertyValue('--mag-zoom');
+    expect(zoom).toBeTruthy();
+    expect(container.querySelector('.bd-mag [transform*="scale"]')?.getAttribute('transform')).toContain(`scale(${zoom})`);
+    expect(bdCss).not.toMatch(/1\.6/);
+    expect(bdCss).toMatch(/@keyframes bd-mag-x-counter \{[^@]*var\(--mag-zoom\)/);
+  });
+});
+
+describe('Products line', () => {
+  it('highlights only N, even at 8 of 8', () => {
+    const all = story({ detect: ok(true) });
+    const { container } = render(<Products story={all} headingId="h" />);
+    expect(allText(container)).toContain('8 of 8 Cribl products are working for you');
+    expect([...container.querySelectorAll('.s-products-n .m-hl')].map((n) => n.textContent)).toEqual(['8']);
+  });
+
+  it('has no inner scroller to overflow', () => {
+    const { container } = render(<Products story={story()} headingId="h" />);
+    expect(container.querySelector('.s-scroll')).toBeNull();
+  });
+});

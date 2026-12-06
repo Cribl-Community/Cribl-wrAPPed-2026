@@ -1,13 +1,18 @@
 import { useId } from 'react';
+import type { CSSProperties } from 'react';
 import './backdrops.css';
 
-const VW = 1000;
-const VH = 320;
+/** The view box: a wide strip (13.3 : 1), so `meet` fits it to the band by width (backdrops.css). */
+const MAG_VIEW = { x: 0, y: 140, w: 2400, h: 180 };
 /** The lens: its resting centre, radius and zoom. */
 const CX = 160;
 const CY = 232;
 const R = 58;
-const ZOOM = 1.6;
+const MAG_ZOOM = 1.6;
+/** The glide: from CX + X0 to CX + X1 and back (16 s), with a ±BOB bob. */
+const X0 = 100;
+const X1 = MAG_VIEW.w - 2 * CX;
+const BOB = 22;
 
 /** Small seeded random, so the pattern is the same on every render. */
 function seeded(seed: number) {
@@ -22,7 +27,7 @@ const ROWS = (() => {
   for (let r = 0; r < 4; r++) {
     let x = rnd() * 30;
     const y = 172 + r * 40;
-    while (x < VW) {
+    while (x < MAG_VIEW.w) {
       const w = 18 + rnd() * 80;
       out.push({ x, y, w, hit: rnd() < 0.09 });
       x += w + 12 + rnd() * 10;
@@ -46,20 +51,28 @@ function Lines({ zoomed }: { zoomed: boolean }) {
 
 /**
  * Search & Lake (motion brief): a cyan magnifying glass gliding slowly back and forth over faint log
- * lines (16 s across and back, gentle bob). Inside the lens the lines are 1.6× bigger and brighter,
- * and a few hidden ones light up in kumquat ("found it"). Illustrative, not data.
+ * lines (16 s across and back, gentle bob), inside the art band. Inside the lens the lines are
+ * bigger and brighter, and a few hidden ones light up in kumquat ("found it"). Illustrative.
  *
  * The motion is CSS only, so pause and reduced motion stop it like any `.loop`. The glass and its
- * clip move by d (nested x and y groups); inside the clip, the zoomed copy moves by −ZOOM·d, so on
- * screen it moves by (1 − ZOOM)·d: exactly a zoom centred on the moving lens.
+ * clip move by d (nested x and y groups); inside the clip, the zoomed copy moves by −zoom·d, so on
+ * screen it moves by (1 − zoom)·d: exactly a zoom centred on the moving lens. The glide range and
+ * the zoom reach the keyframes as custom properties set here, so they have one source.
  */
 export default function Magnifier() {
   const id = useId().replace(/[^\w-]/g, '');
   const lens = `ml${id}`;
   const glass = `mg${id}`;
+  const vars = { '--mag-x0': `${X0}px`, '--mag-x1': `${X1}px`, '--mag-bob': `${BOB}px`, '--mag-zoom': MAG_ZOOM } as CSSProperties;
   return (
-    <div className="backdrop backdrop-mag loop" aria-hidden="true">
-      <svg className="bd-mag" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" focusable="false">
+    <div className="backdrop backdrop-band backdrop-mag loop" aria-hidden="true">
+      <svg
+        className="bd-mag"
+        viewBox={`${MAG_VIEW.x} ${MAG_VIEW.y} ${MAG_VIEW.w} ${MAG_VIEW.h}`}
+        preserveAspectRatio="xMidYMax meet"
+        focusable="false"
+        style={vars}
+      >
         <defs>
           <clipPath id={lens}>
             <circle cx={CX} cy={CY} r={R - 4} />
@@ -76,7 +89,7 @@ export default function Magnifier() {
               <circle cx={CX} cy={CY} r={R} className="bd-mag-shade" />
               <g className="bd-mag-x bd-mag-counter loop">
                 <g className="bd-mag-y bd-mag-counter loop">
-                  <g transform={`translate(${CX} ${CY}) scale(${ZOOM}) translate(${-CX} ${-CY})`}><Lines zoomed /></g>
+                  <g transform={`translate(${CX} ${CY}) scale(${MAG_ZOOM}) translate(${-CX} ${-CY})`}><Lines zoomed /></g>
                 </g>
               </g>
               <circle cx={CX} cy={CY} r={R} fill={`url(#${glass})`} />
@@ -89,14 +102,14 @@ export default function Magnifier() {
   );
 }
 
-/** The ring, handle and glint, at the resting centre. */
+/** The ring, handle and glint, at the resting centre. The handle is short, so it stays in the box. */
 function Glass() {
   const hx = CX + R * Math.cos(Math.PI / 4);
   const hy = CY + R * Math.sin(Math.PI / 4);
   return (
     <g className="bd-mag-glass">
-      <line x1={hx + 5} y1={hy + 5} x2={hx + 66} y2={hy + 66} className="bd-mag-handle bd-mag-glow" />
-      <line x1={hx + 5} y1={hy + 5} x2={hx + 66} y2={hy + 66} className="bd-mag-handle" />
+      <line x1={hx + 5} y1={hy + 5} x2={hx + 40} y2={hy + 40} className="bd-mag-handle bd-mag-glow" />
+      <line x1={hx + 5} y1={hy + 5} x2={hx + 40} y2={hy + 40} className="bd-mag-handle" />
       <circle cx={CX} cy={CY} r={R} className="bd-mag-ring bd-mag-glow" />
       <circle cx={CX} cy={CY} r={R} className="bd-mag-ring" />
       <path

@@ -36,6 +36,13 @@
   --text-dim: rgba(236, 251, 251, 0.45);
   --track: rgba(236, 251, 251, 0.12);
 
+  /*
+   * The art band (ruling R30): background art on Built, Search & Lake and AI lives only in the
+   * bottom band of the slide, and their content is padded clear of it. vh with px caps, so it never
+   * grows with aspect ratio.
+   */
+  --art-band: clamp(88px, 18vh, 200px);
+
   /* Type */
   --font-display: 'Wix Madefor Display', system-ui, sans-serif; /* big numbers and titles, 700–800 */
   --font-text: 'Wix Madefor Text', system-ui, sans-serif;       /* body and buttons, 400 / 600 */

@@ -4,8 +4,8 @@ export type HighlightColor = 'teal' | 'violet' | 'kumquat' | 'cyan' | 'lime';
 
 interface WordsProps {
   text: string;
-  /** Words to color, matched ignoring case and punctuation. */
-  hl?: { w: string; c: HighlightColor }[];
+  /** Words to color, matched ignoring case and punctuation; `at` limits one to that word index. */
+  hl?: { w: string; c: HighlightColor; at?: number }[];
 }
 
 /** Lowercase, no punctuation, and no sentence period ("it." is "it"; "2.5" keeps its point). */
@@ -21,7 +21,7 @@ export default function Words({ text, hl = [] }: WordsProps) {
   return (
     <span className="m-words" role="img" aria-label={text}>
       {words.map((w, i) => {
-        const h = hl.find((x) => norm(x.w) === norm(w));
+        const h = hl.find((x) => (x.at === undefined || x.at === i) && norm(x.w) === norm(w));
         return (
           <span key={i} aria-hidden="true">
             <span className="m-mask">

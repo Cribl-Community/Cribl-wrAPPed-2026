@@ -49,7 +49,7 @@ export default function Built({ story, headingId }: SlideProps) {
   ];
   const shown: StatItem[] = all.flatMap(({ stat, ...x }) => (stat.ok ? [{ ...x, value: stat.value }] : []));
   return (
-    <div className="s s-built">
+    <div className="s s-built s-art">
       <GearTrain />
       <div className="s-inner s-inner-wide s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>What you built</h2>

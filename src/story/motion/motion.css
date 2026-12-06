@@ -61,6 +61,8 @@
   --dur-hoof: 550ms;
   --stagger-hoof: 170ms;
   --dur-backdrop-exit: 300ms; /* un-builds with the rest of the slide */
+  /* A glyph-shaped dark shadow for see-through gradient text (highlight words, stat numbers). */
+  --glyph-shadow: drop-shadow(0 2px 8px color-mix(in srgb, var(--c-coal) 85%, transparent));
   /* Illustrative backdrops (prototype values, owner-approved): gears, magnifier, robot */
   --dur-gear-in: 900ms;    /* a gear pops in */
   --stagger-gear: 140ms;
@@ -110,7 +112,7 @@
    so a text-shadow would show through it as black). */
 .m-hl {
   font-weight: 700;
-  filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--c-coal) 85%, transparent));
+  filter: var(--glyph-shadow);
 }
 .m-hl .m-ink {
   background-image: linear-gradient(100deg, var(--hl-edge), var(--hl-mid), var(--hl-edge));

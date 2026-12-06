@@ -5,6 +5,8 @@ import { callouts } from '../../rules/callouts';
 import { computeArchetype } from '../../rules/archetype';
 import { products } from '../../rules/products';
 import { mockStats } from './mockStats';
+import { nudges } from '../../rules/nudges';
+import { explore } from '../../rules/explore';
 
 const MARKER = '__WRAPPED_DEV_MOCK__';
 const markerCount = (kind: Parameters<typeof mockStats>[0]): number =>
@@ -31,7 +33,15 @@ describe('mockStats', () => {
     expect(computeArchetype(mockStats('titan')).rung.id).toBe('titan');
   });
   it('every mock carries the dev marker on exactly one failed stat', () => {
-    for (const k of ['full', 'sparse', 'failed', 'titan'] as const) expect(markerCount(k)).toBe(1);
+    for (const k of ['full', 'sparse', 'failed', 'titan', 'nudges'] as const) expect(markerCount(k)).toBe(1);
+  });
+  it('nudges mock shows every nudge the spec defines, on its slide', () => {
+    const s = mockStats('nudges');
+    const shown = nudges(s, explore(s));
+    expect(shown.map((n) => [n.id, n.slide]).sort()).toEqual(
+      [['botbuddy', 'products'], ['hoarder', 'built'], ['packrat', 'built'], ['uinerd', 'search']],
+    );
+    expect(visibleStatSlides(s)).toEqual(expect.arrayContaining(['built', 'search', 'products']));
   });
   it('the marker stat in full and titan costs nothing visible', () => {
     for (const kind of ['full', 'titan'] as const) {

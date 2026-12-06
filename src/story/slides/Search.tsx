@@ -28,7 +28,7 @@ export default function Search({ story, headingId }: SlideProps) {
   ];
   const shown: StatItem[] = all.flatMap(({ stat, ...x }) => (stat.ok ? [{ ...x, value: stat.value }] : []));
   return (
-    <div className="s s-search">
+    <div className="s s-search s-art">
       <Magnifier />
       <div className="s-inner s-inner-wide s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>Search &amp; Lake</h2>

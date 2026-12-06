@@ -3,7 +3,7 @@ import { DAY, YEAR_START } from '../../config';
 import { fail, ok, STAT_KEYS } from '../types';
 import type { PackSource, WrappedStats } from '../types';
 
-export type MockKind = 'full' | 'sparse' | 'failed' | 'titan';
+export type MockKind = 'full' | 'sparse' | 'failed' | 'titan' | 'nudges';
 
 /** The dev marker: the reason of one failed stat in every mock. */
 const MARKER = '__WRAPPED_DEV_MOCK__';
@@ -138,11 +138,29 @@ function titan(): WrappedStats {
   };
 }
 
+/**
+ * Every nudge the spec defines (`?mock=nudges`): the full workspace with no packs, no source sent
+ * straight to storage, no dashboards (with searches), and AI on with no conversations. Pack Rat and
+ * Data Hoarder show on What you built, UI Nerd on Search & Lake, Bot Buddy on Products. Inherits the
+ * lakehouses marker from full().
+ */
+function nudgesMock(): WrappedStats {
+  const s = full();
+  return {
+    ...s,
+    packs: ok({ total: 0, bySource: bySource(0, 0, 0, 0) }),
+    hoarder: ok(false),
+    dashboards: ok(0),
+    aiUse: ok({ conversations: 0, requests: 0, tokens: 0, assistants: [] }, THIRTY),
+  };
+}
+
 export function mockStats(kind: MockKind): WrappedStats {
   switch (kind) {
     case 'full': return full();
     case 'sparse': return sparse();
     case 'titan': return titan();
+    case 'nudges': return nudgesMock();
     case 'failed': return { ...allFailed('error'), commits: fail(MARKER) };
   }
 }

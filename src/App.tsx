@@ -44,7 +44,7 @@ function nextView(prev: View, s: BootState): View {
   return view;
 }
 
-const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan'] as const;
+const MOCK_KINDS = ['full', 'sparse', 'failed', 'titan', 'nudges'] as const;
 
 // Placeholder titles until the remaining slides land (Tasks 22+).
 const STAT_TITLES: Record<string, string> = {
@@ -84,7 +84,7 @@ export default function App({ deps }: { deps?: BootDeps }) {
 
   useEffect(() => {
     let live = true;
-    // Dev only: ?mock=full|sparse|failed|titan skips boot. Vite drops this branch from production builds.
+    // Dev only: ?mock=full|sparse|failed|titan|nudges skips boot. Vite drops this branch from production builds.
     if (import.meta.env.DEV && new URLSearchParams(location.search).has('mock')) {
       const asked = new URLSearchParams(location.search).get('mock');
       const kind = MOCK_KINDS.find((k) => k === asked) ?? 'full';

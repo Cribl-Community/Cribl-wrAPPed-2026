@@ -17,12 +17,12 @@ function Body(p: { className: string }) {
 
 /**
  * AI assistant (motion brief): a friendly outline robot (lime, teal antenna) low on the right with a
- * chat bubble. It pops up; while the slide is shown it bobs, blinks, waves, and three dots "type" in
+ * chat bubble, inside the art band (backdrops.css). It pops up; while the slide is shown it bobs, blinks, waves, and three dots "type" in
  * the bubble. Illustrative, not data. Uses `meet`, so circles stay round.
  */
 export default function Robot() {
   return (
-    <div className="backdrop backdrop-robot loop" aria-hidden="true">
+    <div className="backdrop backdrop-band backdrop-robot loop" aria-hidden="true">
       <svg className="bd-robot" viewBox="0 0 520 360" preserveAspectRatio="xMaxYMax meet" focusable="false">
         <g className="bd-robot-bubble">
           <rect x="318" y="34" width="150" height="70" rx="26" className="bd-robot-balloon" />

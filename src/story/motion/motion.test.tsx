@@ -213,7 +213,8 @@ describe('motion.css', () => {
 
   it('highlight words get a glyph-shaped drop-shadow, never text-shadow', () => {
     expect(rules).not.toMatch(/text-shadow/);
-    expect(body).toMatch(/\.m-hl[^{]*\{[^}]*filter:\s*drop-shadow\(/);
+    expect(body).toMatch(/\.m-hl[^{]*\{[^}]*filter:\s*var\(--glyph-shadow\)/);
+    expect(css).toMatch(/--glyph-shadow:\s*drop-shadow\(/);
   });
 
   it('timings outside :root come only from tokens', () => {

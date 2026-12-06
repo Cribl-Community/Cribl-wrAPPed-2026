@@ -138,20 +138,21 @@
  * Illustrative backdrops (gears, magnifier, robot): the prototype's owner-approved look. They build
  * in under `.in` like the rest; their idle motion is `.loop` (pause freezes it, reduced motion never
  * starts it) and is held paused while the slide is away, so it resumes rather than jumping back.
+ *
+ * Layout invariant (ruling R30: background art never sits behind text). These three live only in
+ * the art band: the bottom `--art-band` of the slide (tokens.css; px-capped vh, so it never grows
+ * with aspect ratio), plus the drift. Each SVG clips to its own box (`overflow: hidden`), so no
+ * stroke, glow or bob can leave the band. The slides that carry them (`.s-art`, slides.css) pad
+ * their content clear of the band and the drift. Tested in slides.test.tsx ("art band").
  */
+.backdrop-band { top: auto; bottom: 0; height: var(--art-band); }
+.backdrop-band svg { overflow: hidden; }
 .backdrop-gears, .backdrop-robot { -webkit-mask-image: none; mask-image: none; }
 
-/*
- * Text budget (R21: glow ≤ 0.03; a backdrop adds about colour L × alpha). Built's numbers use
- * --grad-lime-text, whose weakest stop (teal, L 0.475) keeps 3:1 up to L 0.125, so 0.095 above the
- * glow; labels (mist / sea smoke at 4.5:1) keep 0.12+. Gears at 0.45: the fill rim is lime 0.886 ×
- * 0.2 × 0.45 ≈ 0.080 and the glow 0.886 × 0.14 × 0.45 ≈ 0.056, both inside it. Only the 2.5 px
- * outline itself is brighter; where it crosses text, labels have their dark text-shadow and the
- * numbers a glyph-shaped drop-shadow (slides.css), as the motion brief prescribes.
- */
-/* What you built: four meshing gears, low on the right, running off the slide's edges. */
-.backdrop-gears { inset: 0; height: auto; right: 0; opacity: 0.45; }
-.bd-gears { position: absolute; bottom: -26%; right: 1%; height: 60%; width: 44%; overflow: visible; color: var(--c-lime); }
+/* What you built: four meshing gears, low on the right, running off the slide's bottom edge. The
+   SVG is 1.5 bands tall with its lower half below the slide, so its top is the band's top. */
+.backdrop-gears { left: 0; right: 0; opacity: 0.55; }
+.bd-gears { position: absolute; right: 1%; bottom: calc(-0.5 * var(--art-band)); height: calc(1.5 * var(--art-band)); width: 60%; color: var(--c-lime); }
 .bd-gear-stop { stop-color: var(--c-lime); }
 .bd-gear-body, .bd-gear-glow { fill-rule: evenodd; stroke: currentColor; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bd-gear-body { stroke-width: 2.5px; }
@@ -173,16 +174,11 @@
 }
 [data-slide].in .bd-gear { animation-play-state: running; }
 @keyframes bd-spin { to { rotate: 360deg; } }
-@media (max-width: 820px) { .bd-gears { width: 90%; height: 40%; bottom: -12%; } }
 
-/*
- * Search & Lake: a magnifying glass gliding over faint log lines.
- * Text budget: the log lines (snow × 0.1 × 0.6 ≈ 0.06) and the lens stay in the bottom ~24% of the
- * slide (rows at y 172–292 and the lens at most y 152–312 of 320, in a band 46% tall). Sub-labels
- * (sea smoke, 0.12 headroom) may sit over the faint lines; the violet numbers (#7471FF keeps 3:1
- * only to L 0.042, 0.012 above the glow) must stay above the band: a live-check target.
- */
-.backdrop-mag { height: 46%; bottom: 0; right: 0; }
+/* Search & Lake: a magnifying glass gliding over faint log lines, the full width of the band. The
+   view box is wider (13.3 : 1) than the band at the checked desktop sizes, so `meet` fits it by
+   width and it never overflows the band's height. */
+.backdrop-mag { left: 0; right: 0; }
 .bd-mag { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .bd-mag {
   opacity: 0;
@@ -202,24 +198,29 @@
 .bd-mag-ring.bd-mag-glow { stroke-opacity: 0.16; stroke-width: 18px; }
 .bd-mag-glint { stroke: var(--c-snow); stroke-opacity: 0.45; stroke-width: 4px; }
 .bd-mag-glow { filter: blur(8px); }
-/* The glass moves by d; the zoomed copy inside the lens by −1.6·d (Magnifier.tsx). Same timing, so they stay locked. */
+/*
+ * The glass moves by d; the zoomed copy inside the lens by −zoom·d (Magnifier.tsx). The glide
+ * range and the zoom come from one place: the custom properties Magnifier sets on its SVG.
+ */
 .bd-mag-x { animation: bd-mag-x var(--bd-glide) ease-in-out infinite alternate; animation-play-state: paused; }
 .bd-mag-y { animation: bd-mag-y var(--bd-glide-bob) ease-in-out infinite alternate; animation-play-state: paused; }
 .bd-mag-x.bd-mag-counter { animation-name: bd-mag-x-counter; }
 .bd-mag-y.bd-mag-counter { animation-name: bd-mag-y-counter; }
 [data-slide].in :is(.bd-mag-x, .bd-mag-y) { animation-play-state: running; }
-@keyframes bd-mag-x { from { translate: 100px 0; } to { translate: 680px 0; } }
-@keyframes bd-mag-y { from { translate: 0 -22px; } to { translate: 0 22px; } }
-@keyframes bd-mag-x-counter { from { translate: -160px 0; } to { translate: -1088px 0; } }
-@keyframes bd-mag-y-counter { from { translate: 0 35.2px; } to { translate: 0 -35.2px; } }
+@keyframes bd-mag-x { from { translate: var(--mag-x0) 0; } to { translate: var(--mag-x1) 0; } }
+@keyframes bd-mag-y { from { translate: 0 calc(-1 * var(--mag-bob)); } to { translate: 0 var(--mag-bob); } }
+@keyframes bd-mag-x-counter {
+  from { translate: calc(-1 * var(--mag-zoom) * var(--mag-x0)) 0; }
+  to { translate: calc(-1 * var(--mag-zoom) * var(--mag-x1)) 0; }
+}
+@keyframes bd-mag-y-counter {
+  from { translate: 0 calc(var(--mag-zoom) * var(--mag-bob)); }
+  to { translate: 0 calc(-1 * var(--mag-zoom) * var(--mag-bob)); }
+}
 
-/*
- * AI assistant: a friendly outline robot low on the right, with a chat bubble.
- * Text budget: its glow is lime 0.886 × 0.16 × 0.6 ≈ 0.085, inside the lime numbers' 0.095; the
- * robot sits in the right 46%, clear of the left-aligned hero, lede and two stats on desktop.
- */
-.backdrop-robot { inset: auto 0 0 auto; width: 46%; height: 62%; opacity: 0.6; }
-.bd-robot { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* AI assistant: a friendly outline robot low on the right, with a chat bubble. */
+.backdrop-robot { left: auto; right: 0; width: 46%; opacity: 0.6; }
+.bd-robot { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bd-robot-line { fill: none; stroke: var(--c-lime); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
 .bd-robot-glow { stroke-width: 18px; opacity: 0.16; filter: blur(8px); }
 .bd-robot-accent { stroke: var(--c-teal); }
@@ -252,7 +253,6 @@
 @keyframes bd-robot-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: -12deg; } }
 @keyframes bd-robot-tip { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 @keyframes bd-robot-type { 0%, 60%, 100% { opacity: 0.25; translate: 0 0; } 30% { opacity: 1; translate: 0 -6px; } }
-@media (max-width: 820px) { .backdrop-robot { width: 80%; height: 36%; } }
 
 /* Reduced motion: finished and still. Their loops are already stopped by `.loop` in motion.css. */
 [data-motion="reduced"] :is(.bd-gear-in, .bd-mag, .bd-robot-bot, .bd-robot-bubble) { transition: none !important; }

@@ -12,8 +12,9 @@ import './slides.css';
 /**
  * Slide 8: the AI assistant (its own slide, owner 2026-12-05). Conversations extra-large, then
  * "…and the assistant did 945K tokens of work for you", then Requests and Assistants used (named in
- * the sub-label), over the window. A friendly outline robot waves behind. The story hides this
- * slide at 0 conversations; a failed read shows only the heading.
+ * the sub-label), over the window. A friendly outline robot waves behind, in the art band. The
+ * story shows this slide only for a successful read with conversations (availability.ts); the
+ * `a` guard below is for the type, not a state the story reaches.
  */
 export default function Ai({ story, headingId }: SlideProps) {
   const { aiUse } = story.stats;
@@ -29,7 +30,7 @@ export default function Ai({ story, headingId }: SlideProps) {
     ]
     : [];
   return (
-    <div className="s s-ai">
+    <div className="s s-ai s-art">
       {a ? <Robot /> : null}
       <div className="s-inner s-scroll">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>

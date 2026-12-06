@@ -18,7 +18,7 @@ export default function Products({ story, headingId }: SlideProps) {
   const n = known.filter((p) => p.used).length;
   return (
     <div className="s s-products">
-      <div className="s-inner s-inner-wide s-scroll">
+      <div className="s-inner s-inner-wide">
         <h2 id={headingId} className="eyebrow s-rise" style={at(0)}>Products in use</h2>
         <ul className="logos">
           {ordered.map((p, i) => {
@@ -36,7 +36,7 @@ export default function Products({ story, headingId }: SlideProps) {
         </ul>
         {known.length > 0 ? (
           <p className="lede s-products-n s-step" style={at(2)}>
-            <Words text={`${n} of ${all.length} Cribl products are working for you.`} hl={[{ w: String(n), c: 'teal' }]} />
+            <Words text={`${n} of ${all.length} Cribl products are working for you.`} hl={[{ w: String(n), c: 'teal', at: 0 }]} />
           </p>
         ) : null}
         <Nudges nudges={story.nudges} slide="products" step={3} />
