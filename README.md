@@ -112,7 +112,7 @@ If a read is denied or fails, the app hides that stat instead of showing zero, a
 | GET | `/api/v1/ai/settings/disabled` | Checks whether Cribl AI is turned on |
 | POST | `/api/v1/system/metrics/query` | Reads recent metrics. Read-only: the body is a query, nothing is written |
 
-In `policies.yml`, each group path is declared in several forms: the unprefixed path (for example `/system/inputs`, `/pipelines`, `/packs`, `/p/*/system/inputs`), the `/m/:gid/...` collection and the `/m/*/.../*` items. Live checks on Cribl Cloud showed that a group-scoped list comes back denied or empty unless these forms, collection and item paths both, are declared. All of them are read-only (`GET`).
+In `policies.yml`, each group path is declared in several forms: the unprefixed path (for example `/system/inputs`, `/pipelines`, `/packs`, `/p/*/system/inputs`), the `/m/:gid/...` collection and the `/m/*/.../*` items. In live checks on Cribl Cloud, a group-scoped read returned 403 unless its unprefixed form was also declared, and a collection returned an empty list unless its item paths were declared. All of them are read-only (`GET`).
 
 Search jobs are read-only, but the grant on the search endpoints cannot be limited to this app's own queries. Share the app only with people who may run Searches.
 
