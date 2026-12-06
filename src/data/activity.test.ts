@@ -71,8 +71,13 @@ describe('activity rules', () => {
   });
 
   it('AI sources by type', () => {
-    expect(aiSourcesFrom(['openai:x', 'file:y', 'bedrock_s3:z', 'openai:w', 'anthropic_compliance:q']))
-      .toEqual(['openai', 'bedrock_s3', 'anthropic_compliance']);
+    expect(aiSourcesFrom(['openai:x', 'file:y', 'bedrock_s3:z', 'openai:w', 'openai:x']))
+      .toEqual(['openai:x', 'bedrock_s3:z', 'openai:w']);
+  });
+
+  it('mergeActivity reads output rows with kind output', () => {
+    expect(mergeActivity([{ output: 'cribl_http:o', worker_group: 'g', bytes: 2 }], 'output'))
+      .toEqual([{ name: 'cribl_http:o', group: 'g', bytes: 2 }]);
   });
 });
 

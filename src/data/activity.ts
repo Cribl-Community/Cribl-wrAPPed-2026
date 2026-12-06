@@ -16,7 +16,7 @@ const stripProto = (name: string): string => name.replace(/:(tcp|udp)$/, '');
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /** Strips :tcp/:udp from names and sums bytes per group|name. Rows without a name are dropped; a missing group becomes ''. */
-export function mergeActivity(rows: Row[], kind: Kind = 'input'): Merged[] {
+export function mergeActivity(rows: Row[], kind: Kind): Merged[] {
   const acc = new Map<string, Merged>();
   for (const r of rows) {
     const raw = r[kind];
@@ -65,9 +65,9 @@ export function classifyActivity(
   };
 }
 
-/** Distinct AI source types among counted names, in first-seen order. */
+/** Counted source names whose type is an AI type, deduplicated by name, in first-seen order. */
 export function aiSourcesFrom(counted: string[]): string[] {
-  return [...new Set(counted.map(typeOf).filter((t) => AI_TYPES.includes(t)))];
+  return [...new Set(counted.filter((n) => AI_TYPES.includes(typeOf(n))))];
 }
 
 /**
