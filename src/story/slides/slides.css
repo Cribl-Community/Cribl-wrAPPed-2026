@@ -74,7 +74,13 @@
     opacity var(--dur-row) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-row)),
     transform var(--dur-row) var(--ease-out) calc(var(--s, 0) * var(--step-gap) + var(--j, 0) * var(--stagger-row));
 }
-[data-motion="reduced"] :is(.s-rise, .s-row) { transition: none !important; }
+/* The hero number stays hidden until its digits' lead (its step), then fades in as they roll or scramble. */
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .s-big {
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-exit);
+}
+[data-slide].in .s-big { transition: opacity var(--dur-block) var(--ease-out) var(--lead-digit); }
+[data-motion="reduced"] :is(.s-rise, .s-row, .s-big) { transition: none !important; }
 
 /* ---- Body text over a backdrop gets a soft dark shadow. Highlight words are see-through, so they
    keep their glyph-shaped drop-shadow (motion.css) and no text-shadow. ---- */

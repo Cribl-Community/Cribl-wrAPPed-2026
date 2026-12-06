@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
@@ -67,7 +67,10 @@ describe('Ingested', () => {
 
   it('names the hero with its unit', () => {
     render(<Ingested story={story()} headingId="h" />);
-    expect(screen.getByRole('img', { name: '240 TB' })).toBeTruthy();
+    const hero = screen.getByRole('img', { name: '240 TB' });
+    // Announced once: the inner number is not a second image.
+    expect(screen.queryByRole('img', { name: '240' })).toBeNull();
+    expect(within(hero).queryAllByRole('img')).toHaveLength(0);
   });
 
   it('labels the real window when the rows start after Jan 1', () => {
@@ -247,6 +250,19 @@ describe('big numbers', () => {
       d > 8 ? v : v.replace(/var\((--[\w-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? `var(${n})`, d + 1));
     return (k: string) => resolve(raw.get(k) ?? '');
   })();
+
+  it('the hero number is hidden before the slide builds and fades in at its digits\' lead', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    expect(css).toMatch(/\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]:not\(\.in\) \.s-big \{\s*opacity: 0;/);
+    expect(css).toMatch(/\[data-slide\]\.in \.s-big \{ transition: opacity var\(--dur-block\) var\(--ease-out\) var\(--lead-digit\); \}/);
+    expect(css).toMatch(/\[data-motion="reduced"\] :is\([^)]*\.s-big[^)]*\) \{ transition: none !important; \}/);
+    // Every hero number sits in a step, so --lead-digit includes its step's wait.
+    for (const C of [Ingested, Reduced]) {
+      const { container, unmount } = render(<C story={story()} headingId="h" />);
+      expect(container.querySelector('.s-big')?.classList.contains('s-step')).toBe(true);
+      unmount();
+    }
+  });
 
   it('every gradient a slide gives its numbers is a text gradient that passes 3:1 at L=0.03', () => {
     const css = readFileSync('src/story/slides/slides.css', 'utf8');

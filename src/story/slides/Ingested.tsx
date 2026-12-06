@@ -30,7 +30,8 @@ export default function Ingested({ story, headingId }: SlideProps) {
         {total ? (
           <>
             <p className="s-big s-step" style={at(1)} role="img" aria-label={`${total.value} ${total.unit}`}>
-              <Odometer text={total.value} />
+              {/* The wrapper carries the one accessible name; the number's own label stays out of the tree. */}
+              <span aria-hidden="true"><Odometer text={total.value} /></span>
               <span className="s-unit" aria-hidden="true">{total.unit}</span>
             </p>
             <p className="lede s-step" style={at(2)}>

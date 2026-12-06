@@ -75,6 +75,14 @@ describe('text colors in tokens.css meet WCAG AA on the darkest and the brightes
   it('the text sheen gradient is checked', () => {
     expect(grads.map(([k]) => k)).toContain('--grad-sheen');
   });
+  it.each(grads)('swept gradient %s tiles seamlessly: horizontal, first stop equals last', (_, v) => {
+    // An angled gradient's tile edges differ in color at the same height, so the repeat shows a seam.
+    expect(v).toMatch(/^linear-gradient\(90deg,/);
+    const stops = v.match(HEX) ?? [];
+    expect(stops.length).toBeGreaterThan(1);
+    expect(stops[0]?.toLowerCase()).toBe(stops.at(-1)?.toLowerCase());
+  });
+
   it.each(onBoth(grads.flatMap(([k, v]) => (v.match(HEX) ?? []).map((h) => [k, h]))))(
     'display gradient %s stop %s is 3:1 large text on %s',
     (_, h, __, l) => {
