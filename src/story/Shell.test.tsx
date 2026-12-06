@@ -2,7 +2,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GATE_FALLBACK_MS } from './activeGate';
+import { readFileSync } from 'node:fs';
 import Shell from './Shell';
+import { BUILD_BUDGET_MS } from './useBuild';
 import type { SlideSpec } from './model';
 
 const SLIDES: SlideSpec[] = [{ id: 'cover' }, { id: 'ingested' }, { id: 'reduced' }, { id: 'drumroll' }, { id: 'recap' }];
@@ -596,6 +598,40 @@ describe('Shell', () => {
       expect(ev.defaultPrevented).toBe(false);
       expect(currentDot()).toBe('Go to slide 1 of 5');
     });
+  });
+
+  it('marks a slide .built once its build budget has passed, and clears it when the slide un-builds', () => {
+    vi.useFakeTimers();
+    try {
+      const pass = captureObserversForOut();
+      show();
+      pass('ingested', 0.3);
+      expect(section('ingested').classList.contains('in')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(BUILD_BUDGET_MS - 1);
+      });
+      expect(section('ingested').classList.contains('built')).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(section('ingested').classList.contains('built')).toBe(true);
+      pass('ingested', 0.02);
+      expect(section('ingested').classList.contains('built')).toBe(false);
+      // A slide that leaves before its budget is up never gets the mark late.
+      pass('reduced', 0.3);
+      pass('reduced', 0.02);
+      act(() => {
+        vi.advanceTimersByTime(BUILD_BUDGET_MS);
+      });
+      expect(section('reduced').classList.contains('built')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('BUILD_BUDGET_MS is the --build-budget token', () => {
+    const css = readFileSync('src/story/motion/motion.css', 'utf8');
+    expect(css).toMatch(new RegExp(`--build-budget:\\s*${BUILD_BUDGET_MS}ms;`));
   });
 
   it('Shift+Space moves back', () => {

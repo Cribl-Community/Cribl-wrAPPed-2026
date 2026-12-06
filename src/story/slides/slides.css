@@ -158,6 +158,13 @@
 .s-row-rank { min-width: 1ch; font-size: max(19px, 1em); font-weight: 800; color: var(--c-kumquat-text); }
 .s-row-id { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-strong); }
 .s-row-v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-sea-smoke); }
+/* Short desktop screens (a laptop's iframe is about 720 px tall): tighter vertical padding, so the
+   tallest slides (Top 5's ten rows) fit with no scroller at 1280 × 720. Slides with their own
+   padding (.s-art keeps the art band clear, ruling R30; .s-recap) keep it. After .s-row, so it wins. */
+@media (min-height: 501px) and (max-height: 800px) {
+  .s { padding-block: 6vh; }
+  .s-row { padding-block: clamp(6px, 1.2vh, 12px); }
+}
 
 /* ---- Hoofprint: four extra-large numbers across the full width ---- */
 .s-stats {
@@ -238,6 +245,9 @@
  * build (Top 5 on a short screen) is a Tab stop, with the app's focus ring.
  */
 [data-slide]:not(.in) :is(.s-scroll, .s-top .s-inner) { overflow-y: hidden; }
+/* While a build runs, rows and blocks still translate in and add overflow, so with motion on the
+   scroller stays clipped until `.built` (useBuild, after --build-budget). */
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.built) :is(.s-scroll, .s-top .s-inner) { overflow-y: hidden; }
 :is(.s-scroll, .s-top .s-inner):focus-visible { outline: 3px solid var(--c-cyan); outline-offset: 3px; }
 
 /* ---- What you built, Search & Lake: eight stats in a 4 × 2 grid, so the numbers are smaller ---- */
@@ -379,7 +389,8 @@
 .s-drumroll.s-ian .ian-spot, .s-recap.s-ian .ian-spot { --ian-at: var(--ian-xfade-at); }
 
 /* ---- Closing recap (the reveal): the name in the archetype's colors, level, line, trail, spots, badges ---- */
-.s.s-recap { padding-top: 7vh; padding-bottom: 9vh; }
+/* 2 px under 9vh: the fresh recap's built content overflowed its box by 1 px (live24). */
+.s.s-recap { padding-top: 7vh; padding-bottom: calc(9vh - 2px); }
 .s-recap { --recap-w: calc(100vw - 80px); }
 @media (min-width: 821px) and (min-height: 501px) {
 .s-recap { --recap-w: calc(90vw - var(--ian-right) - var(--ian-w) - var(--ian-gap)); }

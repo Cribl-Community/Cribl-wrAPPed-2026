@@ -1267,3 +1267,19 @@ describe('Recap', () => {
     }
   });
 });
+
+describe('slides.css fit and scrollers', () => {
+  const css = readFileSync('src/story/slides/slides.css', 'utf8');
+
+  it('inner scrollers stay clipped until the build has run (no transient overflow or Tab stop), except under reduced motion', () => {
+    expect(css).toMatch(/\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]:not\(\.built\) :is\(\.s-scroll, \.s-top \.s-inner\) \{ overflow-y: hidden; \}/);
+  });
+
+  it('short desktop screens (up to 800 px tall) get tighter slide and row padding, so Top 5 fits at 720', () => {
+    const block = css.match(/@media \(min-height: 501px\) and \(max-height: 800px\) \{([\s\S]*?)\n\}/);
+    expect(block).not.toBeNull();
+    expect(block![1]).toMatch(/\.s \{ padding-block: 6vh; \}/);
+    expect(block![1]).toMatch(/\.s-row \{ padding-block: clamp\(6px, 1\.2vh, 12px\); \}/);
+  });
+});
+
