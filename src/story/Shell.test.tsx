@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GATE_FALLBACK_MS } from './activeGate';
 import Shell from './Shell';
 import type { SlideSpec } from './model';
 
@@ -193,6 +194,111 @@ describe('Shell', () => {
     });
     passBy('drumroll');
     expect(currentDot()).toBe('Go to slide 4 of 5');
+  });
+
+  /** Captures the IntersectionObserver callbacks so a test can report a slide passing by. */
+  function captureObservers() {
+    const observers: IntersectionObserverCallback[] = [];
+    class CaptureObserver {
+      constructor(cb: IntersectionObserverCallback) {
+        observers.push(cb);
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', CaptureObserver);
+    return (id: string) => act(() => {
+      for (const cb of observers) {
+        cb([{ target: section(id), intersectionRatio: 0.7 } as unknown as IntersectionObserverEntry], {} as IntersectionObserver);
+      }
+    });
+  }
+
+  /** Lays the sections out 900 px apart with `landed` at the viewport top (jsdom has no layout). */
+  function layOut(landed: string) {
+    const order: string[] = SLIDES.map((s) => s.id);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const i = order.indexOf(this.dataset.slide ?? '');
+      const top = i < 0 ? 0 : (i - order.indexOf(landed)) * 900;
+      return { top, bottom: top + 900, left: 0, right: 1200, width: 1200, height: 900, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+  }
+
+  it('holds the active dot through a long smooth jump (1000 ms in, no scrollend yet)', () => {
+    vi.useFakeTimers();
+    try {
+      const passBy = captureObservers();
+      show();
+      act(() => {
+        fireEvent.keyDown(window, { key: 'End' });
+      });
+      expect(currentDot()).toBe('Go to slide 5 of 5');
+      // Past the 750 ms pager lock, the scroll is still passing slide 4 (live: 13 → 12 → 13).
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      passBy('drumroll');
+      expect(currentDot()).toBe('Go to slide 5 of 5');
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      passBy('reduced');
+      expect(currentDot()).toBe('Go to slide 5 of 5');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('recomputes the active slide from section positions at scrollend', () => {
+    const passBy = captureObservers();
+    show();
+    act(() => {
+      fireEvent.keyDown(window, { key: 'End' });
+    });
+    passBy('drumroll');
+    expect(currentDot()).toBe('Go to slide 5 of 5');
+    // The user scrolled back during the move: slide 3 is at the top when the scroll ends.
+    layOut('reduced');
+    act(() => {
+      window.dispatchEvent(new Event('scrollend'));
+    });
+    expect(currentDot()).toBe('Go to slide 3 of 5');
+    // A key press now moves from the recomputed slide.
+    act(() => {
+      fireEvent.keyDown(window, { key: 'ArrowDown' });
+    });
+    expect(document.activeElement).toBe(section('drumroll'));
+  });
+
+  it('ends the gate at the fallback when scrollend never fires, and recomputes', () => {
+    vi.useFakeTimers();
+    try {
+      const passBy = captureObservers();
+      show();
+      act(() => {
+        fireEvent.keyDown(window, { key: 'End' });
+      });
+      layOut('recap');
+      act(() => {
+        vi.advanceTimersByTime(GATE_FALLBACK_MS - 1);
+      });
+      passBy('drumroll');
+      expect(currentDot()).toBe('Go to slide 5 of 5');
+      layOut('drumroll');
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(currentDot()).toBe('Go to slide 4 of 5');
+      // After the gate, the observer drives the dots again.
+      passBy('ingested');
+      expect(currentDot()).toBe('Go to slide 2 of 5');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('Shift+Space moves back', () => {

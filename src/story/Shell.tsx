@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Controls from './Controls';
 import type { SlideSpec } from './model';
-import { createPager, DEFAULT_LOCK_MS } from './pager';
+import { GATE_FALLBACK_MS, nearestTop } from './activeGate';
+import { createPager } from './pager';
 import { useBuild } from './useBuild';
 import { useMotionPrefs } from './useMotionPrefs';
 import './motion/motion.css';
@@ -54,15 +55,30 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
 
   /**
    * While a programmatic move scrolls past other slides, the observer's "active" reports are
-   * ignored, so the dots don't flicker and a key press moves from the target. It ends at
-   * `scrollend`, or after the lock time if that never fires.
+   * ignored, so the dots don't flicker and a key press moves from the target. A long smooth jump
+   * (End, Home, a far dot) takes about 1.6 s in Chromium, longer than the pager lock, so the gate
+   * lasts until `scrollend`, or `GATE_FALLBACK_MS` if that never fires. When it ends, the active
+   * slide is re-read from the section positions, which also catches a user scroll during the gate.
    */
-  const movingUntil = useRef(-Infinity);
+  const moving = useRef(false);
+  const gateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onActive = useCallback((i: number) => {
-    if (performance.now() < movingUntil.current) return;
+    if (moving.current) return;
     activeRef.current = i;
     setActive(i);
   }, []);
+  const endGate = useCallback(() => {
+    clearTimeout(gateTimer.current);
+    gateTimer.current = undefined;
+    if (!moving.current) return;
+    moving.current = false;
+    const els = rootRef.current?.querySelectorAll<HTMLElement>('[data-slide]');
+    if (!els || els.length === 0) return;
+    const i = nearestTop(els, activeRef.current);
+    activeRef.current = i;
+    setActive(i);
+  }, []);
+  useEffect(() => () => clearTimeout(gateTimer.current), []);
   useBuild(rootRef, slides, onActive);
 
   /** Moves to slide `i` (clamped): scroll there, then focus the arriving section. */
@@ -73,10 +89,12 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     const el = els[n];
     activeRef.current = n;
     setActive(n);
-    movingUntil.current = performance.now() + DEFAULT_LOCK_MS;
+    moving.current = true;
+    clearTimeout(gateTimer.current);
+    gateTimer.current = setTimeout(endGate, GATE_FALLBACK_MS);
     el.scrollIntoView({ behavior: reducedRef.current ? 'auto' : 'smooth' });
     el.focus({ preventScroll: true });
-  }, []);
+  }, [endGate]);
 
   useEffect(() => {
     const move = (dir: -1 | 1) => {
@@ -124,9 +142,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     const onTouchCancel = () => {
       gesture = null;
     };
-    const onScrollEnd = () => {
-      movingUntil.current = -Infinity;
-    };
+    const onScrollEnd = () => endGate();
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const target = asElement(e.target);
@@ -156,7 +172,7 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
       window.removeEventListener('scrollend', onScrollEnd);
       document.removeEventListener('scrollend', onScrollEnd);
     };
-  }, [go, pager]);
+  }, [go, pager, endGate]);
 
   const motion = reduced ? 'reduced' : paused ? 'paused' : 'full';
 
