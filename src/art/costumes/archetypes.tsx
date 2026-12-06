@@ -4,6 +4,7 @@
  * for the rest. Always happy, no logos. Rig coordinates: a 400 × 500 frame; `held` parts are drawn
  * around the raised hoof, with up as negative y.
  */
+import { useId } from 'react';
 import { fill, solid, stroke } from './paint';
 import type { CostumeProps } from './paint';
 import { Float, Gear, Glyph, Sparkle, Token } from './parts';
@@ -79,12 +80,18 @@ export function EdgeRanger({ slot }: CostumeProps) {
 }
 
 /** Data Sleuth (Search): a deerstalker cap and a magnifying glass; "?" and "!" float by. */
+const CAP = 'M134 162 C134 86 266 86 266 162 Z';
+
 export function DataSleuth({ slot }: CostumeProps) {
+  const clip = `ian-cap-${useId().replace(/:/g, '')}`;
   switch (slot) {
     case 'head': return (
       <g>
-        <path d="M134 162 C134 86 266 86 266 162 Z" {...fill('violet')} />
-        <path d="M167 98 L167 162 M200 90 L200 162 M233 98 L233 162 M138 118 L262 118 M135 142 L265 142" {...stroke('violetsoft', 3)} opacity={0.7} />
+        <clipPath id={clip}><path d={CAP} /></clipPath>
+        <path d={CAP} {...fill('violet')} />
+        {/* The plaid, clipped to the cap so no line pokes past its outline. */}
+        <path clipPath={`url(#${clip})`} d="M167 80 L167 162 M200 80 L200 162 M233 80 L233 162 M120 118 L280 118 M120 142 L280 142" {...stroke('violetsoft', 3)} opacity={0.7} />
+        <path d={CAP} {...stroke('line', 6)} />
         <path d="M134 162 L104 150 L126 180 Z M266 162 L296 150 L274 180 Z" {...fill('violet', 4)} />
         <path d="M188 92 Q200 72 212 92" {...stroke('line', 5)} />
       </g>

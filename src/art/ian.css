@@ -65,6 +65,8 @@
    animation and the exit a transition to the hidden pose. Builds, not loops: pause lets them run.
    - The exit starts when Shell pages away (`.out`, set as the move starts), and again covers a
      slide that simply loses `.in`.
+   - Ian's exit uses the fast-start `--ease-out`, not `--ease-exit`: the page scroll carries him off
+     screen in about 300 ms, so most of the fade and lift must land early (over 80% by 250 ms).
    - The entrance fills `backwards` only: once it ends it no longer supplies the pose, so the exit
      transition starts from the visible pose instead of snapping. ---- */
 .ian { transform-origin: 50% 90%; }
@@ -74,10 +76,10 @@
   scale: 0.92;
   rotate: 3deg;
   transition:
-    opacity var(--dur-ian-exit) var(--ease-exit),
-    translate var(--dur-ian-exit) var(--ease-exit),
-    scale var(--dur-ian-exit) var(--ease-exit),
-    rotate var(--dur-ian-exit) var(--ease-exit);
+    opacity var(--dur-ian-exit) var(--ease-out),
+    translate var(--dur-ian-exit) var(--ease-out),
+    scale var(--dur-ian-exit) var(--ease-out),
+    rotate var(--dur-ian-exit) var(--ease-out);
 }
 [data-slide].in:not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
 @keyframes ian-in {

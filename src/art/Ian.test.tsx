@@ -123,11 +123,37 @@ describe('Ian', () => {
 
   it('the exit starts on .out (paging away) from the visible pose, and reduced motion skips it', () => {
     const ian = readFileSync('src/art/ian.css', 'utf8');
-    expect(ian).toMatch(/:not\(\[data-motion="reduced"\]\) :is\(\[data-slide\]:not\(\.in\), \[data-slide\]\.out\) \.ian \{[^}]*transition:[^}]*var\(--dur-ian-exit\) var\(--ease-exit\)/);
+    expect(ian).toMatch(/:not\(\[data-motion="reduced"\]\) :is\(\[data-slide\]:not\(\.in\), \[data-slide\]\.out\) \.ian \{[^}]*transition:[^}]*var\(--dur-ian-exit\) var\(--ease-out\)/);
     // The entrance must not hold the pose once done (no `both`/`forwards`), or the exit has no start value.
     const entrance = /\[data-slide\]\.in:not\(\.out\) \.ian \{ animation: ([^;]*);/.exec(ian)?.[1] ?? '';
     expect(entrance).toMatch(/ian-in .* backwards$/);
     expect(readFileSync('src/story/motion/motion.css', 'utf8')).toMatch(/--dur-ian-exit: 420ms;/);
+  });
+
+  it('the exit starts fast: over 80% of the fade and lift by 250 ms of 420 ms (the scroll takes him off by ~300 ms)', () => {
+    const ian = readFileSync('src/art/ian.css', 'utf8');
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const exit = /:is\(\[data-slide\]:not\(\.in\), \[data-slide\]\.out\) \.ian \{([^}]*)\}/.exec(ian)?.[1] ?? '';
+    const eases = [...exit.matchAll(/var\(--dur-ian-exit\) var\((--[\w-]+)\)/g)].map((m) => m[1]);
+    expect(eases).toHaveLength(4);
+    const dur = Number(/--dur-ian-exit: (\d+)ms;/.exec(motion)?.[1]);
+    expect(dur).toBe(420);
+    for (const name of new Set(eases)) {
+      const m = new RegExp(`${name}: cubic-bezier\\(([^)]*)\\)`).exec(motion);
+      expect(m, name).not.toBeNull();
+      const [x1, y1, x2, y2] = m![1].split(',').map(Number);
+      const bez = (a: number, b: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+      // Solve x(t) = 250 / 420 by bisection (x is monotonic for 0 ≤ x1, x2 ≤ 1), then read y(t).
+      const x = 250 / dur;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if (bez(x1, x2, mid) < x) lo = mid;
+        else hi = mid;
+      }
+      expect(bez(y1, y2, (lo + hi) / 2), name).toBeGreaterThanOrEqual(0.8);
+    }
   });
 
   it('no rectangle behind Ian: no background, no filters, nothing as big as the frame', () => {
@@ -141,6 +167,19 @@ describe('Ian', () => {
       }
       unmount();
     }
+  });
+});
+
+describe('Data Sleuth', () => {
+  it('clips the deerstalker plaid to the cap shape', () => {
+    const { container } = render(<Ian costume="datasleuth" label="Ian" />);
+    const clip = container.querySelector('clipPath');
+    expect(clip?.id).toBeTruthy();
+    const cap = clip!.querySelector('path')!.getAttribute('d');
+    const plaid = container.querySelector(`[clip-path="url(#${clip!.id})"]`);
+    expect(plaid?.classList.contains('ian-s-violetsoft')).toBe(true);
+    // The clip is the cap itself: the same shape is filled violet.
+    expect([...container.querySelectorAll('path.ian-c-violet')].some((p) => p.getAttribute('d') === cap)).toBe(true);
   });
 });
 
