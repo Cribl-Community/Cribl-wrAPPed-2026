@@ -27,21 +27,27 @@
   --lead-letter: 80ms;
   --stagger-digit: 110ms;
   --lead-digit: 150ms;
+  --digit-spread: 440ms; /* most total stagger across one number's digits, so 7 digits fit the budget */
+  --pop-at: 0.7;         /* the pop starts when the last digit is this far through its roll (ease-out: ~99% there) */
 
   /* Sheen loops (brief: 5–8 s linear, one full gradient pass) */
   --sheen-word: 5s;     /* highlight words */
   --sheen-number: 6s;   /* big numbers */
   --sheen-title: 7.5s;  /* hero titles */
+  --ch-advance: 0.6em;  /* average letter advance, for a title's continuous sweep */
 
   /* The whole slide is settled by then */
   --build-budget: 2500ms;
 }
 
 /*
- * Text and number primitives (Words, Chars, Odometer, Scramble). Builds are transitions keyed off
- * `.in` on the slide; leaving the slide runs a separate, unstaggered exit (`--dur-exit`,
- * `--ease-exit`), never a snap. Sheens are animations on `.loop` elements, kept apart from the
- * build, so pause freezes the sheen and never a build.
+ * Text and number primitives (Words, Chars, Odometer, Scramble).
+ * - The final state is the default. Parts are hidden or offset only under `[data-slide]:not(.in)`
+ *   with motion on, so a primitive outside a slide, or under reduced motion, shows its final value.
+ * - Builds are transitions keyed off `.in` on the slide. Leaving runs its own unstaggered exit
+ *   (`--dur-exit`, `--ease-exit`), never a snap.
+ * - Sheens are animations on separate `.loop` elements, started after the reveal, so pause freezes
+ *   the sheen and never a build.
  */
 
 /* A clip the split part rises out of; the padding keeps descenders and the tilt from clipping. */
@@ -53,14 +59,13 @@
   margin: -0.06em -0.04em -0.12em;
 }
 
-/* Body line: each word rises from 110%. */
-.m-word {
-  display: inline-block;
+/* ---- Body line: each word rises from 110% ---- */
+.m-word { display: inline-block; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .m-word {
   transform: translateY(110%);
   transition: transform var(--dur-exit) var(--ease-exit);
 }
 [data-slide].in .m-word {
-  transform: none;
   transition: transform var(--dur-word) var(--ease-out) calc(var(--lead-word) + var(--i, 0) * var(--stagger-word));
 }
 
@@ -77,7 +82,11 @@
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+}
+/* The sheen starts once the word has risen. */
+[data-slide].in .m-hl:not(.m-hl-violet) .m-ink {
   animation: m-sheen var(--sheen-word) linear infinite;
+  animation-delay: calc(var(--lead-word) + var(--i, 0) * var(--stagger-word) + var(--dur-word));
 }
 .m-hl-teal { --hl-edge: var(--hl-teal-edge); --hl-mid: var(--hl-teal-mid); }
 .m-hl-kumquat { --hl-edge: var(--hl-kumquat-edge); --hl-mid: var(--hl-kumquat-mid); }
@@ -88,80 +97,111 @@
   background: none;
   color: var(--hl-violet);
   -webkit-text-fill-color: currentColor;
-  animation: none;
 }
 @keyframes m-sheen { to { background-position: 200% 50%; } }
 
-/* Hero title: each letter tilts up from 115%; words never break inside. */
+/* ---- Hero title: each letter tilts up from 115%; words never break inside ---- */
 .m-cword { display: inline-block; white-space: nowrap; }
-.m-ch {
-  display: inline-block;
+.m-ch { display: inline-block; transform-origin: 0 100%; }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .m-ch {
   transform: translateY(115%) rotate(8deg);
-  transform-origin: 0 100%;
   transition: transform var(--dur-exit) var(--ease-exit);
 }
 [data-slide].in .m-ch {
-  transform: none;
   transition: transform var(--dur-letter) var(--ease-letters) calc(var(--lead-letter) + var(--i, 0) * var(--stagger-letter));
 }
 
-/* One continuous gradient across separately moving letters and digits, anchored to the viewport. */
+/*
+ * One continuous gradient across separately moving letters and digits. Every part paints the same
+ * gradient, `--sw` wide, shifted left by its own offset `--sx`, so the parts line up as one sweep.
+ * No `background-attachment: fixed`: under a transformed ancestor it acts like `scroll`.
+ * Titles: offset = letter index × `--ch-advance` (an approximation; letters are proportional).
+ * Numbers: offset = the cell's position in fixed tabular cells (exact).
+ */
 .m-grad {
   background-image: var(--grad, var(--grad-sheen));
-  background-size: 90vw 100%;
+  background-size: var(--sw) 100%;
   background-repeat: repeat-x;
-  background-attachment: fixed;
+  background-position: calc(-1 * var(--sx, 0px)) 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: m-sheen-fixed var(--sheen-title) linear infinite;
 }
-.m-num .m-grad { animation-duration: var(--sheen-number); }
-@keyframes m-sheen-fixed { to { background-position: 90vw 0; } }
+.m-chars { --sw: calc(var(--n, 1) * var(--ch-advance)); }
+.m-chars .m-ch { --sx: calc(var(--i, 0) * var(--ch-advance)); }
+.m-odo { --sw: calc(var(--w, 1) * 1ch); }
+.m-odo :is(.m-col, .m-odo-sep) { --sx: calc(var(--x, 0) * 1ch); }
+@keyframes m-sweep {
+  from { background-position: calc(-1 * var(--sx, 0px)) 0; }
+  to { background-position: calc(var(--sw) - var(--sx, 0px)) 0; }
+}
+/* The sheen starts once the whole title or number has landed, the same moment for every part. */
+[data-slide].in .m-chars .m-grad {
+  animation: m-sweep var(--sheen-title) linear infinite;
+  animation-delay: calc(var(--lead-letter) + (var(--n, 1) - 1) * var(--stagger-letter) + var(--dur-letter));
+}
+[data-slide].in .m-odo .m-grad {
+  animation: m-sweep var(--sheen-number) linear infinite;
+  animation-delay: calc(var(--lead-digit) + (var(--n, 1) - 1) * var(--digit-gap) + var(--dur-number));
+}
 
-/* Numbers: one clipped column per digit, its strip moves to the value. */
-.m-num { display: inline-flex; align-items: flex-start; line-height: 1; font-variant-numeric: tabular-nums; }
+/* ---- Numbers: one clipped, fixed-width cell per character; a digit's strip moves to its value ---- */
+.m-num {
+  display: inline-flex;
+  align-items: flex-start;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* The digit stagger, shrunk for long numbers so the whole roll fits within --digit-spread. */
+  --digit-gap: min(var(--stagger-digit), calc(var(--digit-spread) / max(var(--n, 1) - 1, 1)));
+}
 .m-col { display: inline-block; height: 1em; line-height: 1; overflow: hidden; }
-.m-odo-strip, .m-scr-strip { display: block; transform: translateY(0); }
+.m-odo :is(.m-col, .m-odo-sep) { width: calc(var(--cw, 1) * 1ch); text-align: center; }
+.m-odo-sep { display: inline-block; }
+.m-odo-strip, .m-scr-strip { display: block; }
 .m-odo-strip > span, .m-scr-strip > span { display: block; height: 1em; line-height: 1; }
 .m-odo-sep, .m-scr-sep { line-height: 1; white-space: pre; }
 
 /* Odometer: each digit rolls a full turn and on to its value, staggered. */
-.m-odo-strip { transition: transform var(--dur-exit) var(--ease-exit); }
+.m-odo-strip { transform: translateY(calc(-1em * (10 + var(--d)))); }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .m-odo-strip {
+  transform: translateY(0);
+  transition: transform var(--dur-exit) var(--ease-exit);
+}
 [data-slide].in .m-odo-strip {
-  transform: translateY(calc(-1em * (10 + var(--d))));
-  transition: transform var(--dur-number) var(--ease-out) calc(var(--lead-digit) + var(--i, 0) * var(--stagger-digit));
+  transition: transform var(--dur-number) var(--ease-out) calc(var(--lead-digit) + var(--i, 0) * var(--digit-gap));
 }
 
 /* Scramble: each digit steps through its random glyphs and locks in, left to right. */
-.m-scr-strip { transition: transform var(--dur-exit) steps(var(--k)); }
+.m-scr-strip { transform: translateY(calc(-1em * var(--k))); }
+[data-motion]:not([data-motion="reduced"]) [data-slide]:not(.in) .m-scr-strip {
+  transform: translateY(0);
+  transition: transform var(--dur-exit) steps(var(--k));
+}
 [data-slide].in .m-scr-strip {
-  transform: translateY(calc(-1em * var(--k)));
-  transition: transform calc(var(--dur-scramble) + var(--i, 0) * var(--stagger-digit)) steps(var(--k));
+  transition: transform calc(var(--dur-scramble) + var(--i, 0) * var(--digit-gap)) steps(var(--k));
 }
 
-/* The single pop once the last digit lands. A build, not a loop: pause lets it finish. */
+/* The single pop as the last digit settles. A build, not a loop: pause lets it finish. */
 [data-slide].in .m-odo {
   animation: m-pop var(--dur-pop) var(--ease-pop) both;
-  animation-delay: calc(var(--lead-digit) + (var(--n, 1) - 1) * var(--stagger-digit) + var(--dur-number));
+  animation-delay: calc(var(--lead-digit) + (var(--n, 1) - 1) * var(--digit-gap) + var(--pop-at) * var(--dur-number));
 }
 [data-slide].in .m-scr {
   animation: m-pop var(--dur-pop) var(--ease-pop) both;
-  animation-delay: calc(var(--dur-scramble) + (var(--n, 1) - 1) * var(--stagger-digit));
+  animation-delay: calc(var(--dur-scramble) + (var(--n, 1) - 1) * var(--digit-gap));
 }
 @keyframes m-pop { 0% { scale: 1; } 40% { scale: 1.14; } 70% { scale: 0.97; } 100% { scale: 1; } }
 
-/* Reduced motion: every primitive shows its final state, with no transitions or pop. */
-[data-motion="reduced"] [data-slide] :is(.m-word, .m-ch) { transform: none; transition: none; }
-[data-motion="reduced"] [data-slide] .m-odo-strip { transform: translateY(calc(-1em * (10 + var(--d)))); transition: none; }
-[data-motion="reduced"] [data-slide] .m-scr-strip { transform: translateY(calc(-1em * var(--k))); transition: none; }
-[data-motion="reduced"] [data-slide] .m-num { animation: none; }
+/* Reduced motion: the final state (the default) with no transitions and no pop. */
+[data-motion="reduced"] :is(.m-word, .m-ch, .m-odo-strip, .m-scr-strip) { transition: none !important; }
+[data-motion="reduced"] .m-num { animation: none !important; }
 
 /*
  * Idle loops (sheen, shader drift, Ian's idle, floating props) carry `.loop`. The pause control
  * freezes them; reduced motion never starts them. Builds are not loops: pause leaves them running.
- * Kept last so they win over the loops' own `animation` shorthands above.
+ * `!important` so no later or more specific `animation` shorthand can override pause or reduced
+ * motion (WCAG 2.2.2).
  */
-[data-motion="paused"] .loop { animation-play-state: paused; }
-[data-motion="reduced"] .loop { animation: none; }
+[data-motion="paused"] .loop { animation-play-state: paused !important; }
+[data-motion="reduced"] .loop { animation: none !important; }

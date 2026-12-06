@@ -8,7 +8,8 @@ interface WordsProps {
   hl?: { w: string; c: HighlightColor }[];
 }
 
-const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}%.]/gu, '');
+/** Lowercase, no punctuation, and no sentence period ("it." is "it"; "2.5" keeps its point). */
+const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}%.]/gu, '').replace(/\.+$/, '');
 
 /**
  * A body line that rises word by word out of a mask when its slide builds (motion brief: "Body

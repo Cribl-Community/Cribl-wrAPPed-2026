@@ -7,6 +7,8 @@
 export const AA_BODY = 4.5;
 /** Large display text: at least 24px, or 18.66px bold. */
 export const AA_LARGE = 3;
+/** The brightest the glow may get behind text (relative luminance; ruling R21). */
+export const TEXT_ZONE_CEILING = 0.03;
 
 /** `#rgb` or `#rrggbb` to 0–255 channels. */
 export function parseHex(hex: string): [number, number, number] {
@@ -27,11 +29,16 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+const ratio = (la: number, lb: number) => (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+
 /** Contrast ratio between two colors, 1 to 21, in either order. */
 export function contrastRatio(a: string, b: string): number {
-  const la = luminance(a);
-  const lb = luminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  return ratio(luminance(a), luminance(b));
+}
+
+/** Contrast ratio of `fg` on a background known only by its relative luminance `bgL`. */
+export function contrastOnLuminance(fg: string, bgL: number): number {
+  return ratio(luminance(fg), bgL);
 }
 
 /**
