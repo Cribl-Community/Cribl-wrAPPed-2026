@@ -58,7 +58,7 @@ export const parseAiUse = (byAssistant: Stat<Row[]>, conversations: Stat<Row[]>,
     const assistants: string[] = [];
     for (const r of per) {
       requests += num(r, 'requests');
-      tokens += num(r, 'tokens');
+      if (r.tokens !== null && r.tokens !== undefined) tokens += num(r, 'tokens');
       if (typeof r.channel !== 'string') bad();
       const slug = (r.channel as string).replace(/^agent:/, '');
       const name = Object.hasOwn(ASSISTANT_NAMES, slug) ? ASSISTANT_NAMES[slug] : slug;

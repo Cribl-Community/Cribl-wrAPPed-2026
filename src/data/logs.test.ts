@@ -80,9 +80,17 @@ describe('AI use', () => {
     expect(r.ok && r.value.conversations).toBe(2);
     expect(r.ok && r.value.assistants).toContain('Schema recommender');
   });
+  it('adds 0 tokens for a null or absent tokens column', () => {
+    const r = parseAiUse(
+      by([{ channel: 'agent:a', requests: 1, conversations: 1 }, { channel: 'agent:b', requests: 2, conversations: 1, tokens: null }, { channel: 'agent:c', requests: 1, conversations: 1, tokens: 7 }]),
+      ok([{ conversations: 2 }], W), W);
+    expect(r.ok && r.value.tokens).toBe(7);
+    expect(r.ok && r.value.requests).toBe(4);
+  });
   it('treats zero rows as no use, and fails on a missing column', () => {
     expect(parseAiUse(by([]), ok([], W), W)).toEqual(ok({ conversations: 0, requests: 0, tokens: 0, assistants: [] }, W));
-    expect(parseAiUse(by([{ channel: 'agent:a', requests: 1, conversations: 1 }]), ok([{ conversations: 1 }], W), W).ok).toBe(false);
+    expect(parseAiUse(by([{ channel: 'agent:a', requests: 1, conversations: 1, tokens: 'x' }]), ok([{ conversations: 1 }], W), W).ok).toBe(false);
+    expect(parseAiUse(by([{ channel: 'agent:a', conversations: 1, tokens: 1 }]), ok([{ conversations: 1 }], W), W).ok).toBe(false);
     expect(parseAiUse(by([]), ok([{}], W), W).ok).toBe(false);
   });
 });
