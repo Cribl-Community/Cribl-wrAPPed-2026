@@ -22,11 +22,11 @@ export function PipelinePro({ slot }: CostumeProps) {
         <path d="M128 146 L272 146 L266 158 L134 158 Z" {...fill('kumquat', 5)} />
         <path d="M200 96 L200 142" {...stroke('line', 4)} />
         <path d="M176 104 L180 142 M224 104 L220 142" {...stroke('line', 3)} opacity={0.45} />
-        <path d="M160 118 Q170 104 186 100" {...stroke('fur', 4)} opacity={0.7} />
+        <path d="M164 128 Q171 115 184 110" {...stroke('fur', 4)} opacity={0.7} />
       </g>
     );
     case 'held': return (
-      <g transform="rotate(-20)">
+      <g transform="rotate(35)">
         <rect x="-6" y="-60" width="12" height="64" rx="5" {...fill('shade')} />
         <path d="M-20 -80 a20 20 0 1 0 40 0 l-10 0 l0 10 l-20 0 l0 -10 Z" {...fill('shade')} />
       </g>
@@ -59,10 +59,10 @@ export function EdgeRanger({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(0,-40)">
-        <rect x="-6" y="-42" width="12" height="12" rx="3" {...fill('shade', 4)} />
-        <circle cx="0" cy="0" r="30" {...fill('fur')} />
-        <circle cx="0" cy="0" r="22" {...stroke('horn', 3)} />
+      <g transform="translate(14,-16)">
+        <rect x="-6" y="-38" width="12" height="12" rx="3" {...fill('shade', 4)} />
+        <circle cx="0" cy="0" r="27" {...fill('fur')} />
+        <circle cx="0" cy="0" r="20" {...stroke('horn', 3)} />
         <path d="M0 -18 L7 0 L0 18 L-7 0 Z" {...fill('kumquat', 3)} />
         <path d="M0 0 L7 0 L0 18 L-7 0 Z" {...solid('horndark')} />
         <circle cx="0" cy="0" r="3" {...solid('line')} />
@@ -83,20 +83,20 @@ export function DataSleuth({ slot }: CostumeProps) {
   switch (slot) {
     case 'head': return (
       <g>
-        <path d="M140 148 C140 94 260 94 260 148 Z" {...fill('violet')} />
-        <path d="M170 104 L170 148 M200 97 L200 148 M230 104 L230 148 M144 122 L256 122 M141 138 L259 138" {...stroke('violetsoft', 3)} opacity={0.7} />
-        <path d="M140 148 L114 140 L132 162 Z M260 148 L286 140 L268 162 Z" {...fill('violet', 4)} />
-        <path d="M190 99 Q200 82 210 99" {...stroke('line', 5)} />
+        <path d="M134 162 C134 86 266 86 266 162 Z" {...fill('violet')} />
+        <path d="M167 98 L167 162 M200 90 L200 162 M233 98 L233 162 M138 118 L262 118 M135 142 L265 142" {...stroke('violetsoft', 3)} opacity={0.7} />
+        <path d="M134 162 L104 150 L126 180 Z M266 162 L296 150 L274 180 Z" {...fill('violet', 4)} />
+        <path d="M188 92 Q200 72 212 92" {...stroke('line', 5)} />
       </g>
     );
     case 'held': return (
-      <g>
-        <line x1="0" y1="10" x2="0" y2="-26" {...stroke('line', 12)} />
-        <line x1="0" y1="10" x2="0" y2="-26" {...stroke('kumquat', 5)} />
-        <circle cx="0" cy="-54" r="28" {...solid('glass')} opacity={0.8} />
-        <circle cx="0" cy="-54" r="28" {...stroke('violet', 8)} />
-        <circle cx="0" cy="-54" r="32" {...stroke('line', 3)} />
-        <path d="M-12 -66 Q-4 -74 6 -70" {...stroke('fur', 4)} />
+      <g transform="rotate(40)">
+        <line x1="0" y1="10" x2="0" y2="-20" {...stroke('line', 12)} />
+        <line x1="0" y1="10" x2="0" y2="-20" {...stroke('kumquat', 5)} />
+        <circle cx="0" cy="-46" r="24" {...solid('glass')} opacity={0.8} />
+        <circle cx="0" cy="-46" r="24" {...stroke('violet', 8)} />
+        <circle cx="0" cy="-46" r="28" {...stroke('line', 3)} />
+        <path d="M-10 -57 Q-3 -64 6 -61" {...stroke('fur', 4)} />
       </g>
     );
     case 'float': return (
@@ -120,6 +120,13 @@ export function TokenTamer({ slot }: CostumeProps) {
         {[420, 452, 484].map((y) => <circle key={y} cx="200" cy={y} r="6" {...fill('lime', 3)} />)}
       </g>
     );
+    case 'arm': return (
+      <g>
+        {/* A jacket sleeve over the waving arm, with a lime cuff. */}
+        <path d="M262 362 C292 348 308 330 316 306 L345 314 C338 346 320 374 282 396 Z" {...fill('kumquat')} />
+        <path d="M316 306 L345 314" {...stroke('lime', 7)} />
+      </g>
+    );
     case 'head': return (
       <g>
         <path d="M158 140 L164 92 L236 92 L242 140 Z" {...fill('line')} />
@@ -132,17 +139,17 @@ export function TokenTamer({ slot }: CostumeProps) {
         {/* The handle, then the lash curling up and out, strung with glowing tokens. */}
         <line x1="0" y1="10" x2="0" y2="-30" {...stroke('line', 12)} />
         <line x1="0" y1="8" x2="0" y2="-28" {...stroke('kumquat', 5)} />
-        <path d="M0 -30 C8 -80 -34 -110 -8 -150 C10 -178 44 -170 50 -146" {...stroke('line', 7)} />
-        <path d="M0 -30 C8 -80 -34 -110 -8 -150 C10 -178 44 -170 50 -146" {...stroke('shade', 3)} />
-        <Token x={-12} y={-92} r={9} c="lime" />
-        <Token x={-6} y={-150} r={9} c="cyan" />
-        <Token x={50} y={-146} r={10} c="kumquat" />
+        <path d="M0 -30 C10 -70 40 -90 30 -130 C22 -160 50 -176 56 -152" {...stroke('line', 7)} />
+        <path d="M0 -30 C10 -70 40 -90 30 -130 C22 -160 50 -176 56 -152" {...stroke('shade', 3)} />
+        <Token x={22} y={-80} r={9} c="lime" />
+        <Token x={30} y={-130} r={9} c="cyan" />
+        <Token x={56} y={-152} r={9} c="kumquat" />
       </g>
     );
     case 'float': return (
       <>
         <Float d={0}><Token x={58} y={112} r={16} c="lime" /></Float>
-        <Float d={600}><Token x={104} y={48} r={11} c="cyan" /></Float>
+        <Float d={600}><Token x={128} y={18} r={11} c="cyan" /></Float>
         <Float d={1200}><Token x={364} y={40} r={13} c="kumquat" /></Float>
       </>
     );
@@ -163,8 +170,8 @@ export function Titan({ slot }: CostumeProps) {
       </g>
     );
     case 'held': return (
-      <g transform="translate(0,-44) rotate(-25)">
-        <line x1="0" y1="44" x2="0" y2="6" {...stroke('line', 8)} />
+      <g transform="translate(42,-42) rotate(45)">
+        <line x1="0" y1="60" x2="0" y2="6" {...stroke('line', 8)} />
         <path d="M-34 0 A34 34 0 0 0 34 0 Z" {...fill('fur')} />
         <path d="M-22 6 A24 24 0 0 0 22 6" {...stroke('horn', 3)} />
         <line x1="0" y1="0" x2="0" y2="-26" {...stroke('line', 4)} />
@@ -176,7 +183,7 @@ export function Titan({ slot }: CostumeProps) {
         <Float d={0}><Sparkle x={56} y={110} r={20} c="cyan" /></Float>
         <Float d={900}>
           {/* Radar pings, off the dish */}
-          <path d="M341 141 A40 40 0 0 1 373 173 M345 119 A62 62 0 0 1 395 169" {...stroke('cyan', 5)} opacity={0.8} />
+          <path d="M346 120 A34 34 0 0 1 378 150 M350 96 A56 56 0 0 1 398 142" {...stroke('cyan', 5)} opacity={0.8} />
         </Float>
       </>
     );

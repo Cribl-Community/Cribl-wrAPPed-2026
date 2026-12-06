@@ -78,11 +78,27 @@ describe('Cover', () => {
     // Ian is foreground art in his own zone, never inside the text column.
     expect(container.querySelector('.s-inner')?.contains(ian)).toBe(false);
     expect(container.querySelector('.s')?.classList.contains('s-ian')).toBe(true);
+    // Screen readers hear the heading first: Ian comes after the copy.
+    const spot = container.querySelector('.ian-spot')!;
+    expect(container.querySelector('.s-inner')!.compareDocumentPosition(spot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('can wear a costume (the dev switch)', () => {
     const { getByRole } = render(<Cover story={story()} headingId="h" apiUrl="https://localhost:9000/api/v1" costume="tokentamer" />);
     expect(getByRole('img', { name: 'Ian the goat in his Token Tamer costume' }).getAttribute('data-costume')).toBe('tokentamer');
+  });
+});
+
+describe('slide headings', () => {
+  it('the heading reset can never out-specify a slide heading class (it is wrapped in :where)', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const resets = [...css.matchAll(/^([^{}\n]*:is\(h1, h2, h3\)[^{]*)\{/gm)].map((m) => m[1].trim());
+    expect(resets.length).toBeGreaterThan(0);
+    for (const sel of resets) expect(sel, sel).toMatch(/^:where\([^)]*\) :is\(h1, h2, h3\)$/);
+    // The placeholder heading style in base.css only reaches bare placeholder headings.
+    const base = readFileSync('src/styles/base.css', 'utf8');
+    expect(base).not.toMatch(/\.slide h[12]\b/);
+    expect(base).toMatch(/\.slide > h1, \.slide > h2 \{/);
   });
 });
 

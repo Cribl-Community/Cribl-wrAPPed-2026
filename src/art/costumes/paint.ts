@@ -13,10 +13,11 @@ export type Paint =
  * - `back`: behind the body (capes);
  * - `body`: over the body (jackets, straps, armor);
  * - `head`: over the head (hats, glasses);
+ * - `arm`: over the waving arm, under the prop (sleeves), so it waves too;
  * - `held`: in the raised hoof, drawn around the origin, so it waves with the arm;
  * - `float`: floating props around Ian, hidden from assistive tech.
  */
-export type Slot = 'back' | 'body' | 'head' | 'held' | 'float';
+export type Slot = 'back' | 'body' | 'head' | 'arm' | 'held' | 'float';
 
 export interface CostumeProps { slot: Slot }
 

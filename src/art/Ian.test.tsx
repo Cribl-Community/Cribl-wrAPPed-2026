@@ -97,6 +97,39 @@ describe('Ian', () => {
     expect(container.querySelector('.ian-arm .ian-held')?.childElementCount).toBeGreaterThan(0);
   });
 
+  it('the arm slot draws inside the waving arm, under the prop (Token Tamer has a sleeve)', () => {
+    const { container } = render(<Ian costume="tokentamer" label="Ian" />);
+    const arm = container.querySelector('.ian-arm')!;
+    const kids = [...arm.children];
+    const held = kids.findIndex((k) => k.classList.contains('ian-held'));
+    // The arm itself, then the sleeve, then the prop.
+    expect(held).toBeGreaterThan(1);
+    expect(kids[1].querySelector('.ian-c-kumquat')).not.toBeNull();
+  });
+
+  it('floaters move by tokens: costume props 3.6 s / 14 px / 8 deg, the drumroll "?" 2.6 s', () => {
+    const motion = readFileSync('src/story/motion/motion.css', 'utf8');
+    const ian = readFileSync('src/art/ian.css', 'utf8');
+    expect(motion).toMatch(/--ian-float: 3\.6s;/);
+    expect(motion).toMatch(/--ian-float-by: 14px;/);
+    expect(motion).toMatch(/--ian-float-tilt: 8deg;/);
+    expect(motion).toMatch(/--ian-float-q: 2\.6s;/);
+    const kf = /@keyframes ian-float \{([\s\S]*?)\n\}/.exec(ian)?.[1] ?? '';
+    expect(kf).toMatch(/var\(--ian-float-by\)/);
+    expect(kf).toMatch(/var\(--ian-float-tilt\)/);
+    expect(kf).not.toMatch(/\d+px|\d+deg/);
+    expect(ian).toMatch(/\.ian-mono \.ian-float \{ --ian-float-dur: var\(--ian-float-q\); \}/);
+  });
+
+  it('the exit starts on .out (paging away) from the visible pose, and reduced motion skips it', () => {
+    const ian = readFileSync('src/art/ian.css', 'utf8');
+    expect(ian).toMatch(/:not\(\[data-motion="reduced"\]\) :is\(\[data-slide\]:not\(\.in\), \[data-slide\]\.out\) \.ian \{[^}]*transition:[^}]*var\(--dur-ian-exit\) var\(--ease-exit\)/);
+    // The entrance must not hold the pose once done (no `both`/`forwards`), or the exit has no start value.
+    const entrance = /\[data-slide\]\.in:not\(\.out\) \.ian \{ animation: ([^;]*);/.exec(ian)?.[1] ?? '';
+    expect(entrance).toMatch(/ian-in .* backwards$/);
+    expect(readFileSync('src/story/motion/motion.css', 'utf8')).toMatch(/--dur-ian-exit: 420ms;/);
+  });
+
   it('no rectangle behind Ian: no background, no filters, nothing as big as the frame', () => {
     for (const c of [...RUNG_IDS, 'plain'] as Costume[]) {
       const { container, unmount } = render(<Ian costume={c} label="Ian" />);

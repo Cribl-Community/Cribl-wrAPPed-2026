@@ -89,6 +89,11 @@ export default function Shell({ slides, staleDays, renderSlide }: ShellProps) {
     if (!els || els.length === 0) return;
     const n = Math.max(0, Math.min(els.length - 1, i));
     const el = els[n];
+    // The leaving slide starts its exits now, as the move starts, not when it's nearly off screen
+    // (motion brief: Ian's exit). `.out` clears once it has left (useBuild) or when it's the target.
+    const leaving = els[activeRef.current];
+    if (leaving && leaving !== el) leaving.classList.add('out');
+    el.classList.remove('out');
     activeRef.current = n;
     setActive(n);
     moving.current = true;

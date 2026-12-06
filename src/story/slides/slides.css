@@ -35,8 +35,11 @@
   .s .lede { margin-top: 10px; }
 }
 
-/* Resets the placeholder heading style in base.css for real slides. */
-.slide .s :is(h1, h2, h3) { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; }
+/*
+ * Resets the browser's heading style in real slides. `:where` keeps it at the specificity of a bare
+ * element (0,0,1), so every slide heading class (.s-cover-title, .eyebrow, .s-top-title) wins.
+ */
+:where(.slide .s) :is(h1, h2, h3) { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; }
 .slide .s .eyebrow {
   margin: 0 0 18px;
   font: 600 clamp(13px, 1.2vw, 16px)/1.2 var(--font-accent);
@@ -188,8 +191,10 @@
  * Slides with Ian beside the copy (ruling R30: art never overlaps text). Ian lives in his zone on
  * the right (ian.css .ian-spot); the content box ends before it, by the same tokens.
  */
+@media (min-width: 821px) and (min-height: 501px) {
 .s.s-ian { padding-right: calc(var(--ian-right) + var(--ian-w) + var(--ian-gap)); }
-@media (max-width: 820px), (max-height: 500px) { .s.s-ian { padding-right: 64px; } }
+}
+/* Below that, Ian steps aside (ian.css) and the slide keeps its usual narrow padding. */
 /* Ian arrives as the last step (his entrance delay reads the slide's step). */
 .s-ian .ian-spot { --ian-at: calc(var(--s, 0) * var(--step-gap)); }
 

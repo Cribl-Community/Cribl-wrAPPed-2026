@@ -9,7 +9,8 @@ const ACTIVE_ABOVE = 0.55;
 /**
  * Toggles `.in` on each `[data-slide]` under `root` as it enters and leaves the viewport, so a
  * slide builds while the move is still happening and replays when you come back. The class is set
- * on the element directly, so the section's React className must stay static.
+ * on the element directly, so the section's React className must stay static. Shell marks a slide
+ * it pages away from with `.out`; that clears here once the slide has left.
  */
 export function useBuild(root: RefObject<HTMLElement | null>, slidesKey: unknown, onActive: (index: number) => void): void {
   const onActiveRef = useRef(onActive);
@@ -25,7 +26,7 @@ export function useBuild(root: RefObject<HTMLElement | null>, slidesKey: unknown
       for (const e of entries) {
         const el = e.target as HTMLElement;
         if (e.intersectionRatio >= BUILD_AT) el.classList.add('in');
-        else if (e.intersectionRatio < UNBUILD_BELOW) el.classList.remove('in');
+        else if (e.intersectionRatio < UNBUILD_BELOW) el.classList.remove('in', 'out');
         const i = els.indexOf(el);
         if (e.intersectionRatio > ACTIVE_ABOVE && i >= 0) onActiveRef.current(i);
       }

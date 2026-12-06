@@ -49,6 +49,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Captures the IntersectionObserver callbacks; `pass(id, ratio)` reports a slide at that ratio. */
+function captureObserversForOut() {
+  const observers: IntersectionObserverCallback[] = [];
+  class CaptureObserver {
+    constructor(cb: IntersectionObserverCallback) {
+      observers.push(cb);
+    }
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', CaptureObserver);
+  return (id: string, ratio: number) => act(() => {
+    for (const cb of observers) {
+      cb([{ target: section(id), intersectionRatio: ratio } as unknown as IntersectionObserverEntry], {} as IntersectionObserver);
+    }
+  });
+}
+
 describe('Shell', () => {
   it('arriving slide receives focus', () => {
     const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
@@ -79,6 +101,24 @@ describe('Shell', () => {
       fireEvent.keyDown(window, { key: 'End' });
     });
     expect(document.activeElement).toBe(section('recap'));
+  });
+
+  it('marks the leaving slide .out as go() fires, so its exits start with the move', () => {
+    const pass = captureObserversForOut();
+    show();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    });
+    expect(section('cover').classList.contains('out')).toBe(true);
+    expect(section('ingested').classList.contains('out')).toBe(false);
+    // Once it has left, the mark clears, so coming back by any route rebuilds it.
+    pass('cover', 0.02);
+    expect(section('cover').classList.contains('out')).toBe(false);
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+    });
+    expect(section('ingested').classList.contains('out')).toBe(true);
+    expect(section('cover').classList.contains('out')).toBe(false);
   });
 
   it('pause button toggles data-motion', () => {

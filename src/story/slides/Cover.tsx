@@ -28,9 +28,6 @@ export default function Cover({ story, headingId, apiUrl = window.CRIBL_API_URL,
   const title = wsLine ? `Your ${year} ${wsLine}` : `Your ${year}`;
   return (
     <div className="s s-cover s-ian">
-      <div className="ian-spot" style={at(4)}>
-        <Ian costume={costume} label={ianLabel(costume)} />
-      </div>
       <div className="s-inner">
         <p className="eyebrow s-rise" style={at(0)}>Cribl Wrapped</p>
         <h1 id={headingId} className="s-cover-title" aria-label={title}>
@@ -50,6 +47,10 @@ export default function Cover({ story, headingId, apiUrl = window.CRIBL_API_URL,
             hl={[{ w: 'built', c: 'teal' }, { w: 'moved', c: 'violet' }, { w: 'tamed', c: 'kumquat' }]}
           />
         </p>
+      </div>
+      {/* After the copy, so screen readers hear the heading first. */}
+      <div className="ian-spot" style={at(4)}>
+        <Ian costume={costume} label={ianLabel(costume)} />
       </div>
     </div>
   );

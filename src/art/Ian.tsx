@@ -67,6 +67,7 @@ export default function Ian({ costume, label, className, variant = 'color', floa
       {/* The raised arm waves from the shoulder, holding the costume's prop at the hoof. */}
       <g className="ian-arm loop">
         <path d="M262 362 C300 342 318 302 320 262 L348 266 C346 312 322 372 282 396 Z" {...fill('fur')} />
+        {at('arm')}
         <g className="ian-held" transform="translate(334,250)">{at('held')}</g>
         <ellipse cx="334" cy="262" rx="17" ry="12" {...solid('line')} />
       </g>

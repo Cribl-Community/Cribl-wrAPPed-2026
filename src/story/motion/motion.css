@@ -87,7 +87,10 @@
   --ian-wave: 2.4s;
   --ian-wave-by: 7deg;
   --ian-blink: 4.6s;       /* eyes shut for about 100 ms of it */
-  --ian-float: 2.6s;       /* floating props and "?" marks, staggered */
+  --ian-float: 3.6s;       /* a costume's floating props, staggered: drift 14 px and tilt 8 deg */
+  --ian-float-by: 14px;
+  --ian-float-tilt: 8deg;
+  --ian-float-q: 2.6s;     /* the drumroll's "?" marks float faster */
   --ian-tremble: 120ms;    /* the drumroll silhouette's shake */
 }
 
