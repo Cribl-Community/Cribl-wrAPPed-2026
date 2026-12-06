@@ -25,6 +25,12 @@ describe('formatWindow', () => {
     expect(formatWindow({ days: 30 })).toBeUndefined();
     expect(formatWindow()).toBeUndefined();
   });
+
+  it('says "1 day", and under a day is still a window', () => {
+    expect(formatWindow({ days: 1 })).toBe('1 day');
+    expect(formatWindow({ days: 2 })).toBe('2 days');
+    expect(formatWindow({ days: 0 })).toBe('24 hours');
+  });
 });
 
 describe('workspaceFromApiUrl', () => {

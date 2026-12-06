@@ -29,9 +29,9 @@ export default function Ingested({ story, headingId }: SlideProps) {
         </h2>
         {total ? (
           <>
-            <p className="s-big s-step" style={at(1)}>
+            <p className="s-big s-step" style={at(1)} role="img" aria-label={`${total.value} ${total.unit}`}>
               <Odometer text={total.value} />
-              <span className="s-unit">{total.unit}</span>
+              <span className="s-unit" aria-hidden="true">{total.unit}</span>
             </p>
             <p className="lede s-step" style={at(2)}>
               <Words text="flowed through Cribl." hl={[{ w: 'Cribl', c: 'teal' }]} />

@@ -30,7 +30,7 @@ export default function Hoofprint({ story, headingId }: SlideProps) {
         <ul className="s-stats" style={{ '--len': len } as CSSProperties}>
           {shown.map((x, i) => (
             <li key={x.label} className="s-stat s-rise" style={at(1, i)}>
-              <p className="s-stat-n"><Scramble value={x.value} /></p>
+              <p className="s-stat-n"><Scramble value={x.value} gradient /></p>
               <p className="s-stat-l">{x.label}</p>
               {x.sub ? <p className="s-stat-sub">{x.sub}</p> : null}
             </li>

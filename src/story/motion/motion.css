@@ -155,6 +155,8 @@
 .m-chars .m-ch { --sx: calc(var(--i, 0) * var(--ch-advance)); }
 .m-odo { --sw: calc(var(--w, 1) * 1ch); }
 .m-odo :is(.m-col, .m-odo-sep) { --sx: calc(var(--x, 0) * 1ch); }
+.m-scr-g { --sw: calc(var(--w, 1) * 1ch); }
+.m-scr-g :is(.m-col, .m-scr-sep) { --sx: calc(var(--x, 0) * 1ch); }
 @keyframes m-sweep {
   from { background-position: calc(-1 * var(--sx, 0px)) 0; }
   to { background-position: calc(var(--sw) - var(--sx, 0px)) 0; }
@@ -168,6 +170,10 @@
   animation: m-sweep var(--sheen-number) linear infinite;
   animation-delay: calc(var(--lead-digit) + (var(--n, 1) - 1) * var(--digit-gap) + var(--dur-number));
 }
+[data-slide].in .m-scr .m-grad {
+  animation: m-sweep var(--sheen-number) linear infinite;
+  animation-delay: calc(var(--lead-digit) + var(--dur-scramble) + (var(--n, 1) - 1) * var(--digit-gap));
+}
 
 /* ---- Numbers: one clipped, fixed-width cell per character; a digit's strip moves to its value ---- */
 .m-num {
@@ -180,6 +186,8 @@
 }
 .m-col { display: inline-block; height: 1em; line-height: 1; overflow: hidden; }
 .m-odo :is(.m-col, .m-odo-sep) { width: calc(var(--cw, 1) * 1ch); text-align: center; }
+.m-scr-g :is(.m-col, .m-scr-sep:not(.m-scr-suf)) { width: calc(var(--cw, 1) * 1ch); text-align: center; }
+.m-scr-g .m-scr-sep { display: inline-block; }
 .m-odo-sep { display: inline-block; }
 .m-odo-strip, .m-scr-strip { display: block; }
 .m-odo-strip > span, .m-scr-strip > span { display: block; height: 1em; line-height: 1; }
@@ -202,7 +210,7 @@
   transition: transform var(--dur-exit) steps(var(--k));
 }
 [data-slide].in .m-scr-strip {
-  transition: transform calc(var(--dur-scramble) + var(--i, 0) * var(--digit-gap)) steps(var(--k));
+  transition: transform calc(var(--dur-scramble) + var(--i, 0) * var(--digit-gap)) steps(var(--k)) var(--lead-digit);
 }
 
 /* The single pop as the last digit settles. A build, not a loop: pause lets it finish. */
@@ -212,7 +220,7 @@
 }
 [data-slide].in .m-scr {
   animation: m-pop var(--dur-pop) var(--ease-pop) both;
-  animation-delay: calc(var(--dur-scramble) + (var(--n, 1) - 1) * var(--digit-gap));
+  animation-delay: calc(var(--lead-digit) + var(--dur-scramble) + (var(--n, 1) - 1) * var(--digit-gap));
 }
 @keyframes m-pop { 0% { scale: 1; } 40% { scale: 1.14; } 70% { scale: 0.97; } 100% { scale: 1; } }
 

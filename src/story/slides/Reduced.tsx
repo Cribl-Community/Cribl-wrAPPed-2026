@@ -3,12 +3,10 @@ import Words from '../motion/Words';
 import SavedGraph from '../backdrops/SavedGraph';
 import { formatBytes } from '../../data/format';
 import { reductionPercent } from '../../data/usage';
+import { MIN_REDUCTION_PERCENT } from '../../rules/availability';
 import { at } from './slide';
 import type { SlideProps } from './slide';
 import './slides.css';
-
-/** Below this the percent would round to 0, and the slide never brags "0% reduced" (availability.ts). */
-const MIN_PERCENT = 0.5;
 
 /**
  * Slide 3: percent reduced (extra-large) and the data saved, over a quiet graph of data in vs out
@@ -16,7 +14,7 @@ const MIN_PERCENT = 0.5;
  */
 export default function Reduced({ story, headingId }: SlideProps) {
   const { usage } = story.stats;
-  const u = usage.ok && reductionPercent(usage.value) >= MIN_PERCENT ? usage.value : undefined;
+  const u = usage.ok && reductionPercent(usage.value) >= MIN_REDUCTION_PERCENT ? usage.value : undefined;
   const pct = u ? Math.round(reductionPercent(u)) : 0;
   const saved = u ? formatBytes(u.inBytes - u.outBytes) : undefined;
   return (
@@ -27,7 +25,7 @@ export default function Reduced({ story, headingId }: SlideProps) {
         {u && saved ? (
           <>
             <p className="s-big s-step" style={at(1)}>
-              <Scramble value={pct} suffix="%" />
+              <Scramble value={pct} suffix="%" gradient />
             </p>
             <p className="lede s-step" style={at(2)}>
               <Words

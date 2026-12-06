@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
 import type { WrappedStats } from '../../data/types';
 import { DAY, YEAR_START } from '../../config';
 import { buildStory } from '../model';
+import { AA_LARGE, contrastOnLuminance, TEXT_ZONE_CEILING } from '../motion/contrast';
 import type { Story } from '../model';
 import GrowthGraph from '../backdrops/GrowthGraph';
 import RankBars from '../backdrops/RankBars';
@@ -61,6 +63,11 @@ describe('Ingested', () => {
     expect(t).toContain('240'); // 240 TB
     expect(t).toContain('TB');
     expect(t).toMatch(/Busiest day: July 7/);
+  });
+
+  it('names the hero with its unit', () => {
+    render(<Ingested story={story()} headingId="h" />);
+    expect(screen.getByRole('img', { name: '240 TB' })).toBeTruthy();
   });
 
   it('labels the real window when the rows start after Jan 1', () => {
@@ -220,5 +227,35 @@ describe('backdrops', () => {
     cleanup();
     const fromDest = render(<Top story={story({ top: ok({ ...top, sources: [], failedSide: 'sources' }, { days: 30 }) })} headingId="h" />);
     expect(fromDest.container.querySelectorAll('.bd-bar')).toHaveLength(top.destinations.length);
+  });
+});
+
+describe('big numbers', () => {
+  it('Reduced and Hoofprint numbers carry the slide gradient', () => {
+    const r = render(<Reduced story={story()} headingId="h" />);
+    expect(r.container.querySelector('.m-scr.m-scr-g .m-grad')).not.toBeNull();
+    r.unmount();
+    const h = render(<Hoofprint story={story()} headingId="h" />);
+    expect(h.container.querySelectorAll('.s-stat-n .m-scr-g')).toHaveLength(4);
+  });
+
+  /** `--name: value;` pairs from tokens.css, with `var(--x)` references resolved. */
+  const tokens = (() => {
+    const raw = new Map<string, string>();
+    for (const m of readFileSync('src/styles/tokens.css', 'utf8').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) raw.set(m[1], m[2].trim());
+    const resolve = (v: string, d = 0): string =>
+      d > 8 ? v : v.replace(/var\((--[\w-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? `var(${n})`, d + 1));
+    return (k: string) => resolve(raw.get(k) ?? '');
+  })();
+
+  it('every gradient a slide gives its numbers is a text gradient that passes 3:1 at L=0.03', () => {
+    const css = readFileSync('src/story/slides/slides.css', 'utf8');
+    const used = [...css.matchAll(/--grad:\s*var\((--[\w-]+)\)/g)].map((m) => m[1]);
+    expect(new Set(used)).toEqual(new Set(['--grad-year-text', '--grad-teal-text', '--grad-violet-text', '--grad-cyan-text']));
+    for (const k of used) {
+      const stops = tokens(k).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
+      expect(stops.length, k).toBeGreaterThan(1);
+      for (const hex of stops) expect(contrastOnLuminance(hex, TEXT_ZONE_CEILING), `${k} ${hex}`).toBeGreaterThanOrEqual(AA_LARGE);
+    }
   });
 });

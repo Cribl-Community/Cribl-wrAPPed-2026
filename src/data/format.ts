@@ -25,9 +25,14 @@ export function formatTokens(n: number): string {
   return String(Math.round(n));
 }
 
+/**
+ * The label for a short window ("12 days", "1 day"); undefined for a full 30 days or no window.
+ * Under one day of coverage reads "24 hours": it is still a window, never the full 30 days.
+ */
 export function formatWindow(w?: Coverage): string | undefined {
   if (!w || w.days >= 30) return undefined;
-  return `${w.days} days`;
+  if (w.days < 1) return '24 hours';
+  return w.days === 1 ? '1 day' : `${w.days} days`;
 }
 
 /** Cloud workspace name: first dash-separated part of the host label, only for *.cribl.cloud. */

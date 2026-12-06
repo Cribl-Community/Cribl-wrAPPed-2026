@@ -275,16 +275,22 @@ describe('motion.css', () => {
     expect(decls('.m-num')).toMatch(/--digit-gap:\s*min\(var\(--stagger-digit\), calc\(var\(--digit-spread\) \/ max\(var\(--n, 1\) - 1, 1\)\)\)/);
     expect(decls('[data-slide].in .m-odo-strip')).toMatch(/var\(--dur-number\) var\(--ease-out\) calc\(var\(--lead-digit\) \+ var\(--i, 0\) \* var\(--digit-gap\)\)/);
     expect(decls('[data-slide].in .m-odo')).toMatch(/animation-delay:\s*calc\(var\(--lead-digit\) \+ \(var\(--n, 1\) - 1\) \* var\(--digit-gap\) \+ var\(--pop-at\) \* var\(--dur-number\)\)/);
-    expect(decls('[data-slide].in .m-scr-strip')).toMatch(/calc\(var\(--dur-scramble\) \+ var\(--i, 0\) \* var\(--digit-gap\)\) steps/);
-    expect(decls('[data-slide].in .m-scr')).toMatch(/animation-delay:\s*calc\(var\(--dur-scramble\) \+ \(var\(--n, 1\) - 1\) \* var\(--digit-gap\)\)/);
+    expect(decls('[data-slide].in .m-scr-strip')).toMatch(/calc\(var\(--dur-scramble\) \+ var\(--i, 0\) \* var\(--digit-gap\)\) steps\(var\(--k\)\) var\(--lead-digit\)/);
+    expect(decls('[data-slide].in .m-scr')).toMatch(/animation-delay:\s*calc\(var\(--lead-digit\) \+ var\(--dur-scramble\) \+ \(var\(--n, 1\) - 1\) \* var\(--digit-gap\)\)/);
     const budget = tok('--build-budget');
     for (let n = 1; n <= 7; n++) {
       const gap = Math.min(tok('--stagger-digit'), tok('--digit-spread') / Math.max(n - 1, 1));
       const lastStart = (n - 1) * gap;
       const odoRoll = tok('--lead-digit') + lastStart + tok('--dur-number');
       const odoPop = tok('--lead-digit') + lastStart + tok('--pop-at') * tok('--dur-number') + tok('--dur-pop');
-      const scrPop = tok('--dur-scramble') + lastStart + tok('--dur-pop');
+      const scrPop = tok('--lead-digit') + tok('--dur-scramble') + lastStart + tok('--dur-pop');
       expect(Math.max(odoRoll, odoPop, scrPop), `${n} digits`).toBeLessThanOrEqual(budget);
+      // On a slide the hero waits one build step (slides.css `.s-step`); a stat-grid number also
+      // waits for its stat's stagger (Hoofprint: up to 4 stats, so 3 staggers).
+      const stepLead = tok('--step-gap');
+      const statLead = tok('--step-gap') + 3 * tok('--stagger-stat');
+      expect(stepLead + Math.max(odoRoll, odoPop, scrPop), `${n} digits after a step`).toBeLessThanOrEqual(budget);
+      expect(statLead + scrPop, `${n} digits in the 4th stat`).toBeLessThanOrEqual(budget);
     }
     // Short numbers keep the brief's full stagger.
     expect(Math.min(tok('--stagger-digit'), tok('--digit-spread') / 3)).toBe(tok('--stagger-digit'));
