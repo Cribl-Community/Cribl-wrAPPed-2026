@@ -22,6 +22,7 @@ import {
   cleanIanClone,
   copyCard,
   downloadCard,
+  openBlob,
   openCard,
   renderCard,
 } from './card';
@@ -63,6 +64,7 @@ describe('cardContent', () => {
     expect(c.title).toBe('MY 2026 IN CRIBL');
     expect(c.archetype).toBe(s.archetype.rung.name);
     expect(c.level).toBe(s.archetype.level);
+    expect(c.line).toBe(s.archetype.rung.line);
     expect(c.trail).toEqual(s.archetype.trail);
     expect(c.brightSpots).toEqual(s.archetype.brightSpots);
     expect(c.badges).toEqual(s.callouts.map((x) => x.name));
@@ -196,6 +198,7 @@ describe('renderCard', () => {
     expect(t).toContain('MY 2026 IN CRIBL');
     expect(t).toContain(c.archetype);
     expect(t.some((x) => x.includes(`Level ${c.level}`))).toBe(true);
+    expect(t).toContain(c.line);
     for (const stop of c.trail) expect(t).toContain(stop.stop);
     if (c.nextText) expect(t).toContain(c.nextText);
     for (const b of c.brightSpots) {
@@ -215,6 +218,45 @@ describe('renderCard', () => {
     expect(t).toContain('Your journey starts here');
     expect(t.some((x) => x.startsWith('Level'))).toBe(false);
     expect(f.calls.some((x) => x.name === 'roundRect' || x.name === 'arcTo')).toBe(false);
+  });
+});
+
+describe('renderCard fit', () => {
+  const ianDraw = (f: ReturnType<typeof setupCanvas>) => f.calls.find((x) => x.name === 'drawImage' && x.args[0] instanceof HTMLImageElement)!.args as number[];
+
+  it('wraps the archetype line to at most two lines', async () => {
+    const f = setupCanvas();
+    const long = Array.from({ length: 40 }, (_, i) => `word${i}`).join(' ');
+    await renderCard(null, { ...cardContent(story()), line: long }, ianSvg());
+    const rows = f.texts().filter((t) => t.startsWith('word'));
+    expect(rows).toHaveLength(2);
+    expect(rows[1].endsWith('…')).toBe(true);
+  });
+
+  it('keeps Ian at a readable size and everything on the card with the tallest content (titan, 12 badges)', async () => {
+    const f = setupCanvas();
+    const c = cardContent(story('titan'));
+    expect(c.badges).toHaveLength(12);
+    await renderCard(null, { ...c, line: `${c.line} ${c.line}` }, ianSvg());
+    const [, , , w, h] = ianDraw(f);
+    expect(w).toBeGreaterThanOrEqual(170);
+    const ys = f.calls.filter((x) => x.name === 'fillText').map((x) => Number(x.args[2]));
+    expect(Math.min(...ys)).toBeGreaterThan(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(CARD_SIZE - 24);
+    expect(h).toBeGreaterThan(w);
+  });
+
+  it("sizes Ian from his SVG's view box", async () => {
+    const f = setupCanvas();
+    const svg = ianSvg();
+    svg.setAttribute('viewBox', '0 0 400 250');
+    Object.defineProperty(svg, 'viewBox', { configurable: true, value: { baseVal: { x: 0, y: 0, width: 400, height: 250 } } });
+    await renderCard(null, cardContent(story()), svg);
+    const [, , y, w, h] = ianDraw(f);
+    expect(w / h).toBeCloseTo(480 / 330, 1);
+    // The layout below him follows the same size: the lead-in sits right under his box.
+    const lead = f.calls.find((x) => x.name === 'fillText' && String(x.args[0]).startsWith('You were'))!;
+    expect(Number(lead.args[2]) - (y + h)).toBeCloseTo(48, 0);
   });
 });
 
@@ -338,6 +380,14 @@ describe('delivery', () => {
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:card');
+  });
+
+  it('opens a ready blob synchronously', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+    openBlob(new Blob(['x'], { type: 'image/jpeg' }));
+    expect(open).toHaveBeenCalledWith('blob:card', '_blank');
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    expect(() => openBlob(new Blob(['x']))).toThrow(/blocked/i);
   });
 
   it('reports a blocked tab', async () => {

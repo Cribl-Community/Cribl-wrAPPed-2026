@@ -509,6 +509,17 @@ describe('fit at the wave peak (props never cover the ears or horns)', () => {
 });
 
 describe('Data Sleuth', () => {
+  it('draws its "?" and "!" as paths, so no webfont is needed (ruling R39)', () => {
+    const { container } = render(<Ian costume="datasleuth" label="Ian" />);
+    const floaters = container.querySelector('.ian-floaters')!;
+    expect(floaters.querySelector('text')).toBeNull();
+    expect([...floaters.querySelectorAll('[data-glyph]')].map((g) => g.getAttribute('data-glyph'))).toEqual(['?', '!']);
+    for (const g of floaters.querySelectorAll('[data-glyph]')) {
+      expect(g.querySelectorAll('path')).toHaveLength(2);
+      expect(g.querySelector('circle')).not.toBeNull();
+    }
+  });
+
   it('clips the deerstalker plaid to the cap shape', () => {
     const { container } = render(<Ian costume="datasleuth" label="Ian" />);
     const clip = container.querySelector('clipPath');
@@ -530,7 +541,9 @@ describe('Silhouette', () => {
     expect(container.querySelectorAll('[role="img"]')).toHaveLength(1);
     const floaters = container.querySelector('.ian-floaters');
     expect(floaters?.getAttribute('aria-hidden')).toBe('true');
-    expect(floaters?.textContent).toMatch(/\?/);
+    // The "?" marks are paths (ruling R39), not text, so no webfont is involved.
+    expect(floaters?.querySelectorAll('[data-glyph="?"]').length).toBeGreaterThan(0);
+    expect(floaters?.querySelector('text')).toBeNull();
     // The tremble is an idle loop, so pause freezes it and reduced motion never starts it.
     expect(container.querySelector('.ian-tremble')?.classList.contains('loop')).toBe(true);
   });

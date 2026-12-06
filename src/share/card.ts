@@ -19,6 +19,8 @@ export interface CardContent {
   title: 'MY 2026 IN CRIBL';
   archetype: string;
   level?: number;
+  /** The archetype's one-line description, as the recap shows under the name. */
+  line: string;
   trail: ArchetypeResult['trail'];
   nextText?: string;
   brightSpots: BrightSpot[];
@@ -31,6 +33,7 @@ export function cardContent(story: StoryOk): CardContent {
   const c: CardContent = {
     title: 'MY 2026 IN CRIBL',
     archetype: a.rung.name,
+    line: a.rung.line,
     trail: a.trail.map((t) => ({ stop: t.stop, state: t.state })),
     brightSpots: a.brightSpots.map((b) => ({ ...b })),
     badges: story.callouts.map((x) => x.name),
@@ -181,6 +184,13 @@ const W = CARD_SIZE;
 const H = CARD_SIZE;
 const PAD = 72;
 const INNER = W - PAD * 2;
+/** The archetype line wraps narrower than the full width, so it reads as a line, not a banner. */
+const LINE_MAX_W = 860;
+/** Ian's drawn width (padded view box) on the card: the floor keeps the rig about 140 px wide. */
+const IAN_MIN_W = 170;
+const IAN_MAX_W = 330;
+/** The smallest top and bottom margin when the content is tall. */
+const MIN_MARGIN = 24;
 
 const ACCENT_FONT = '"Space Grotesk", system-ui, sans-serif';
 const DISPLAY_FONT = '"Wix Madefor Display", system-ui, sans-serif';
@@ -191,6 +201,7 @@ const F = {
   level: (px: number) => `600 ${px}px ${ACCENT_FONT}`,
   trail: `600 28px ${ACCENT_FONT}`,
   next: `500 26px ${ACCENT_FONT}`,
+  line: `500 26px ${ACCENT_FONT}`,
   start: `600 38px ${ACCENT_FONT}`,
   spotLabel: `600 26px ${ACCENT_FONT}`,
   spotWindow: `500 22px ${ACCENT_FONT}`,
@@ -274,6 +285,26 @@ function badgeRows(ctx: CanvasRenderingContext2D, badges: string[]): { text: str
   return rows;
 }
 
+const LINE_LH = 34;
+/** The line wrapped to `max` px, at most two lines (an overlong second line is cut with "…"). */
+function wrapLine(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+  ctx.font = F.line;
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const test = cur ? `${cur} ${word}` : word;
+    if (cur && ctx.measureText(test).width > max) {
+      lines.push(cur);
+      cur = word;
+    } else cur = test;
+  }
+  if (cur) lines.push(cur);
+  if (lines.length <= 2) return lines;
+  let second = lines.slice(1).join(' ');
+  while (second.length > 1 && ctx.measureText(`${second}…`).width > max) second = second.slice(0, -1).trimEnd();
+  return [lines[0], `${second}…`];
+}
+
 /** Shrinks `px` until `width(px)` fits `max`, down to `min`. */
 function fit(px: number, min: number, max: number, width: (px: number) => number): number {
   let s = px;
@@ -312,18 +343,27 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   const spots = c.brightSpots.slice(0, 3);
   const hasWindow = spots.some((b) => b.window);
   const rows = badgeRows(ctx, c.badges);
+  const lineRows = wrapLine(ctx, c.line, LINE_MAX_W);
 
   const TITLE_H = 40;
   const LEAD_H = 46;
   const NAME_H = nameSize + 10;
   const TRAIL_H = c.trail.length > 0 ? 50 : 0;
   const NEXT_H = c.nextText ? 42 : 0;
+  const LINE_H = lineRows.length > 0 ? lineRows.length * LINE_LH + 12 : 0;
   const SPOTS_H = spots.length > 0 ? 36 + 84 + 44 + (hasWindow ? 32 : 0) : startsHere ? 36 + 52 : 0;
   const BADGES_H = rows.length > 0 ? 36 + rows.length * BADGE_H + (rows.length - 1) * BADGE_GAP : 0;
-  const rest = TITLE_H + 24 + 16 + LEAD_H + NAME_H + TRAIL_H + NEXT_H + SPOTS_H + BADGES_H;
-  const ianW = Math.round(Math.min(330, Math.max(170, ((H - PAD * 1.4 - rest) * (400 + IAN_PAD * 2)) / (500 + IAN_PAD * 2))));
-  const ianH = Math.round((ianW * (500 + IAN_PAD * 2)) / (400 + IAN_PAD * 2));
-  let y = Math.max(PAD * 0.7, (H - (rest + ianH)) / 2);
+  const rest = TITLE_H + 24 + 16 + LEAD_H + NAME_H + LINE_H + TRAIL_H + NEXT_H + SPOTS_H + BADGES_H;
+  // Ian takes what's left, between a floor that keeps him readable and a ceiling, in his padded
+  // view box's aspect (the rig's own size from his SVG).
+  const vb = ian.viewBox?.baseVal;
+  const rigW = vb && vb.width > 0 ? vb.width : 400;
+  const rigH = vb && vb.height > 0 ? vb.height : 500;
+  const aspect = (rigW + IAN_PAD * 2) / (rigH + IAN_PAD * 2);
+  const ianW = Math.round(Math.min(IAN_MAX_W, Math.max(IAN_MIN_W, (H - PAD * 1.4 - rest) * aspect)));
+  const ianH = Math.round(ianW / aspect);
+  // Centered; when it's tight, the margins shrink (never below MIN_MARGIN) rather than Ian.
+  let y = Math.max(MIN_MARGIN, (H - (rest + ianH)) / 2);
 
   // ---- Title
   ctx.textBaseline = 'alphabetic';
@@ -362,6 +402,13 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
     ctx.fillText(levelText, nx + nw, base);
   }
   y += NAME_H;
+
+  // ---- The archetype's line, as on the recap
+  ctx.textAlign = 'center';
+  ctx.font = F.line;
+  ctx.fillStyle = k.mist;
+  lineRows.forEach((l, i) => ctx.fillText(l, W / 2, y + 26 + i * LINE_LH));
+  y += LINE_H;
 
   // ---- Trail: reached stops lit, the next stop hollow and soft; then the next-stop line
   if (c.trail.length > 0) {
@@ -488,7 +535,7 @@ const DOWNLOAD_REVOKE_MS = 1000;
 /** A new tab loads its URL on its own schedule; give it a full minute. */
 const OPEN_REVOKE_MS = 60_000;
 
-function cardBlob(card: HTMLCanvasElement, type: 'image/jpeg' | 'image/png'): Promise<Blob> {
+export function encodeCard(card: HTMLCanvasElement, type: 'image/jpeg' | 'image/png'): Promise<Blob> {
   return new Promise((resolve, reject) => {
     card.toBlob((b) => (b ? resolve(b) : reject(new Error('The image could not be encoded.'))), type, type === 'image/jpeg' ? JPEG_QUALITY : undefined);
   });
@@ -499,7 +546,7 @@ function cardBlob(card: HTMLCanvasElement, type: 'image/jpeg' | 'image/png'): Pr
  * so the menu always offers the other two afterwards.
  */
 export async function downloadCard(card: HTMLCanvasElement): Promise<void> {
-  const url = URL.createObjectURL(await cardBlob(card, 'image/jpeg'));
+  const url = URL.createObjectURL(await encodeCard(card, 'image/jpeg'));
   const a = document.createElement('a');
   a.href = url;
   a.download = CARD_FILE;
@@ -516,16 +563,24 @@ export async function downloadCard(card: HTMLCanvasElement): Promise<void> {
  */
 export async function copyCard(card: Promise<HTMLCanvasElement>): Promise<void> {
   if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error('Copying images is not available here.');
-  await navigator.clipboard.write([new ClipboardItem({ 'image/png': card.then((c) => cardBlob(c, 'image/png')) })]);
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': card.then((c) => encodeCard(c, 'image/png')) })]);
 }
 
-/** Opens the card as a JPEG in a new tab. Throws when the tab is blocked. */
-export async function openCard(card: HTMLCanvasElement): Promise<void> {
-  const url = URL.createObjectURL(await cardBlob(card, 'image/jpeg'));
+/**
+ * Opens an already-encoded JPEG in a new tab, synchronously, so it runs inside the click's user
+ * activation (Safari and popup blockers). Throws when the tab is blocked.
+ */
+export function openBlob(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const tab = window.open(url, '_blank');
   if (!tab) {
     URL.revokeObjectURL(url);
     throw new Error('The new tab was blocked.');
   }
   setTimeout(() => URL.revokeObjectURL(url), OPEN_REVOKE_MS);
+}
+
+/** Encodes the card as a JPEG, then opens it (the fallback when the blob isn't ready at the click). */
+export async function openCard(card: HTMLCanvasElement): Promise<void> {
+  openBlob(await encodeCard(card, 'image/jpeg'));
 }

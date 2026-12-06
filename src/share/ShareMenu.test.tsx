@@ -8,18 +8,21 @@ const renderCard = vi.fn(async () => card);
 const downloadCard = vi.fn(async () => {});
 const copyCard = vi.fn(async () => {});
 const openCard = vi.fn(async () => {});
+const jpegBlob = new Blob(['jpeg'], { type: 'image/jpeg' });
+const encodeCard = vi.fn(async () => jpegBlob);
+const openBlob = vi.fn<(b: Blob) => void>(() => {});
 const snapshotBackground = vi.fn<() => HTMLCanvasElement | null>(() => null);
 
-vi.mock('./card', () => ({ renderCard, downloadCard, copyCard, openCard }));
+vi.mock('./card', () => ({ renderCard, downloadCard, copyCard, openCard, encodeCard, openBlob }));
 vi.mock('../bg/snapshot', () => ({ snapshotBackground }));
 
 const { default: ShareMenu, DOWNLOAD_HINT } = await import('./ShareMenu');
 
-const content: CardContent = { title: 'MY 2026 IN CRIBL', archetype: 'Data Sleuth', level: 3, trail: [], brightSpots: [], badges: ['Pack Rat'] };
+const content: CardContent = { title: 'MY 2026 IN CRIBL', archetype: 'Data Sleuth', level: 3, line: "You don't guess. You search.", trail: [], brightSpots: [], badges: ['Pack Rat'] };
 const ian = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 
 beforeEach(() => {
-  for (const f of [renderCard, downloadCard, copyCard, openCard, snapshotBackground]) f.mockClear();
+  for (const f of [renderCard, downloadCard, copyCard, openCard, encodeCard, openBlob, snapshotBackground]) f.mockClear();
 });
 afterEach(cleanup);
 
@@ -77,10 +80,28 @@ describe('ShareMenu', () => {
     expect(status.textContent).toMatch(/Couldn't copy/);
   });
 
-  it('opens, and shows a blocked tab inline', async () => {
+  it('opens the pre-encoded JPEG synchronously in the click, and shows a blocked tab inline', async () => {
+    const { share, status, option } = setup();
+    await act(async () => fireEvent.click(share)); // render and encode settle
+    expect(encodeCard).toHaveBeenCalledWith(card, 'image/jpeg');
+    fireEvent.click(option('Open image'));
+    // Called before any await: still inside the click.
+    expect(openBlob).toHaveBeenCalledWith(jpegBlob);
+    expect(openCard).not.toHaveBeenCalled();
+    expect(status.textContent).toMatch(/^Opened in a new tab/);
+    openBlob.mockImplementationOnce(() => {
+      throw new Error('blocked');
+    });
+    fireEvent.click(option('Open image'));
+    expect(status.textContent).toMatch(/blocked/);
+  });
+
+  it('falls back to encoding at the click when the JPEG is not ready yet', async () => {
+    encodeCard.mockImplementationOnce(() => new Promise<Blob>(() => {}));
     const { share, status, option } = setup();
     fireEvent.click(share);
     await act(async () => fireEvent.click(option('Open image')));
+    expect(openBlob).not.toHaveBeenCalled();
     expect(openCard).toHaveBeenCalledWith(card);
     expect(status.textContent).toMatch(/^Opened in a new tab/);
     openCard.mockRejectedValueOnce(new Error('blocked'));
@@ -115,6 +136,12 @@ describe('ShareMenu', () => {
       fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
       expect(share.getAttribute('aria-expanded')).toBe('false');
       expect(document.activeElement).toBe(share);
+      expect(pager).not.toHaveBeenCalled();
+      // Open again, step back to Share, then ↓ returns to the first option without paging.
+      fireEvent.click(share);
+      share.focus();
+      fireEvent.keyDown(share, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(option('Download'));
       expect(pager).not.toHaveBeenCalled();
     } finally {
       window.removeEventListener('keydown', pager);

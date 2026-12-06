@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { snapshotBackground } from '../bg/snapshot';
-import { copyCard, downloadCard, openCard, renderCard } from './card';
+import { copyCard, downloadCard, encodeCard, openBlob, openCard, renderCard } from './card';
 import type { CardContent } from './card';
 import './share.css';
 
@@ -31,7 +31,9 @@ const RENDER_FAILED = "Couldn't make the image. Try again.";
 /**
  * The recap's Share control (spec "Share delivery"): a button that discloses Download, Copy image
  * and Open image. The card is rendered once when the menu opens, so each option acts inside its
- * click. Keyboard: opening focuses the first option; ↑/↓ (and ←/→, Home, End) move between options
+ * click; the JPEG is pre-encoded too, so Open calls `window.open` synchronously in its click when it's
+ * ready (Safari and popup blockers need the activation). Keyboard: opening focuses the first option,
+ * and ↓ on Share (while open) returns to it; ↑/↓ (and ←/→, Home, End) move between options
  * without paging the story; Esc closes and returns focus to Share. Results are spoken through a
  * polite live region that's always mounted, in the story's soft text color (never red).
  */
@@ -39,6 +41,8 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const card = useRef<Promise<HTMLCanvasElement> | null>(null);
+  /** The card's JPEG, once encoded, so Open can run synchronously inside its click. */
+  const jpeg = useRef<Blob | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const root = useRef<HTMLDivElement>(null);
@@ -47,10 +51,18 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
   /** Opens the menu and starts the card (background baked now, while the recap's palette shows). */
   const show = () => {
     setMessage('');
+    jpeg.current = null;
     if (ian) {
       const pending = renderCard(snapshotBackground(), content, ian);
       pending.catch(() => {}); // reported by the option that awaits it
       card.current = pending;
+      // Pre-encode the JPEG for Open (and keep only this opening's).
+      pending.then((c) => encodeCard(c, 'image/jpeg')).then(
+        (b) => {
+          if (card.current === pending) jpeg.current = b;
+        },
+        () => {},
+      );
     } else {
       card.current = null;
     }
@@ -81,6 +93,16 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
     const pending = card.current;
     if (!pending) {
       setMessage(NOT_READY);
+      return;
+    }
+    // Open with the JPEG ready: no await before window.open, so the click's activation holds.
+    if (id === 'open' && jpeg.current) {
+      try {
+        openBlob(jpeg.current);
+        setMessage(OPENED);
+      } catch {
+        setMessage(OPEN_BLOCKED);
+      }
       return;
     }
     if (id === 'copy') {
@@ -147,10 +169,16 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
         aria-controls={listId}
         onClick={() => (open ? close(false) : show())}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && open) {
+          if (!open) return;
+          if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
             close(true);
+          } else if (e.key === 'ArrowDown') {
+            // Into the options, without paging the story.
+            e.preventDefault();
+            e.stopPropagation();
+            items.current[0]?.focus();
           }
         }}
       >
