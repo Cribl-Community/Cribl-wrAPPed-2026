@@ -256,6 +256,12 @@ function pill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.closePath();
 }
 
+/** Sets the text state a drawing block relies on, so no block depends on what the last one left. */
+function textAt(ctx: CanvasRenderingContext2D, align: CanvasTextAlign) {
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+}
+
 function hairline(ctx: CanvasRenderingContext2D, y: number, k: CardColors) {
   ctx.fillStyle = k.track;
   ctx.fillRect(PAD, y, INNER, 2);
@@ -366,8 +372,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   let y = Math.max(MIN_MARGIN, (H - (rest + ianH)) / 2);
 
   // ---- Title
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'center';
+  textAt(ctx, 'center');
   ctx.font = F.title;
   ctx.fillStyle = k.mist;
   const spaced = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
@@ -382,11 +387,12 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   y += ianH + 16;
 
   // ---- "You were a…", then the name in the gradient with "· Level N"
+  textAt(ctx, 'center');
   ctx.font = F.lead;
   ctx.fillStyle = k.mist;
   ctx.fillText(youWere(c.archetype), W / 2, y + 32);
   y += LEAD_H;
-  ctx.textAlign = 'left';
+  textAt(ctx, 'left');
   ctx.font = display(nameSize);
   const nw = ctx.measureText(c.archetype).width;
   ctx.font = F.level(Math.round(nameSize * 0.5));
@@ -404,7 +410,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   y += NAME_H;
 
   // ---- The archetype's line, as on the recap
-  ctx.textAlign = 'center';
+  textAt(ctx, 'center');
   ctx.font = F.line;
   ctx.fillStyle = k.mist;
   lineRows.forEach((l, i) => ctx.fillText(l, W / 2, y + 26 + i * LINE_LH));
@@ -412,6 +418,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
 
   // ---- Trail: reached stops lit, the next stop hollow and soft; then the next-stop line
   if (c.trail.length > 0) {
+    textAt(ctx, 'left'); // each label starts after its dot
     ctx.font = F.trail;
     const DOT = 18;
     const LINK = 44;
@@ -439,8 +446,8 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
     });
     y += TRAIL_H;
   }
-  ctx.textAlign = 'center';
   if (c.nextText) {
+    textAt(ctx, 'center');
     ctx.font = F.next;
     ctx.fillStyle = k.soft;
     ctx.fillText(c.nextText, W / 2, y + 28);
@@ -467,7 +474,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
       ctx.font = unitFont(size);
       const uw = b.unit ? ctx.measureText(b.unit).width + 6 : 0;
       const vx = cx - (vw + uw) / 2;
-      ctx.textAlign = 'left';
+      textAt(ctx, 'left');
       ctx.font = display(size);
       ctx.fillStyle = textGradient(ctx, vx, vw, k);
       ctx.fillText(b.value, vx, y + 76);
@@ -476,7 +483,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
         ctx.fillStyle = k.accentText;
         ctx.fillText(b.unit, vx + vw + 6, y + 76);
       }
-      ctx.textAlign = 'center';
+      textAt(ctx, 'center');
       ctx.font = F.spotLabel;
       ctx.fillStyle = k.mist;
       ctx.fillText(b.label, cx, y + 84 + 32);
@@ -491,6 +498,7 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
     y += 18;
     hairline(ctx, y, k);
     y += 18;
+    textAt(ctx, 'center');
     ctx.font = F.start;
     ctx.fillStyle = k.accentText;
     ctx.fillText('Your journey starts here', W / 2, y + 40);
@@ -502,8 +510,8 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
     y += 18;
     hairline(ctx, y, k);
     y += 18;
+    textAt(ctx, 'center');
     ctx.font = F.badge;
-    ctx.textAlign = 'center';
     for (const row of rows) {
       let x = (W - (row.reduce((a, b) => a + b.w, 0) + BADGE_GAP * (row.length - 1))) / 2;
       for (const b of row) {

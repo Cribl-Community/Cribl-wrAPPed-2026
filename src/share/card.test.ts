@@ -110,7 +110,7 @@ describe('card colors', () => {
 
 /** A recording 2D context: every method call lands in `calls`; measureText is a fixed-width guess. */
 function fakeContext() {
-  const calls: { name: string; args: unknown[] }[] = [];
+  const calls: { name: string; args: unknown[]; align?: unknown; baseline?: unknown }[] = [];
   const state: Record<string | symbol, unknown> = { font: '10px sans-serif' };
   const gradient = () => ({ addColorStop: () => {} });
   const ctx = new Proxy(state, {
@@ -124,7 +124,7 @@ function fakeContext() {
         };
       }
       return (...args: unknown[]) => {
-        calls.push({ name: String(p), args });
+        calls.push({ name: String(p), args, align: t.textAlign, baseline: t.textBaseline });
         return p === 'createLinearGradient' || p === 'createRadialGradient' ? gradient() : undefined;
       };
     },
@@ -218,6 +218,42 @@ describe('renderCard', () => {
     expect(t).toContain('Your journey starts here');
     expect(t.some((x) => x.startsWith('Level'))).toBe(false);
     expect(f.calls.some((x) => x.name === 'roundRect' || x.name === 'arcTo')).toBe(false);
+  });
+});
+
+describe('renderCard text state', () => {
+  it('draws trail labels left-aligned, each starting after its dot', async () => {
+    const f = setupCanvas();
+    const c = cardContent(story());
+    expect(c.trail.length).toBeGreaterThan(1);
+    await renderCard(null, c, ianSvg());
+    for (const t of c.trail) {
+      const at = f.calls.findIndex((x) => x.name === 'fillText' && x.args[0] === t.stop);
+      const label = f.calls[at];
+      expect(label.align, t.stop).toBe('left');
+      expect(label.baseline, t.stop).toBe('alphabetic');
+      const dot = f.calls.slice(0, at).reverse().find((x) => x.name === 'arc')!;
+      const [dx, , r] = dot.args as number[];
+      expect(Number(label.args[1]), t.stop).toBeGreaterThan(dx + r);
+    }
+  });
+
+  it('sets the alignment each block needs, whatever came before', async () => {
+    const f = setupCanvas();
+    const c = cardContent(story());
+    await renderCard(null, c, ianSvg());
+    const alignOf = (text: string) => f.calls.find((x) => x.name === 'fillText' && x.args[0] === text)?.align;
+    expect(alignOf(c.title)).toBe('center');
+    expect(alignOf('You were a…')).toBe('center');
+    expect(alignOf(c.archetype)).toBe('left');
+    expect(alignOf(c.line)).toBe('center');
+    if (c.nextText) expect(alignOf(c.nextText)).toBe('center');
+    for (const b of c.brightSpots) {
+      expect(alignOf(b.value)).toBe('left');
+      expect(alignOf(b.label)).toBe('center');
+    }
+    for (const b of c.badges) expect(alignOf(b)).toBe('center');
+    for (const x of f.calls.filter((y) => y.name === 'fillText')) expect(x.baseline).toBe('alphabetic');
   });
 });
 
