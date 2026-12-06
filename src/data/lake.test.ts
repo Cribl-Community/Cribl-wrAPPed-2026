@@ -179,6 +179,11 @@ describe('coverageDays', () => {
     expect(paths).toHaveLength(2);
   });
 
+  it('a head-probe hit on day 2 is still full coverage (30, ruling R4)', async () => {
+    const { c } = fakeClient(started, [ndjson({ isFinished: true }, [{ earliest: range.earliest + 2 * DAY - 3600_000 }])]);
+    expect(await coverageDays(c, 'cribl_metrics', range, autoClock())).toBe(30);
+  });
+
   it('12 days of history', async () => {
     const { c, paths } = fakeClient(started, [
       ndjson({ isFinished: true }),

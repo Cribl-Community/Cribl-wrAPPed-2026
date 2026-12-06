@@ -117,6 +117,21 @@ describe('readFootprint', () => {
     expect((await readFootprint(fakeClient(r).client)).streamWorkers).toEqual({ ok: false, reason: 'error' });
   });
 
+  it('a malformed group item fails the group-derived stats (unknown), never a lower count', async () => {
+    const { client } = fakeClient({ ...live(), '/master/groups': { items: [{ id: 'default', type: 'stream' }, { id: 7 }] } });
+    const f = await readFootprint(client);
+    expect(f.streamGroups.ok).toBe(false);
+    expect(f.edgeFleets.ok).toBe(false);
+    expect(f.groups.ok).toBe(false);
+  });
+
+  it('a malformed Stream AI group item fails only streamAiGroup', async () => {
+    const { client } = fakeClient({ ...live(), '/products/stream-ai/groups': { items: [{ type: 'stream_ai' }] } });
+    const f = await readFootprint(client);
+    expect(f.streamGroups.ok).toBe(true);
+    expect(f.streamAiGroup.ok).toBe(masterItems.some((g) => g.type === 'stream_ai'));
+  });
+
   it('groups 403 fails every group-derived stat', async () => {
     const r = live();
     r['/master/groups'] = new ApiError(403, 'g');

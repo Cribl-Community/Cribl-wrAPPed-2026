@@ -1,4 +1,4 @@
-import { DAY, LOAD_DEADLINE_MS } from '../config';
+import { DAY, LOAD_DEADLINE_MS, YEAR_END } from '../config';
 import { createClient, items, ShapeError } from './client';
 import type { ApiClient } from './client';
 import { aiSourcesFrom, classifyActivity, topFromMetrics } from './activity';
@@ -230,8 +230,9 @@ export async function loadStats(d: LoadDeps, onProgress?: (p: Progress) => void)
       const aiSources = src.counted.ok ? ok(aiSourcesFrom(src.counted.value), src.counted.window) : src.counted;
       set({ activeSources: src.active, activeDestinations: dst.active, aiSources });
       let top: Stats['top'];
-      if (src.lakeFailed && dst.lakeFailed) {
-        const now = d.now();
+      const now = d.now();
+      // The Monitoring fallback reads the last day: after the year ends, that isn't 2026.
+      if (src.lakeFailed && dst.lakeFailed && now < YEAR_END) {
         const [s, t] = await within(Promise.all([recentTop(c, 'input', g.inputs, now), recentTop(c, 'output', g.outputs, now)]));
         top = assembleTop(s, t, true);
       } else {

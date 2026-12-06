@@ -30,12 +30,18 @@ const isGroup = (g: unknown): g is Group =>
 
 const qualifyingAi = (g: Group) => g.type === 'stream_ai' && g.provisioned !== false;
 
+/** Every item must be a group: a malformed one makes the read fail (unknown), never a lower count. */
+const groupsOf = (j: unknown, path: string): Group[] => items(j, path).map((g) => {
+  if (!isGroup(g)) throw new ShapeError(path);
+  return g;
+});
+
 async function readGroups(c: ApiClient): Promise<Group[]> {
-  return items(await c.getJson(GROUPS), GROUPS).filter(isGroup);
+  return groupsOf(await c.getJson(GROUPS), GROUPS);
 }
 
 async function readAiGroups(c: ApiClient): Promise<Group[]> {
-  return items(await c.getJson(AI_GROUPS), AI_GROUPS).filter(isGroup).filter(qualifyingAi);
+  return groupsOf(await c.getJson(AI_GROUPS), AI_GROUPS).filter(qualifyingAi);
 }
 
 async function readNodeCount(c: ApiClient, path: string): Promise<number> {

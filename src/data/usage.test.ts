@@ -8,6 +8,14 @@ import type { Usage } from './types';
 const row = (startTime: number, inBytes = 10, outBytes = 5) => ({ startTime, inBytes, outBytes });
 
 describe('computeUsage', () => {
+  it('a byte count that is not a finite number is a shape failure, never a wrong total', () => {
+    const odd = { startTime: YEAR_START + DAY, inBytes: '12' as unknown as number, outBytes: 5 };
+    expect(computeUsage([row(YEAR_START), odd])).toEqual({ ok: false, reason: 'shape' });
+    expect(computeUsage([row(YEAR_START), { startTime: YEAR_START + DAY, inBytes: 1, outBytes: Number.NaN }]).ok).toBe(false);
+    // Missing counts still read as 0.
+    expect(computeUsage([row(YEAR_START), { startTime: YEAR_START + DAY }]).ok).toBe(true);
+  });
+
   it('boundaries', () => {
     const s = computeUsage([row(YEAR_START - DAY), row(YEAR_START), row(YEAR_END - DAY), row(YEAR_END)]);
     expect(s.ok && s.window?.days).toBe(2);

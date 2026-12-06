@@ -43,6 +43,12 @@ describe('lockActive', () => {
     expect(lockActive({ startedAt: NOW - LOCK_MS }, NOW)).toBe(false);
     expect(lockActive({ startedAt: NOW - 1000, finishedAt: NOW - 10 }, NOW)).toBe(false);
   });
+
+  it('a lock started more than a minute in the future (clock skew) is no lock', () => {
+    expect(lockActive({ startedAt: NOW + 60_000 }, NOW)).toBe(true);
+    expect(lockActive({ startedAt: NOW + 60_001 }, NOW)).toBe(false);
+    expect(lockActive({ startedAt: NOW + 3 * 3600_000 }, NOW)).toBe(false);
+  });
 });
 
 describe('planBoot', () => {

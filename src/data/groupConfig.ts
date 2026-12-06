@@ -28,6 +28,12 @@ const objs = (j: unknown, path: string): Obj[] => items(j, path).map((x) => {
   return x;
 });
 
+/** Route tables: each must carry a `routes` array, or the read fails (unknown), never counts 0. */
+const routeTables = (j: unknown, path: string): Obj[] => objs(j, path).map((t) => {
+  if (!Array.isArray(t.routes)) throw new ShapeError(path);
+  return t;
+});
+
 interface Io { id: string; type: string; disabled: boolean; connections: Obj[] }
 const ios = (j: unknown, path: string): Io[] => objs(j, path).map((o) => ({
   id: String(o.id),
@@ -67,7 +73,7 @@ function startGroup(c: ApiClient, group: Group): GroupRead {
   const inputs = get(at('/system/inputs')).then((j) => ios(j, at('/system/inputs')));
   const outputs = get(at('/system/outputs')).then((j) => ios(j, at('/system/outputs')));
   const pipelines = get(at('/pipelines')).then((j) => objs(j, at('/pipelines')));
-  const routes = get(at('/routes')).then((j) => objs(j, at('/routes')));
+  const routes = get(at('/routes')).then((j) => routeTables(j, at('/routes')));
   const collectors = get(at('/lib/jobs')).then((j) => items(j, at('/lib/jobs')).length);
   const packs = get(at('/packs')).then((j) => packList(j, at('/packs')));
   const lookups = get(at('/system/lookups')).then((j) => items(j, at('/system/lookups')).length);

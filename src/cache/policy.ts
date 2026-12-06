@@ -7,9 +7,15 @@ import type { CacheRecord, Lock } from './record';
 /** From Jan 1 2027 on, nothing is refreshed or saved. */
 export const frozen = (now: number): boolean => now >= YEAR_END;
 
-/** A refresh is in progress: started under LOCK_MS ago and not finished. */
+/** A lock this far in the future comes from a skewed clock and is ignored. */
+const SKEW_MS = 60_000;
+
+/**
+ * A refresh is in progress: started under LOCK_MS ago and not finished. A start more than a minute
+ * ahead (a client clock running fast) is no lock, so it can't strand visitors on the wait screen.
+ */
 export const lockActive = (lock: Lock | undefined, now: number): boolean =>
-  lock !== undefined && lock.finishedAt === undefined && now - lock.startedAt < LOCK_MS;
+  lock !== undefined && lock.finishedAt === undefined && lock.startedAt <= now + SKEW_MS && now - lock.startedAt < LOCK_MS;
 
 export type BootPlan =
   | { kind: 'show'; record: CacheRecord; refresh: boolean }

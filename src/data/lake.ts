@@ -108,7 +108,10 @@ function toMs(v: unknown): number | undefined {
 const earliestOf = (rows: Record<string, unknown>[]): number | undefined =>
   rows.length ? toMs(rows[0].earliest) : undefined;
 
-/** Days of history the dataset holds within range: 0..30, with >= FULL_COVERAGE_DAYS reported as 30. */
+/**
+ * Days of history the dataset holds within range: 0..30. Data in the first 2 days (the head probe)
+ * reports 30 (ruling R4), and so does >= FULL_COVERAGE_DAYS.
+ */
 export async function coverageDays(
   c: ApiClient,
   dataset: 'cribl_logs' | 'cribl_metrics',
@@ -118,7 +121,10 @@ export async function coverageDays(
   const q = coverage(dataset);
   const head: Range = { earliest: range.earliest, latest: Math.min(range.latest, range.earliest + 2 * DAY) };
   let earliest = earliestOf(await runSearch(c, q, head, o));
-  if (earliest === undefined && head.latest < range.latest) earliest = earliestOf(await runSearch(c, q, range, o));
+  // Data in the first 2 days of the range is full coverage (ruling R4). (A probe only finds rows in
+  // its own range; the bound guards a reply that ignored it.)
+  if (earliest !== undefined && earliest <= head.latest) return 30;
+  if (head.latest < range.latest) earliest = earliestOf(await runSearch(c, q, range, o));
   if (earliest === undefined) return 0;
   const days = Math.max(0, Math.round((range.latest - Math.max(earliest, range.earliest)) / DAY));
   return days >= FULL_COVERAGE_DAYS ? 30 : days;

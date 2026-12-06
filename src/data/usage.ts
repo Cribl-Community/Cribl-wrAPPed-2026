@@ -4,9 +4,14 @@ import type { Stat, Usage } from './types';
 
 const WEEK = 7 * DAY;
 
+/** A missing count reads as 0; anything else that isn't a finite number is an odd reply shape. */
+const bytesOk = (v: unknown): boolean => v === undefined || v === null || (typeof v === 'number' && Number.isFinite(v));
+
 export function computeUsage(rows: { startTime: number; inBytes?: number; outBytes?: number }[]): Stat<Usage> {
   const kept = rows.filter((r) => r.startTime >= YEAR_START && r.startTime < YEAR_END);
   if (kept.length === 0) return fail('no 2026 rows');
+  // A string would concatenate into the Ingested headline: unknown, never a wrong number.
+  if (!kept.every((r) => bytesOk(r.inBytes) && bytesOk(r.outBytes))) return fail('shape');
 
   let inBytes = 0;
   let outBytes = 0;

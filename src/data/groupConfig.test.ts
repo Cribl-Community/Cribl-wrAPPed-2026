@@ -103,6 +103,14 @@ describe('readGroupConfig', () => {
     expect(c.routes).toEqual({ ok: true, value: 0 });
   });
 
+  it('a route table without a routes array fails routes (unknown), never counts 0', async () => {
+    const r = empty('default');
+    r['/m/default/routes'] = L([{ id: 'default' }]);
+    const c = await readGroupConfig(fakeClient(r).client, [stream]);
+    expect(c.routes.ok).toBe(false);
+    expect(c.pipelines.ok).toBe(true);
+  });
+
   it('malformed 200 fails the area', async () => {
     const r = empty('default');
     r['/m/default/pipelines'] = {};

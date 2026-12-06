@@ -140,6 +140,15 @@ describe('loadStats', () => {
     expect(result.aiSources.ok).toBe(false);
   });
 
+  it('after the year ends, no Monitoring fallback: recent data is not the 2026 story', async () => {
+    const { result, cribl } = await load([
+      onLake('activity-input', 'start', { status: 400, body: { status: 'error' } }),
+      onLake('activity-output', 'start', { status: 400, body: { status: 'error' } }),
+    ], Date.UTC(2027, 0, 5));
+    expect(cribl.requests.filter((r) => r === 'POST /system/metrics/query')).toHaveLength(0);
+    expect(result.top.ok).toBe(false);
+  });
+
   it('a failed Lake job on one side keeps Lake Top for the other side', async () => {
     const { result, cribl } = await load([
       onLake('activity-output', 'results', { body: '{"isFinished":true,"job":{"id":"x","status":"failed"}}\n' }),
