@@ -5,7 +5,7 @@ import { CACHE_KEY, LOCK_KEY, parseLock, parseRecord, serialize } from './record
 import type { CacheRecord } from './record';
 import { DAY, LOAD_DEADLINE_MS, LOCK_MS, STATS_VERSION, YEAR_END } from '../config';
 import type { LoadDeps, Progress } from '../data/load';
-import { availableCount, ok } from '../data/types';
+import { availableCount, fail, ok, STAT_KEYS } from '../data/types';
 import type { Usage, WrappedStats } from '../data/types';
 import { BASE_URL, fakeClock, fakeCribl, FIXTURE_NOW, onAll, onPath } from '../../test/helpers/fakeCribl';
 import type { FakeClock, Override } from '../../test/helpers/fakeCribl';
@@ -237,6 +237,50 @@ describe('boot', () => {
     expect(last(r)).toEqual({ phase: 'ready', stats: healthy() });
   });
 
+  it('a compute whose load throws shows every stat failed, saves nothing and releases the lock', async () => {
+    const t = setup();
+    const load = async (d: LoadDeps): Promise<WrappedStats> => {
+      await d.sleep(1000);
+      throw new Error('boom');
+    };
+    const r = t.run();
+    await expect(t.clock.run(boot(t.deps(load), r.on))).resolves.toBeUndefined();
+    const end = last(r);
+    expect(end.phase).toBe('ready');
+    if (end.phase === 'ready') {
+      expect(availableCount(end.stats)).toBe(0);
+      for (const k of STAT_KEYS) expect(end.stats[k]).toEqual(fail('error'));
+      expect(end.stats.year).toBe(2026);
+    }
+    expect(r.states.filter((s) => s.phase === 'ready')).toHaveLength(1);
+    expect(t.kv.log).not.toContain(`PUT ${CACHE_KEY}`);
+    expect(t.kv.log.filter((l) => l === `PUT ${LOCK_KEY}`)).toHaveLength(2);
+    expect(parseLock(t.kv.store.get(LOCK_KEY))).toEqual({ startedAt: NOW, finishedAt: NOW + 1000 });
+    t.noDeletes();
+  });
+
+  it('a background refresh whose load throws changes nothing and resolves', async () => {
+    const t = setup();
+    t.kv.store.set(CACHE_KEY, serialize(rec(NOW - 3 * DAY, worse())));
+    const before = t.kv.store.get(CACHE_KEY);
+    const load = async (): Promise<WrappedStats> => { throw new Error('boom'); };
+    const r = t.run();
+    await expect(t.clock.run(boot(t.deps(load), r.on))).resolves.toBeUndefined();
+    expect(r.states).toEqual([{ phase: 'ready', stats: worse(), staleDays: 3 }]);
+    expect(t.kv.store.get(CACHE_KEY)).toBe(before);
+    expect(t.kv.log).not.toContain(`PUT ${CACHE_KEY}`);
+    expect(parseLock(t.kv.store.get(LOCK_KEY))).toEqual({ startedAt: NOW, finishedAt: NOW });
+    t.noDeletes();
+  });
+
+  it('a wait or fresh show that never locked writes no lock', async () => {
+    const t = setup();
+    t.kv.store.set(CACHE_KEY, serialize(rec(NOW - 1000)));
+    const r = t.run();
+    await t.clock.run(boot(t.deps(async () => { throw new Error('unused'); }), r.on));
+    expect(t.kv.log.filter((l) => l.startsWith('PUT'))).toEqual([]);
+  });
+
   it('a failed re-read before the save skips the write', async () => {
     const t = setup();
     t.kv.store.set(CACHE_KEY, serialize(rec(NOW - 3 * DAY)));
@@ -272,5 +316,13 @@ describe('bootOnce', () => {
     bootOnce(t.deps(load), third.on);
     expect(third.states).toEqual([{ phase: 'ready', stats: healthy() }]);
     expect(calls).toHaveLength(1);
+  });
+
+  it('a throwing load leaves no unhandled rejection', async () => {
+    const t = setup();
+    const r = t.run();
+    bootOnce(t.deps(async () => { throw new Error('boom'); }), r.on);
+    await t.clock.advance(60_000);
+    expect(last(r).phase).toBe('ready');
   });
 });

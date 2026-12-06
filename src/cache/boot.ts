@@ -2,6 +2,7 @@ import { STATS_VERSION } from '../config';
 import { createClient } from '../data/client';
 import { loadStats } from '../data/load';
 import type { LoadDeps, Progress } from '../data/load';
+import { fail, STAT_KEYS } from '../data/types';
 import type { WrappedStats } from '../data/types';
 import { createKv } from './kv';
 import { planBoot, shouldPublish, staleDays } from './policy';
@@ -19,10 +20,18 @@ export type BootState =
 
 export interface BootDeps extends LoadDeps { load?: typeof loadStats }
 
+/** Every stat failed: what a compute shows when the load itself throws. */
+function failedStats(reason: string): WrappedStats {
+  const out: Record<string, unknown> = { year: 2026 };
+  for (const k of STAT_KEYS) out[k] = fail(reason);
+  return out as unknown as WrappedStats;
+}
+
 /**
  * Shows the cached story when there is one, otherwise computes it, and keeps the KV cache fresh.
  * Never throws and never deletes. KV read errors count as "no record"; KV write errors are swallowed.
- * Resolves once any save has finished.
+ * A compute whose load throws shows every stat failed and saves nothing; a background refresh that
+ * throws changes nothing on screen. A lock this run wrote is always released. Resolves once any save has finished.
  */
 export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<void> {
   const load = d.load ?? loadStats;
@@ -58,11 +67,19 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
     }
   };
 
+  /** Set once this run writes the lock; the finally below releases it. */
+  let lockedAt: number | undefined;
+  const takeLock = async (): Promise<void> => {
+    const startedAt = d.now();
+    lockedAt = startedAt;
+    await put(LOCK_KEY, JSON.stringify({ startedAt }));
+  };
+
   /**
    * Re-reads the record right before writing, so a concurrent refresh that already saved a
-   * healthier record is not replaced. A failed re-read skips the write. Then releases the lock.
+   * healthier record is not replaced. A failed re-read skips the write.
    */
-  const save = async (next: WrappedStats, startedAt: number): Promise<void> => {
+  const save = async (next: WrappedStats): Promise<void> => {
     let current: CacheRecord | undefined;
     let readable = true;
     try {
@@ -74,7 +91,6 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
     if (readable && shouldPublish(next, current, now)) {
       await put(CACHE_KEY, serialize({ version: STATS_VERSION, year: 2026, computedAt: now, stats: next }));
     }
-    await put(LOCK_KEY, JSON.stringify({ startedAt, finishedAt: d.now() }));
   };
 
   // Loading screen state: one slow-note timer from the first loading frame.
@@ -93,45 +109,59 @@ export async function boot(d: BootDeps, on: (s: BootState) => void): Promise<voi
       if (done) return;
       slow = true;
       emitLoading();
-    });
+    }).catch(() => {});
   };
   const ready = (stats: WrappedStats, stale?: number) => {
     done = true;
     emit(stale === undefined ? { phase: 'ready', stats } : { phase: 'ready', stats, staleDays: stale });
   };
 
-  let record = await readRecord();
-  let lock = await readLock();
-  for (;;) {
-    const now = d.now();
-    const plan = planBoot({ record, lock, now });
-    if (plan.kind === 'show') {
-      ready(plan.record.stats, staleDays(plan.record, now));
-      if (!plan.refresh) return;
-      // Background refresh: the screen never changes during this visit.
-      const startedAt = d.now();
-      await put(LOCK_KEY, JSON.stringify({ startedAt }));
-      const next = await load(d);
-      await save(next, startedAt);
-      return;
-    }
-    if (plan.kind === 'compute') {
+  const run = async (): Promise<void> => {
+    let record = await readRecord();
+    let lock = await readLock();
+    for (;;) {
+      const now = d.now();
+      const plan = planBoot({ record, lock, now });
+      if (plan.kind === 'show') {
+        ready(plan.record.stats, staleDays(plan.record, now));
+        if (!plan.refresh) return;
+        // Background refresh: the screen never changes during this visit.
+        await takeLock();
+        await save(await load(d));
+        return;
+      }
+      if (plan.kind === 'compute') {
+        startLoading();
+        if (plan.save) await takeLock();
+        const next = await load(d, (p) => {
+          progress = p;
+          emitLoading();
+        });
+        ready(next);
+        if (plan.save) await save(next);
+        return;
+      }
+      // wait: another visitor is refreshing. Show its record as soon as it lands; compute once its lock lapses.
       startLoading();
-      const startedAt = d.now();
-      if (plan.save) await put(LOCK_KEY, JSON.stringify({ startedAt }));
-      const next = await load(d, (p) => {
-        progress = p;
-        emitLoading();
-      });
-      ready(next);
-      if (plan.save) await save(next, startedAt);
-      return;
+      await d.sleep(WAIT_POLL_MS);
+      record = await readRecord();
+      lock = await readLock();
     }
-    // wait: another visitor is refreshing. Show its record as soon as it lands; compute once its lock lapses.
-    startLoading();
-    await d.sleep(WAIT_POLL_MS);
-    record = await readRecord();
-    lock = await readLock();
+  };
+
+  try {
+    await run();
+  } catch {
+    // A throwing load (or clock) must not leave the loading screen up; a refresh failure changes nothing.
+    if (!done) ready(failedStats('error'));
+  } finally {
+    if (lockedAt !== undefined) {
+      try {
+        await put(LOCK_KEY, JSON.stringify({ startedAt: lockedAt, finishedAt: d.now() }));
+      } catch {
+        // a throwing clock: the lock lapses on its own after LOCK_MS
+      }
+    }
   }
 }
 
@@ -152,7 +182,7 @@ export function bootOnce(d: BootDeps, on: (s: BootState) => void): void {
   void boot(d, (s) => {
     memo.latest = s;
     memo.listener(s);
-  });
+  }).catch(() => {});
 }
 
 /** Test only: forget the page's boot. */
