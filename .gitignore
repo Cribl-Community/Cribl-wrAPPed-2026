@@ -36,3 +36,7 @@ openapi.json
 .claude/settings.local.json
 .env
 .env.*
+
+# Ian design starter kit (`node scripts/ian-kit/build.mjs` output)
+design/ian-starter-kit/
+design/ian-starter-kit.zip
