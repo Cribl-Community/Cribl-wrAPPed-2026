@@ -514,10 +514,12 @@ describe('Products in use', () => {
     expect(css).toMatch(/\.logo\.off \{[^}]*opacity: 0\.22;[^}]*filter: grayscale\(1\);/);
   });
 
-  it('› a failed product is left out', () => {
+  it('› a failed product is still shown, dimmed and not confirmed', () => {
     const { container } = render(<Products story={story({ guard: fail('403') })} headingId="h" />);
-    expect(container.querySelectorAll('.logo')).toHaveLength(7);
-    expect(logos(container).map((i) => i.alt)).not.toContain('Cribl Guard');
+    expect(container.querySelectorAll('.logo')).toHaveLength(8);
+    const guard = logos(container).find((i) => i.alt === 'Cribl Guard')?.closest('.logo');
+    expect(guard?.classList.contains('off')).toBe(true);
+    expect(guard?.querySelector('.sr-only')?.textContent).toBe(', not confirmed');
     // Still counted against all 8: the read failed, it was not "not used".
     expect(allText(container)).toContain('6 of 8 Cribl products are working for you');
   });

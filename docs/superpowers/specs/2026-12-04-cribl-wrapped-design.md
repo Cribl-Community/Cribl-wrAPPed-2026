@@ -83,7 +83,7 @@ Audience: Cribl.Cloud admins only. Everyone who opens the app sees the same work
 | 6 | What you built | Each stat is a name with a smaller sub-label (owner, 2026-12-05): Sources (ingesting within 30 days), Destinations (receiving within 30 days), Pipelines, Routes, Collectors, Packs (from Dispensary / Uploaded / Built / Preinstalled), Lookup files, Commits (all time). Was: active sources and destinations (30 days), pipelines, routes, collectors, packs installed with where they came from, lookup files, config changes (all time); slowly turning gears behind them | No |
 | 7 | Search & Lake | In this order (owner, 2026-12-05), each with a short sub-label: searches run (by people, 30 days), Lakehouse engines, dashboards, **alerts** (saved searches with notification targets set up and not turned off), notebooks, saved searches (not Cribl's library examples), Search datasets, Lake datasets (both not counting built-ins). A magnifying glass glides over faint log lines behind them | No |
 | 8 | AI assistant | Its own slide (owner, 2026-12-05): AI conversations (extra-large), "…and the assistant did 945K tokens of work for you", then Requests and Assistants used (named in the sub-label), last 30 days. A friendly outline robot waves and "types" in a chat bubble behind them | No |
-| 9 | Products in use | The **official logos** (owner, 2026-12-05) for Stream, Edge, Search, Lake (including Lakehouse), Insights, Stream AI, Guard, Detect: used products first and bright, unused dim. "N of 8 Cribl products are working for you" | No |
+| 9 | Products in use | The **official logos** (owner, 2026-12-05) for Stream, Edge, Search, Lake (including Lakehouse), Insights, Stream AI, Guard, Detect: all 8 always show, used products first and bright, the rest dim and gray. A product whose read failed is dimmed too (owner, 2026-12-08); it never counts as used, and its screen-reader label says "not confirmed", never "not in use". "N of 8 Cribl products are working for you" | No |
 | – | Callouts | One large page per callout earned (see Callouts) | No |
 | – | Still to explore | Up to 7 products not used yet, each with a **Docs link only** for now (owner, 2026-12-05; Learn more links kept in the table below for later). An outline rocket lifts off behind the list | No |
 | – | Drumroll | "Who were you this year?" with a mystery silhouette of Ian; reveals nothing (see Archetype reveal and closing recap) | No |
@@ -569,7 +569,7 @@ Everything else is decided. For the record, decisions closed on 2026-12-04 and 2
 
 **Confirmed by the owner:**
 - **Audience:** admin only; everyone sees the same workspace-wide story.
-- **Failed reads:** unknown means hidden, never zero. A product is "not used" only when its read succeeds and shows no use.
+- **Failed reads:** unknown means hidden, never zero. A product is "not used" only when its read succeeds and shows no use. Exception (owner, 2026-12-08): Products in use shows every logo, so an unknown product appears dimmed there, labeled "not confirmed" for screen readers.
 - **Minimum story:** fewer than 3 stat slides with data shows the "not enough data yet" screen.
 - **Development fixtures:** a dev-only mock data layer is allowed, excluded from production. Production never shows fixture numbers.
 - **Share:**
