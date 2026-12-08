@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ian layer preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; background: #0B1418; color: #F7FBFB; font: 14px/1.45 system-ui, sans-serif; }
+  aside { padding: 24px; border-right: 1px solid #1E3440; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { color: #9FB3BA; margin: 0 0 16px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  select, button { width: 100%; padding: 8px; background: #12232B; color: inherit; border: 1px solid #2C4652; border-radius: 6px; font: inherit; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .check input { width: auto; }
+  ul { padding-left: 18px; color: #9FB3BA; }
+  main { display: grid; place-items: center; padding: 32px; }
+  svg.ian { width: min(70vh, 480px); height: auto; overflow: visible; }
+
+  /* The app's idle loops (src/art/ian.css, src/story/motion/motion.css). */
+  .ian-bob { animation: bob 3.2s ease-in-out infinite; }
+  .ian-arm { transform-box: view-box; transform-origin: 274px 382px; animation: wave 2.4s ease-in-out infinite; }
+  .ian-eyes { transform-box: view-box; animation: blink 4.6s linear infinite; }
+  .ian-float { transform-box: view-box; animation: float 3.6s ease-in-out var(--d, 0ms) infinite; }
+  .paused * { animation-play-state: paused !important; }
+  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  @keyframes wave { 0%, 100% { rotate: 0deg; } 50% { rotate: -7deg; } }
+  @keyframes blink { 0%, 96.9%, 99.1%, 100% { scale: 1 1; } 98% { scale: 1 0.1; } }
+  @keyframes float {
+    0%, 100% { translate: 0 0; rotate: -4deg; opacity: 0.75; }
+    50% { translate: 0 -14px; rotate: 4deg; opacity: 1; }
+  }
+  .guide { display: none; }
+  .guides .guide { display: inline; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Ian layer preview</h1>
+  <p>Stacks this folder's PNGs with the app's real animation. Replace a costume's PNGs, then reload.</p>
+  <label for="costume">Costume</label>
+  <select id="costume"></select>
+  <label class="check"><input type="checkbox" id="guides"> Show pivots and frame</label>
+  <label class="check"><input type="checkbox" id="pause"> Pause</label>
+  <label>Layers found</label>
+  <ul id="layers"></ul>
+</aside>
+<main><svg class="ian" id="ian" viewBox="0 0 400 500" role="img"></svg></main>
+<script>
+  const MANIFEST = /*MANIFEST*/{};
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const sel = document.getElementById('costume');
+  for (const [id, m] of Object.entries(MANIFEST)) {
+    const o = document.createElement('option');
+    o.value = id; o.textContent = `${m.name} — ${id}`;
+    sel.appendChild(o);
+  }
+  const svg = document.getElementById('ian');
+  const list = document.getElementById('layers');
+
+  function image(layer, id, parent) {
+    const img = el('image', { href: `costumes/${id}/${layer}.png`, x: 0, y: 0, width: 400, height: 500 }, parent);
+    const li = document.createElement('li');
+    li.textContent = `${layer}.png`;
+    list.appendChild(li);
+    img.addEventListener('error', () => { img.remove(); li.textContent += ' (missing)'; });
+    return img;
+  }
+
+  function draw(id) {
+    const m = MANIFEST[id];
+    svg.replaceChildren();
+    list.replaceChildren();
+    const has = (l) => m.layers.includes(l);
+    const floaters = el('g', {}, svg);
+    for (const l of m.layers.filter((x) => x.startsWith('float-'))) {
+      const [cx, cy] = m.pivots[l] ?? [200, 250];
+      const g = el('g', { class: 'ian-float', style: `--d:${m.floatDelaysMs[l] ?? 0}ms; transform-origin:${cx}px ${cy}px` }, floaters);
+      image(l, id, g);
+    }
+    const bob = el('g', { class: 'ian-bob' }, svg);
+    if (has('back')) image('back', id, bob);
+    image('body', id, bob);
+    const [ex, ey] = m.pivots.eyes ?? [200, 198];
+    image('eyes', id, el('g', { class: 'ian-eyes', style: `transform-origin:${ex}px ${ey}px` }, bob));
+    if (has('head')) image('head', id, bob);
+    image('arm', id, el('g', { class: 'ian-arm' }, bob));
+
+    const guide = el('g', { class: 'guide' }, svg);
+    el('rect', { x: 0.5, y: 0.5, width: 399, height: 499, fill: 'none', stroke: '#FF00AA', 'stroke-dasharray': '6 4' }, guide);
+    const mark = (x, y, c) => {
+      el('circle', { cx: x, cy: y, r: 6, fill: 'none', stroke: c, 'stroke-width': 2 }, guide);
+      el('path', { d: `M${x - 12} ${y}H${x + 12}M${x} ${y - 12}V${y + 12}`, stroke: c, 'stroke-width': 2 }, guide);
+    };
+    mark(274, 382, '#FF00AA');
+    mark(ex, ey, '#00C2FF');
+    for (const [l, p] of Object.entries(m.pivots)) if (l.startsWith('float-')) mark(p[0], p[1], '#DDFF87');
+  }
+
+  sel.addEventListener('change', () => { draw(sel.value); location.hash = sel.value; });
+  document.getElementById('guides').addEventListener('change', (e) => svg.classList.toggle('guides', e.target.checked));
+  document.getElementById('pause').addEventListener('change', (e) => svg.classList.toggle('paused', e.target.checked));
+  const start = location.hash.slice(1);
+  if (MANIFEST[start]) sel.value = start;
+  draw(sel.value);
+</script>
+</body>
+</html>
