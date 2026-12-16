@@ -16,6 +16,9 @@ import './slides.css';
  * story shows this slide only for a successful read with conversations (availability.ts); the
  * `a` guard below is for the type, not a state the story reaches.
  */
+/** Joins a name's words with no-break spaces, so a long list wraps between names, never inside one. */
+const keepWhole = (name: string) => name.replace(/ /g, '\u00a0');
+
 export default function Ai({ story, headingId }: SlideProps) {
   const { aiUse } = story.stats;
   const a = aiUse.ok ? aiUse.value : undefined;
@@ -25,7 +28,7 @@ export default function Ai({ story, headingId }: SlideProps) {
     ? [
       { label: 'Requests', sub: 'Questions and tasks sent to the assistant', value: a.requests },
       ...(a.assistants.length > 0
-        ? [{ label: 'Assistants used', sub: a.assistants.join(', '), value: a.assistants.length } as const]
+        ? [{ label: 'Assistants used', sub: a.assistants.map(keepWhole).join(', '), value: a.assistants.length } as const]
         : []),
     ]
     : [];

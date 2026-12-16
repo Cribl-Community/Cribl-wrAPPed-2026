@@ -130,7 +130,7 @@ function titan(): WrappedStats {
     packs: ok({ total: 24, bySource: bySource(10, 4, 6, 4) }),
     aiSources: ok(['ai:otel_llm', 'ai:gateway_logs', 'ai:agent_traces', 'ai:vector_db', 'ai:eval_runs'], THIRTY),
     appsOpened: ok(['ai-observability', 'ai-infrastructure', 'cribl-explorer', 'lookup-editor', 'pack-builder', 'health-check', 'cost-tracker', 'audit-viewer'], THIRTY),
-    aiUse: ok({ conversations: 220, requests: 900, tokens: 9_000_000, assistants: ['search', 'stream', 'edge'] }, THIRTY),
+    aiUse: ok({ conversations: 220, requests: 900, tokens: 9_000_000, assistants: ['Pipeline builder', 'AI chat', 'Schema recommender', 'Search query helper', 'lake-agent', 'notebook-agent'] }, THIRTY),
     usage: ok({
       inBytes: 1.2e15,
       outBytes: 3.3e14,

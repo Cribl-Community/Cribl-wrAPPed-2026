@@ -470,6 +470,12 @@ describe('AI assistant', () => {
     expect(subOf(container, 'Assistants used')).toBe(ai.assistants.join(', '));
   });
 
+  it('a long assistants list wraps between names, never inside one', () => {
+    const names = ['AI chat', 'Pipeline builder', 'Schema recommender', 'Search query helper'];
+    const { container } = render(<Ai story={story({ aiUse: ok({ ...ai, assistants: names }, { days: 30 }) })} headingId="h" />);
+    expect(subOf(container, 'Assistants used')).toBe('AI\u00a0chat, Pipeline\u00a0builder, Schema\u00a0recommender, Search\u00a0query\u00a0helper');
+  });
+
   it('› AI slide hidden at 0 conversations', () => {
     const shown = story();
     expect(shown.slides.map((x) => x.id)).toContain('ai');
@@ -640,6 +646,10 @@ describe('illustrative backdrops (owner, 2026-12-06: the prototype\'s size, low 
     expect(rule(bdCss, '.bd-gears')).toMatch(/right: var\(--art-right\);/);
     expect(rule(bdCss, '.backdrop-robot')).toMatch(/inset: auto var\(--art-right\) 0 auto;/);
     expect(rule(bdCss, '.backdrop-rocket')).toMatch(/inset: auto var\(--art-right\) 0 auto;/);
+  });
+
+  it('the assistant names wrap in a narrow, balanced column, clear of the robot', () => {
+    expect(rule(slidesCss, '.s-stats-two .s-stat .s-stat-sub')).toMatch(/max-width: 26ch;[^}]*text-wrap: balance;/);
   });
 
   it('copy over the art carries a dark halo; gradient numbers a glyph-shaped shadow', () => {
