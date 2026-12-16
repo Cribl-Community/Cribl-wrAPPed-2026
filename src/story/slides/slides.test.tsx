@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
 import { callouts } from '../../rules/callouts';
 import type { CalloutId } from '../../rules/callouts';
 import { CALLOUT_NAMES, ianLabel } from '../../art/costume';
+import { IAN_ART, ianArtInline } from '../../art/ianArt';
 import { ARCHETYPE_PALETTE, CALLOUT_ROTATION, slidePalette } from '../../bg/palette';
 import { RUNGS } from '../../rules/archetype';
 import type { ArchetypeResult } from '../../rules/archetype';
@@ -36,6 +37,11 @@ import Reduced from './Reduced';
 import Search from './Search';
 import Top from './Top';
 import { LOGO_FILES } from '../../art/logos';
+
+vi.mock('../../art/ianArt', async (orig) => ({
+  ...(await orig<typeof import('../../art/ianArt')>()),
+  ianArtInline: vi.fn(async () => 'data:image/webp;base64,AAAA'),
+}));
 
 afterEach(cleanup);
 
@@ -935,35 +941,49 @@ describe('Still to explore', () => {
 
 describe('Drumroll', () => {
   it('› drumroll contains no archetype name', () => {
-    const { container } = render(<Drumroll />);
-    const text = allText(container);
     for (const r of RUNGS) {
+      const { container, unmount } = render(<Drumroll archetype={r.id} />);
+      const text = allText(container);
       expect(text, r.name).not.toContain(r.name);
       expect(text, r.id).not.toContain(ianLabel(r.id));
+      expect(text).not.toMatch(/costume|level/i);
+      // The user's own archetype, as an outline: no image, so no costume color can show.
+      expect(container.querySelector('[data-costume]')?.getAttribute('data-costume')).toBe(r.id);
+      expect(container.querySelector('.ian-mono')).not.toBeNull();
+      expect(container.querySelector('.ian-mono img:not(.ian-sil-img)')).toBeNull();
+      unmount();
     }
-    expect(text).not.toMatch(/costume|level/i);
-    // Plain Ian as a silhouette: no costume to spoil it.
-    expect(container.querySelector('[data-costume]')?.getAttribute('data-costume')).toBe('plain');
-    expect(container.querySelector('.ian-mono')).not.toBeNull();
   });
 
-  it('takes no props, so it can never render archetype data', () => {
-    expect(Drumroll.length).toBe(0);
-    // @ts-expect-error The drumroll takes no props (spec: it gives nothing away).
+  it('takes only the archetype, never its name or color', () => {
+    const ok = <Drumroll archetype="titan" />;
+    expect(ok).toBeTruthy();
+    // @ts-expect-error The drumroll takes only the archetype id (spec: it gives nothing away).
     const bad = <Drumroll story={story()} />;
     expect(bad).toBeTruthy();
+  });
+
+  it('shows the outline once the mask loads, or the blacked-out image if it cannot', async () => {
+    const { container, unmount } = render(<Drumroll archetype="titan" />);
+    expect(container.querySelector('.ian-sil')?.getAttribute('data-ready')).toBe('false');
+    await waitFor(() => expect(container.querySelector('.ian-sil')?.getAttribute('data-ready')).toBe('true'));
+    expect(container.querySelector('.ian-sil')?.getAttribute('style')).toContain('data:image/webp;base64,AAAA');
+    unmount();
+    vi.mocked(ianArtInline).mockRejectedValueOnce(new Error('nope'));
+    const r = render(<Drumroll archetype="titan" />);
+    await waitFor(() => expect(r.container.querySelector('img.ian-sil-img')?.getAttribute('src')).toBe(IAN_ART.titan));
   });
 
   it('carries the heading id Shell labels the section with', () => {
     const shell = readFileSync('src/story/Shell.tsx', 'utf8');
     expect(shell).toContain('const headingId = `slide-${s.id}-title`;');
     expect(DRUMROLL_HEADING_ID).toBe(`slide-${'drumroll'}-title`);
-    const { container } = render(<Drumroll />);
+    const { container } = render(<Drumroll archetype="datasleuth" />);
     expect(container.querySelector(`#${DRUMROLL_HEADING_ID}`)?.tagName).toBe('H2');
   });
 
   it('says the spec\'s lines in order, each once, with the dots hidden and looping', () => {
-    const { container } = render(<Drumroll />);
+    const { container } = render(<Drumroll archetype="datasleuth" />);
     expect(screen.getByRole('heading', { level: 2 }).getAttribute('aria-label')).toBe('Who were you this year?');
     const ps = [...container.querySelectorAll('.s-inner > p')];
     expect(ps[0]?.textContent).toBe('One more thing…');

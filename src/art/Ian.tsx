@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
 import type { Costume } from './costume';
 import { IAN_ART, IAN_MOTION } from './ianArt';
+import { vars } from './vars';
 import './ian.css';
 
 export type { Costume } from './costume';
@@ -10,10 +10,6 @@ interface IanProps {
   /** The accessible name; the whole picture is one image. */
   label: string;
   className?: string;
-  /** `silhouette`: the image blacked out, glowing at the edges and trembling (the drumroll). */
-  variant?: 'color' | 'silhouette';
-  /** Extra floating marks around him (hidden from assistive tech). */
-  floaters?: ReactNode;
 }
 
 /**
@@ -39,8 +35,6 @@ const DRIFT = [
   { x: 92, y: 56, s: 16, d: 2500 },
 ];
 
-const vars = (v: Record<string, string | number>) => v as CSSProperties;
-
 /**
  * Ian the goat (spec "Art plan"): the design team's image for the costume, as delivered, inside
  * motion wrappers. `.ian` carries the entrance and exit; `.ian-idle` the bounce; `.ian-big` the
@@ -51,8 +45,7 @@ const vars = (v: Record<string, string | number>) => v as CSSProperties;
  * and reduced motion keeps him still. No ids (two Ians cross-fade on screen) and no background
  * behind him; the sparkles are small shapes, never a box.
  */
-export default function Ian({ costume, label, className, variant = 'color', floaters }: IanProps) {
-  const mono = variant === 'silhouette';
+export default function Ian({ costume, label, className }: IanProps) {
   const { ground, move } = IAN_MOTION[costume];
   const art = (
     <img
@@ -61,38 +54,31 @@ export default function Ian({ costume, label, className, variant = 'color', floa
       alt=""
       draggable={false}
       // The cover's plain Ian decodes before his entrance; the rest load normally.
-      fetchPriority={costume === 'plain' && !mono ? 'high' : undefined}
+      fetchPriority={costume === 'plain' ? 'high' : undefined}
     />
   );
   return (
     <div
-      className={['ian', mono ? 'ian-mono' : '', className ?? ''].filter(Boolean).join(' ')}
+      className={['ian', className ?? ''].filter(Boolean).join(' ')}
       role="img"
       aria-label={label}
       data-costume={costume}
       data-move={move}
       data-ground={ground ? '' : undefined}
     >
-      {mono ? null : (
-        <div className="ian-sparkles" aria-hidden="true">
-          {BURST.map((b, i) => (
-            <span key={`b${i}`} className={`ian-burst ${b.star ? 'ian-spark-star' : 'ian-spark-dot'}`} style={vars({ '--x': b.x, '--y': b.y, '--sz': `${b.s}px` })} />
-          ))}
-          {DRIFT.map((d, i) => (
-            <span
-              key={`d${i}`}
-              className={`ian-spark-drift loop ${i % 2 ? 'ian-spark-dot' : 'ian-spark-star'}`}
-              style={vars({ left: `${d.x}%`, top: `${d.y}%`, '--sz': `${d.s}px`, '--d': `${d.d}ms` })}
-            />
-          ))}
-        </div>
-      )}
-      {mono ? (
-        <div className="ian-tremble loop">{art}</div>
-      ) : (
-        <div className="ian-idle loop"><div className="ian-big loop">{art}</div></div>
-      )}
-      {floaters ? <div className="ian-floaters" aria-hidden="true">{floaters}</div> : null}
+      <div className="ian-sparkles" aria-hidden="true">
+        {BURST.map((b, i) => (
+          <span key={`b${i}`} className={`ian-burst ${b.star ? 'ian-spark-star' : 'ian-spark-dot'}`} style={vars({ '--x': b.x, '--y': b.y, '--sz': `${b.s}px` })} />
+        ))}
+        {DRIFT.map((d, i) => (
+          <span
+            key={`d${i}`}
+            className={`ian-spark-drift loop ${i % 2 ? 'ian-spark-dot' : 'ian-spark-star'}`}
+            style={vars({ left: `${d.x}%`, top: `${d.y}%`, '--sz': `${d.s}px`, '--d': `${d.d}ms` })}
+          />
+        ))}
+      </div>
+      <div className="ian-idle loop"><div className="ian-big loop">{art}</div></div>
     </div>
   );
 }

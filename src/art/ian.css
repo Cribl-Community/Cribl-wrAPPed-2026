@@ -13,9 +13,24 @@
 .ian-idle { position: relative; }
 .ian-art { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 
-/* ---- Silhouette (until the drumroll mask): the image blacked out; the glow follows the shape
-   (drop-shadow), never a box. The "?" marks sit outside the blacked-out image, in their own color. ---- */
-.ian-mono .ian-art { filter: brightness(0); }
+/* ---- Silhouette (the drumroll): a violet fill masked by the archetype's image (--sil, a data: URL),
+   hidden until it loads so a violet box never shows. If it can't load, the image itself is blacked
+   out. The glow follows the shape (drop-shadow), never a box; the "?" marks sit outside it. ---- */
+.ian-sil {
+  width: 100%;
+  height: 100%;
+  background: var(--ian-sil-fill);
+  mask-image: var(--sil);
+  -webkit-mask-image: var(--sil);
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+.ian-sil[data-ready="false"] { visibility: hidden; }
+.ian-sil-img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0); user-select: none; -webkit-user-drag: none; }
 .ian-mono {
   filter:
     drop-shadow(0 0 1.5px var(--ian-sil-edge))

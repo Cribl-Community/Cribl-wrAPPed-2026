@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { callouts } from '../rules/callouts';
 import { mockStats } from '../data/dev/mockStats';
 import { RECAP_STEPS } from '../story/slides/recapText';
 import Ian from './Ian';
 import Silhouette from './Silhouette';
 import { CALLOUT_NAMES, COSTUME_IDS, ianLabel, isCostume } from './costume';
-import { IAN_ART, IAN_MOTION } from './ianArt';
+import { IAN_ART, IAN_MOTION, ianArtInline } from './ianArt';
+
+vi.mock('./ianArt', async (orig) => ({
+  ...(await orig<typeof import('./ianArt')>()),
+  ianArtInline: vi.fn(async () => 'data:image/webp;base64,AAAA'),
+}));
 
 afterEach(cleanup);
 
@@ -112,7 +117,7 @@ describe('Ian', () => {
       <div>
         <Ian costume="speedy" label="a" />
         <Ian costume="titan" label="b" />
-        <Silhouette />
+        <Silhouette archetype="titan" />
       </div>,
     );
     expect(container.querySelectorAll('.ian')).toHaveLength(3);
@@ -136,24 +141,59 @@ describe('Ian', () => {
     expect(slides).toMatch(/\.s-recap \{ --spark: var\(--accent\); \}/);
   });
 
-  it('the silhouette has no sparkles, a trembling blacked-out image and its "?" marks', () => {
-    const { container } = render(<Silhouette />);
+  it('the silhouette is the archetype\'s outline: a masked fill, no image, no sparkles, "?" marks', async () => {
+    const { container } = render(<Silhouette archetype="titan" />);
     const pic = screen.getByRole('img', { name: 'A mystery silhouette of Ian the goat' });
-    expect(pic.getAttribute('data-costume')).toBe('plain');
+    expect(pic.getAttribute('data-costume')).toBe('titan');
     expect(pic.classList.contains('ian-mono')).toBe(true);
     expect(container.querySelectorAll('[role="img"]')).toHaveLength(1);
     expect(container.querySelector('.ian-sparkles')).toBeNull();
     expect(container.querySelector('.ian-idle, .ian-big')).toBeNull();
-    expect(container.querySelector('.ian-tremble.loop img.ian-art')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    // Hidden until the data URL arrives, so a violet box never shows.
+    expect(container.querySelector('.ian-tremble.loop > .ian-sil')?.getAttribute('data-ready')).toBe('false');
+    await act(async () => {});
+    const sil = container.querySelector('.ian-sil') as HTMLElement;
+    expect(sil.getAttribute('data-ready')).toBe('true');
+    expect(sil.getAttribute('style')).toContain('--sil: url(data:image/webp;base64,AAAA)');
     const qs = container.querySelectorAll('.ian-q');
     expect(qs.length).toBeGreaterThan(0);
     for (const q of qs) {
       expect(q.classList.contains('loop')).toBe(true);
       expect(q.closest('[aria-hidden="true"]')).not.toBeNull();
-      // Outside the blacked-out image, so the marks keep their color.
+      // Outside the masked fill, so the marks keep their color.
       expect(q.closest('.ian-tremble')).toBeNull();
     }
-    expect(ianCss()).toMatch(/\.ian-mono \.ian-art \{[^}]*filter: brightness\(0\)/);
+    const css = ianCss();
+    expect(css).toMatch(/\.ian-sil \{[^}]*background: var\(--ian-sil-fill\);[^}]*mask-image: var\(--sil\);[^}]*-webkit-mask-image: var\(--sil\);[^}]*mask-size: contain;[^}]*mask-repeat: no-repeat;[^}]*mask-position: center;/);
+    expect(css).toMatch(/\.ian-sil\[data-ready="false"\] \{ visibility: hidden; \}/);
+    expect(css).toMatch(/\.ian-sil-img \{[^}]*filter: brightness\(0\)/);
+  });
+
+  it('the silhouette falls back to the blacked-out image if the mask cannot load', async () => {
+    vi.mocked(ianArtInline).mockRejectedValueOnce(new Error('nope'));
+    const { container } = render(<Silhouette archetype="titan" />);
+    await act(async () => {});
+    expect(container.querySelector('.ian-sil')).toBeNull();
+    expect(container.querySelector('.ian-tremble img.ian-sil-img')?.getAttribute('src')).toBe(IAN_ART.titan);
+  });
+
+  it('a stale load is ignored when the archetype changes', async () => {
+    let first!: (u: string) => void;
+    vi.mocked(ianArtInline).mockImplementationOnce(() => new Promise<string>((r) => { first = r; }));
+    const { container, rerender } = render(<Silhouette archetype="titan" />);
+    rerender(<Silhouette archetype="datasleuth" />);
+    await act(async () => { first('data:image/webp;base64,STALE'); });
+    const sil = container.querySelector('.ian-sil') as HTMLElement;
+    expect(sil.getAttribute('data-ready')).toBe('true');
+    expect(sil.getAttribute('style')).not.toContain('STALE');
+  });
+
+  it('reduced motion hides only the sparkles, never the silhouette', () => {
+    for (const [sel] of rules(ianCss())) {
+      if (sel.includes('[data-motion="reduced"]')) expect(sel, sel).not.toMatch(/\.ian-sil|\.ian-art|\.ian-mono/);
+    }
+    expect(ianCss()).not.toMatch(/\.ian-sil[^{]*\{[^}]*display: none/);
   });
 
   it('the exit starts on .out (paging away) from the visible pose, and reduced motion skips it', () => {
@@ -238,7 +278,8 @@ describe('Ian', () => {
       unmount();
     }
     for (const [sel, body] of rules(ianCss())) {
-      if (!/background/.test(body)) continue;
+      // The silhouette's fill is clipped to Ian's shape by its mask, so it is never a box.
+      if (!/background/.test(body) || /mask-image: var\(--sil\)/.test(body)) continue;
       expect(sel, sel).toMatch(/\.ian-(burst|spark-drift|spark)\b/);
       expect(body, sel).toMatch(/border-radius: 50%|clip-path:/);
     }
@@ -278,7 +319,7 @@ describe('Ian', () => {
     }
     expect(seen).toBeGreaterThan(4);
     // In the DOM, every loop class carries .loop (pause freezes it, reduced motion never starts it).
-    const { container } = render(<div><Ian costume="titan" label="a" /><Ian costume="speedy" label="b" /><Silhouette /></div>);
+    const { container } = render(<div><Ian costume="titan" label="a" /><Ian costume="speedy" label="b" /><Silhouette archetype="titan" /></div>);
     for (const l of LOOPS) {
       for (const el of container.querySelectorAll(l)) expect(el.classList.contains('loop'), l).toBe(true);
     }

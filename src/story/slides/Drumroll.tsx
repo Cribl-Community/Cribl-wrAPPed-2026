@@ -1,10 +1,11 @@
+import type { RungId } from '../../rules/archetype';
 import Silhouette from '../../art/Silhouette';
 import Chars from '../motion/Chars';
 import Words from '../motion/Words';
 import { at } from './slide';
 import './slides.css';
 
-/** The heading id Shell labels this slide with (`slide-${id}-title`); fixed, since the slide takes no props. */
+/** The heading id Shell labels this slide with (`slide-${id}-title`). */
 export const DRUMROLL_HEADING_ID = 'slide-drumroll-title';
 
 const QUESTION = 'Who were you this year?';
@@ -12,12 +13,12 @@ const QUESTION = 'Who were you this year?';
 /**
  * The drumroll (spec "The drumroll and the reveal"): "One more thing…", "Who were you this year?"
  * letter by letter, "We added it all up. Your Cribl type is ready." and "Drumroll, please…" with
- * bouncing dots, beside a glowing, trembling silhouette of plain Ian with "?" marks floating around
- * him. It gives nothing away: it takes no props, so it can never render archetype data, and its
- * palette is a fixed violet (bg/palette.ts). Ian enters from the click (`.arriving`), so he
+ * bouncing dots, beside a glowing, trembling silhouette of the user's own archetype with "?" marks floating around
+ * him. It gives nothing away: it takes only the archetype id (the outline), never its name or
+ * colors, and its palette is a fixed violet (bg/palette.ts). Ian enters from the click (`.arriving`), so he
  * cross-fades with the last callout's Ian.
  */
-export default function Drumroll() {
+export default function Drumroll({ archetype }: { archetype: RungId }) {
   return (
     <div className="s s-ian s-drumroll">
       <div className="s-inner">
@@ -40,7 +41,7 @@ export default function Drumroll() {
       </div>
       {/* After the copy, so screen readers hear the question first. */}
       <div className="ian-spot">
-        <Silhouette />
+        <Silhouette archetype={archetype} />
       </div>
     </div>
   );
