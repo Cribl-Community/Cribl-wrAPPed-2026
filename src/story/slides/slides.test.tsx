@@ -130,6 +130,14 @@ describe('Ian zone (ruling R30: art never overlaps text)', () => {
     expect(spot).toMatch(/width: var\(--ian-w\);/);
   });
 
+  it('the cover year never exceeds its column: the column is a size container and the year caps at a cqi term', () => {
+    expect(rule(slidesCss, '.s-cover .s-inner')).toMatch(/container-type: inline-size;/);
+    // "2026" in Wix Madefor Display 800 at -0.05em runs about 2.45em wide, so 40cqi (2.45 x 40 < 100) fits.
+    expect(rule(slidesCss, '.s-cover-year')).toMatch(/font-size: min\(clamp\(104px, min\(26vw, 40vh\), 380px\), (\d+)cqi\);/);
+    const cqi = Number(/, (\d+)cqi\)/.exec(rule(slidesCss, '.s-cover-year'))![1]);
+    expect((2.45 * cqi) / 100).toBeLessThanOrEqual(1);
+  });
+
   it('the zone is vw and vh with px caps, and Ian stays clear of the dots and the controls', () => {
     expect(tokens('--ian-w')).toMatch(/^clamp\(\d+px, min\(\d+vw, \d+vh\), \d+px\)$/);
     const [, minPx, vw, vh, maxPx] = /clamp\((\d+)px, min\((\d+)vw, (\d+)vh\), (\d+)px\)/.exec(tokens('--ian-w'))!.map(Number);

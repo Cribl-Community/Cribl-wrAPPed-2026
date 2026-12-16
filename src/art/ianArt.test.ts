@@ -16,9 +16,9 @@ describe('Ian art', () => {
   it('IAN_ART and IAN_MOTION cover every costume', () => {
     for (const id of COSTUME_IDS) { expect(IAN_ART[id], id).toBeTruthy(); expect(IAN_MOTION[id], id).toBeDefined(); }
   });
-  it('only Titan and Bleating Edge are ground art, and neither hops', () => {
+  it('the art with a painted ground is ground art, and none of it hops', () => {
     const ground = COSTUME_IDS.filter((id) => IAN_MOTION[id].ground).sort();
-    expect(ground).toEqual(['bleating', 'titan']);
+    expect(ground).toEqual(['apps', 'bleating', 'datasleuth', 'inspector', 'titan']);
     for (const id of ground) expect(['hop', 'dash', 'rise']).not.toContain(IAN_MOTION[id].move);
   });
   it('big moves follow the spec table', () => {

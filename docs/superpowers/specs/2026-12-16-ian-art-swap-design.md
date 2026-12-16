@@ -32,7 +32,7 @@ The Cribl design team delivered finished art for Ian: 18 PNGs in `inspiration/de
 - **Opaque origin.** The iframe sandbox has no `allow-same-origin` (APP_DEFINITION.md), so the page's origin is `null` and every asset URL is cross-origin to it. A plain `<img>` displays fine. But **CSS `mask-image` fetches its image in CORS mode, and drawing a cross-origin image onto a `<canvas>` taints it**, so `toBlob` fails. Today's share card works only because Ian is an SVG turned into a `data:` URL. Whatever the silhouette and the share card use must be proven in the live preview, which runs in the same sandboxed iframe on the real Leader (the author's call). Installed mode is checked at release, from `main`, per the release process; no throwaway packages from this branch. Today's share card already draws a `data:` SVG onto a canvas in installed mode, so `data:` images are the first choice.
 - Ian's spot is 4:5 (`viewBox 0 0 400 500`) and up to 500 CSS px wide (`--ian-w`); the art is also 4:5, so layout is unchanged. `Pipeline Pro` and `Plain Ian` are 2500×3125, the rest 1200×1500; same shape.
 - All art has transparent backgrounds (checked).
-- The delivered art is a **full-body goat seen from the side**, not the front-facing waving bust the main doc describes. Some images have extras painted in: Bleating has a ground shadow and "BAAAA" lettering, Telemetry Titan stands on a fountain.
+- The delivered art is a **full-body goat seen from the side**, not the front-facing waving bust the main doc describes. Some images have extras painted in: Bleating has a ground shadow and "BAAAA" lettering, Telemetry Titan stands on a fountain, and App Enthusiast and Inspector have shadows and Data Sleuth a magnifying glass on the floor (the last three found in the live-preview check, 2026-12-16).
 - Motion follows the existing system (`motion.css`, `ian.css`): idle loops carry `.loop` (pause freezes them, reduced motion never starts them), loops pause off-slide, the incoming Ian cross-fades with the outgoing one.
 
 ## Approaches considered
@@ -76,9 +76,10 @@ All of it is whole-image motion (translate, rotate, scale, squash) on wrappers a
 | Data Conductor | sways side to side, on the beat |
 | Bot Buddy, AI Agent | a quick lean in and pop |
 | Telemetry Titan (recap) | a glow pulse with a slight swell, no hop (fountain) |
+| App Enthusiast, Inspector, Data Sleuth | a glow pulse in place, no hop (ground art) |
 | All others | default hop and wiggle |
 
-- **Art with a ground element (the author's call):** Telemetry Titan (fountain) and Bleating Edge (ground shadow) don't hop or bounce up and down, so the fountain and shadow stay put visually. Their idle is a sway, tilt and gentle squash; their big moves stay in place. Each image's allowed motion lives in one per-costume table next to the image map.
+- **Art with a ground element (the author's call):** Telemetry Titan (fountain), Bleating Edge (ground shadow), App Enthusiast and Inspector (shadows) and Data Sleuth (magnifying glass on the floor) don't hop; the last three were added in the live-preview check, 2026-12-16, and use the pulse big move or bounce up and down, so the fountain and shadow stay put visually. Their idle is a sway, tilt and gentle squash; their big moves stay in place. Each image's allowed motion lives in one per-costume table next to the image map.
 - **Sparkles:** a burst in the slide's palette colors pops when he lands. A few sparkles keep drifting around him while the slide shows. They're drawn as separate light shapes behind and around him, never a box.
 - **Drumroll:** tremble, glow and "?" marks as today (no bounce, no big move, no sparkles: suspense, not party).
 - **Recap:** the springiest entrance and a bigger burst, timed with the name reveal; then idle and big moves like a callout.

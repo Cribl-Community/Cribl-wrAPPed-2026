@@ -117,11 +117,15 @@
   color: var(--text-strong);
 }
 .s-cover-title > span { display: block; }
+/* The cover's text column is a size container so the year can size to it. */
+.s-cover .s-inner { container-type: inline-size; }
 .s-cover-your { font-size: clamp(36px, 5vw, 72px); }
 .s-cover-year {
   --grad: var(--grad-year-text);
   margin: 0.02em 0 0.06em -0.04em;
   font-size: clamp(104px, min(26vw, 40vh), 380px);
+  /* Never wider than the text column (it ends before Ian, R30): "2026" runs about 2.45em wide, so 40cqi fits. */
+  font-size: min(clamp(104px, min(26vw, 40vh), 380px), 40cqi);
   letter-spacing: -0.05em;
 }
 .s-cover-ws { font-size: clamp(28px, 4.4vw, 64px); }

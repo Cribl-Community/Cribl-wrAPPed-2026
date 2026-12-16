@@ -48,27 +48,27 @@ export const IAN_ASPECT = 4 / 5;
 export type BigMove = 'hop' | 'dash' | 'lunge' | 'rise' | 'beat' | 'pop' | 'pulse';
 
 /**
- * Per-costume motion: `ground` art (Titan's fountain, Bleating Edge's shadow) never moves vertically,
+ * Per-costume motion: `ground` art (Titan's fountain, Bleating Edge's, App Enthusiast's and Inspector's shadows, Data Sleuth's glass on the floor) never moves vertically,
  * and `move` is the big move every few seconds (hop with a wiggle unless the spec says otherwise).
  */
 export const IAN_MOTION: Record<Costume, { ground: boolean; move: BigMove }> = {
   plain: { ground: false, move: 'hop' },
   pipelinepro: { ground: false, move: 'hop' },
   edgeranger: { ground: false, move: 'hop' },
-  datasleuth: { ground: false, move: 'hop' },
+  datasleuth: { ground: true, move: 'pulse' },
   tokentamer: { ground: false, move: 'hop' },
   titan: { ground: true, move: 'pulse' },
   packrat: { ground: false, move: 'hop' },
   inquisitor: { ground: false, move: 'hop' },
   uinerd: { ground: false, move: 'hop' },
-  inspector: { ground: false, move: 'hop' },
+  inspector: { ground: true, move: 'pulse' },
   edgelord: { ground: false, move: 'rise' },
   bleating: { ground: true, move: 'lunge' },
   speedy: { ground: false, move: 'dash' },
   conductor: { ground: false, move: 'beat' },
   hoarder: { ground: false, move: 'hop' },
   aiagent: { ground: false, move: 'pop' },
-  apps: { ground: false, move: 'hop' },
+  apps: { ground: true, move: 'pulse' },
   botbuddy: { ground: false, move: 'pop' },
 };
 
