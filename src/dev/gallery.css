@@ -1,0 +1,21 @@
+/* Dev-only Ian gallery (?gallery). Tokens only. */
+.gallery { min-height: 100vh; padding: 24px; color: var(--text); }
+.gallery-bar { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.gallery-bar h1 { margin: 0; font: 800 28px/1 var(--font-display); color: var(--text-strong); }
+.gallery-bar button {
+  font: 600 14px/1 var(--font-accent);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--c-teal);
+  background: transparent;
+  color: var(--c-teal);
+  cursor: pointer;
+}
+.gallery-bar label { font: 500 14px/1 var(--font-accent); display: flex; gap: 8px; align-items: center; }
+.gallery-sub { margin: 40px 0 16px; font: 700 22px/1.2 var(--font-display); color: var(--text-strong); }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+.gallery-tile { margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.gallery-tile .ian { width: min(100%, 260px); }
+.gallery-tile figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.gallery-tile figcaption strong { font: 600 15px/1.2 var(--font-accent); color: var(--text-strong); }
+.gallery-tile figcaption span { font: 500 12px/1.2 var(--font-code); color: var(--c-dragons-egg); }
