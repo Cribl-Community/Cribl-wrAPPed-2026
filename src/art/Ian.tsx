@@ -35,6 +35,9 @@ const DRIFT = [
   { x: 92, y: 56, s: 16, d: 2500 },
 ];
 
+/** Speedy Searcher's speed streaks: where each sits (% of the frame's height). */
+const STREAKS = [38, 50, 62];
+
 /**
  * Ian the goat (spec "Art plan"): the design team's image for the costume, as delivered, inside
  * motion wrappers. `.ian` carries the entrance and exit; `.ian-idle` the bounce; `.ian-big` the
@@ -77,6 +80,8 @@ export default function Ian({ costume, label, className }: IanProps) {
             style={vars({ left: `${d.x}%`, top: `${d.y}%`, '--sz': `${d.s}px`, '--d': `${d.d}ms` })}
           />
         ))}
+        {move === 'dash' &&
+          STREAKS.map((y, i) => <span key={`s${i}`} className="ian-streak loop" style={vars({ '--y': `${y}%` })} />)}
       </div>
       <div className="ian-idle loop"><div className="ian-big loop">{art}</div></div>
     </div>

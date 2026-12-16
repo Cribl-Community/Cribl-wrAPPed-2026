@@ -92,6 +92,12 @@
   --ian-bounce-by: 12px;
   --ian-big-every: 6s;     /* the big move's cycle: it fills the last ~15% */
   --ian-hop-by: 34px;      /* the default big move's hop */
+  --ian-dash-by: 40px;     /* Speedy Searcher's dart forward */
+  --ian-lunge-by: 10px;    /* Bleating Edge's forward lean (x only: ground art) */
+  --ian-rise-by: 22px;     /* Lord of the Edge's slow lift */
+  --ian-beat-by: 8px;      /* Data Conductor's sway, each beat */
+  --ian-pop-lean: 6px;     /* Bot Buddy / AI Agent's lean in */
+  --ian-streak-h: 4px;     /* the dash's speed streaks */
   --ian-burst: 900ms;      /* the sparkle burst when he lands */
   --ian-float-q: 2.6s;     /* the drumroll's "?" marks float faster */
   --ian-tremble: 120ms;    /* the drumroll silhouette's shake */

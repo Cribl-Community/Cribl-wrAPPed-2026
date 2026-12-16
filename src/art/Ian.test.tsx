@@ -280,7 +280,7 @@ describe('Ian', () => {
     for (const [sel, body] of rules(ianCss())) {
       // The silhouette's fill is clipped to Ian's shape by its mask, so it is never a box.
       if (!/background/.test(body) || /mask-image: var\(--sil\)/.test(body)) continue;
-      expect(sel, sel).toMatch(/\.ian-(burst|spark-drift|spark)\b/);
+      expect(sel, sel).toMatch(/\.ian-(burst|spark-drift|spark|streak)\b/);
       expect(body, sel).toMatch(/border-radius: 50%|clip-path:/);
     }
   });
@@ -298,6 +298,38 @@ describe('Ian', () => {
         const [, y] = m[1].trim().split(/\s+/);
         expect(y === undefined || /^0(px|%)?$/.test(y), `${name}: translate ${m[1]}`).toBe(true);
       }
+    }
+  });
+
+  it('each big move has its own keyframes', () => {
+    const css = ianCss();
+    const rs = rules(css);
+    for (const move of ['dash', 'lunge', 'rise', 'beat', 'pop']) {
+      const rule = rs.find(([sel]) => sel === `.ian[data-move="${move}"] .ian-big`);
+      expect(rule, move).toBeDefined();
+      expect(animated(rule![1]), move).toEqual([`ian-big-${move}`]);
+      expect(keyframes(css, `ian-big-${move}`), move).toBeTruthy();
+    }
+    // Same specificity as the ground rule, so it must come after it to win.
+    expect(css.indexOf('.ian[data-move="lunge"] .ian-big')).toBeGreaterThan(css.indexOf('.ian[data-ground] .ian-big'));
+    // Ground art: the lunge never moves vertically.
+    for (const m of keyframes(css, 'ian-big-lunge')!.matchAll(/translate:\s*([^;]+);/g)) {
+      // The y component is the last token (x may be a calc() with spaces) and must be 0.
+      expect(/\s0(px|%)?$/.test(m[1].trim()), `translate ${m[1]}`).toBe(true);
+    }
+  });
+
+  it('the dash draws speed streaks, and only the dash', () => {
+    const { container, unmount } = render(<Ian costume="speedy" label="a" />);
+    const streaks = container.querySelectorAll('.ian-sparkles .ian-streak');
+    expect(streaks.length).toBeGreaterThanOrEqual(2);
+    expect(streaks.length).toBeLessThanOrEqual(3);
+    for (const s of streaks) expect(s.classList.contains('loop')).toBe(true);
+    unmount();
+    for (const c of COSTUME_IDS.filter((x) => IAN_MOTION[x].move !== 'dash')) {
+      const r = render(<Ian costume={c} label="a" />);
+      expect(r.container.querySelector('.ian-streak'), c).toBeNull();
+      r.unmount();
     }
   });
 

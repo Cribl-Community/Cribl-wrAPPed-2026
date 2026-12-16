@@ -122,7 +122,15 @@
 /* Ground art (Titan's fountain, Bleating Edge's shadow): sway, tilt and squash in place; a pulse, no hop. */
 .ian[data-ground] .ian-idle { animation-name: ian-idle-ground; }
 .ian[data-ground] .ian-big { animation-name: ian-pulse; }
+/* Per-callout big moves (data-move, from IAN_MOTION): same cycle, the move in its last ~15%. After the
+   ground rule above, at equal specificity, so Bleating Edge's lunge (ground art, x only) wins over the pulse. */
+.ian[data-move="dash"] .ian-big { animation-name: ian-big-dash; }
+.ian[data-move="lunge"] .ian-big { animation-name: ian-big-lunge; }
+.ian[data-move="rise"] .ian-big { animation-name: ian-big-rise; }
+.ian[data-move="beat"] .ian-big { animation-name: ian-big-beat; }
+.ian[data-move="pop"] .ian-big { animation-name: ian-big-pop; }
 .ian-spark-drift { animation: ian-drift calc(2 * var(--ian-idle)) ease-in-out var(--d, 0ms) infinite; }
+.ian-streak { animation: ian-streak var(--ian-big-every) linear infinite; }
 .ian-q { animation: ian-q var(--ian-float-q) ease-in-out var(--d, 0ms) infinite; }
 .ian-tremble { animation: ian-tremble var(--ian-tremble) linear infinite; }
 /* Loops run only while Ian's slide is shown (and outside a slide, where they're never hidden). */
@@ -153,6 +161,55 @@
   96% { scale: 0.99; filter: drop-shadow(0 0 10px var(--spark, var(--c-teal))); }
   100% { scale: 1; filter: drop-shadow(0 0 0 transparent); }
 }
+/* Speedy Searcher: a quick wind-up, a dart forward and a snap back. */
+@keyframes ian-big-dash {
+  0%, 85% { translate: 0 0; scale: 1; }
+  88% { translate: calc(-0.15 * var(--ian-dash-by)) 0; scale: 1.04 0.96; animation-timing-function: ease-in; }
+  91% { translate: var(--ian-dash-by) 0; scale: 0.95 1.04; animation-timing-function: ease-out; }
+  95% { translate: var(--ian-dash-by) 0; scale: 1; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; scale: 1; }
+}
+/* Bleating Edge (ground art): a forward lean and a shake, in place; x only, never vertical. */
+@keyframes ian-big-lunge {
+  0%, 85% { translate: 0 0; rotate: 0deg; scale: 1; }
+  88% { translate: calc(-0.3 * var(--ian-lunge-by)) 0; rotate: -3deg; scale: 1; animation-timing-function: ease-out; }
+  91% { translate: var(--ian-lunge-by) 0; rotate: 6deg; scale: 1.05; animation-timing-function: linear; }
+  93% { translate: calc(0.8 * var(--ian-lunge-by)) 0; rotate: 4deg; scale: 1.05; }
+  95% { translate: var(--ian-lunge-by) 0; rotate: 7deg; scale: 1.05; }
+  97% { translate: calc(0.8 * var(--ian-lunge-by)) 0; rotate: 4deg; scale: 1.04; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* Lord of the Edge: a slow, proud lift, a pose, and back down. */
+@keyframes ian-big-rise {
+  0%, 82% { translate: 0 0; rotate: 0deg; scale: 1; }
+  91% { translate: 0 calc(-1 * var(--ian-rise-by)); rotate: -2deg; scale: 1.05; animation-timing-function: ease-in-out; }
+  96% { translate: 0 calc(-1 * var(--ian-rise-by)); rotate: 2deg; scale: 1.05; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* Data Conductor: a sway side to side in four beats. */
+@keyframes ian-big-beat {
+  0%, 85% { translate: 0 0; rotate: 0deg; }
+  88% { translate: calc(-1 * var(--ian-beat-by)) 0; rotate: -5deg; animation-timing-function: ease-in-out; }
+  91% { translate: var(--ian-beat-by) 0; rotate: 5deg; animation-timing-function: ease-in-out; }
+  94% { translate: calc(-1 * var(--ian-beat-by)) 0; rotate: -5deg; animation-timing-function: ease-in-out; }
+  97% { translate: var(--ian-beat-by) 0; rotate: 5deg; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+/* Bot Buddy, AI Agent: a quick lean in and a scale pop. */
+@keyframes ian-big-pop {
+  0%, 86% { translate: 0 0; rotate: 0deg; scale: 1; }
+  89% { translate: 0 0; rotate: -4deg; scale: 0.96; animation-timing-function: ease-out; }
+  92% { translate: var(--ian-pop-lean) 0; rotate: 6deg; scale: 1.14; animation-timing-function: ease-in-out; }
+  96% { translate: 0 0; rotate: -1deg; scale: 0.98; animation-timing-function: ease-out; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* Speedy Searcher's speed streaks: thin tapered lines trailing behind the dart, visible only for it. */
+@keyframes ian-streak {
+  0%, 87% { opacity: 0; translate: 0 0; scale: 0.3 1; }
+  90% { opacity: 0.9; translate: 0 0; scale: 1; }
+  95% { opacity: 0.6; translate: calc(-1 * var(--ian-dash-by)) 0; scale: 1; }
+  100% { opacity: 0; translate: calc(-1 * var(--ian-dash-by)) 0; scale: 0.3 1; }
+}
 @keyframes ian-drift {
   0%, 100% { translate: 0 0; rotate: 0deg; scale: 0.6; opacity: 0.35; }
   50% { translate: 0 -12px; rotate: 45deg; scale: 1; opacity: 0.9; }
@@ -180,6 +237,18 @@
 .ian-spark-dot { background: var(--spark, var(--c-teal)); border-radius: 50%; }
 /* The burst starts at his chest, hidden, and flies out a share of his width (--x, --y; cqw). */
 .ian-burst { left: 50%; top: 42%; opacity: 0; }
+/* The dash's streaks sit behind him, left of his body, hidden between dashes; tapered, never a box. */
+.ian-streak {
+  position: absolute;
+  left: 2%;
+  top: var(--y);
+  width: 24cqw;
+  height: var(--ian-streak-h);
+  opacity: 0;
+  transform-origin: 100% 50%;
+  background: var(--spark, var(--c-teal));
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
 [data-slide]:is(.in, .arriving) .ian-burst { animation: ian-burst var(--ian-burst) var(--ease-out) calc(var(--ian-at, 0ms) + 0.7 * var(--dur-ian-in)); }
 /* The recap: a bigger burst, timed with the name reveal (RECAP_STEPS.name, recapText.ts). */
 [data-slide]:is(.in, .arriving) .s-recap .ian-burst { --burst-k: 1.5; animation-delay: calc(var(--lead-letter) + 1 * var(--step-gap)); }
