@@ -1,11 +1,17 @@
+import type { CSSProperties } from 'react';
 import Ian from './Ian';
-import { Float, Glyph } from './costumes/parts';
+
+/** The "?" marks around him: spot (% of the frame), size and float delay. */
+const MARKS = [
+  { x: 6, y: 18, s: 60, d: 0 },
+  { x: 86, y: 10, s: 46, d: 850 },
+  { x: 12, y: 60, s: 38, d: 1700 },
+];
 
 /**
  * The drumroll's mystery Ian (spec: "The drumroll and the reveal"): plain Ian, no costume, so the
- * outfit can't spoil the archetype. One fixed violet palette whatever the archetype, glowing at the
- * edges and trembling, with "?" marks floating around him. The same rig as `<Ian>`, so a rig swap
- * carries over. Still under reduced motion; frozen on pause.
+ * outfit can't spoil the archetype. One fixed violet glow whatever the archetype, the image blacked
+ * out and trembling, with "?" marks floating around him. Still under reduced motion; frozen on pause.
  */
 export default function Silhouette({ label = 'A mystery silhouette of Ian the goat', className }: { label?: string; className?: string }) {
   return (
@@ -14,13 +20,15 @@ export default function Silhouette({ label = 'A mystery silhouette of Ian the go
       label={label}
       variant="silhouette"
       className={className}
-      floaters={(
-        <>
-          <Float d={0}><Glyph x={60} y={130} size={60} c="violetsoft">?</Glyph></Float>
-          <Float d={850}><Glyph x={350} y={90} size={46} c="violetsoft">?</Glyph></Float>
-          <Float d={1700}><Glyph x={84} y={330} size={38} c="violetsoft">?</Glyph></Float>
-        </>
-      )}
+      floaters={MARKS.map((m) => (
+        <span
+          key={m.d}
+          className="ian-q loop"
+          style={{ left: `${m.x}%`, top: `${m.y}%`, fontSize: `${m.s}px`, '--d': `${m.d}ms` } as CSSProperties}
+        >
+          ?
+        </span>
+      ))}
     />
   );
 }

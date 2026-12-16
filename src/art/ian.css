@@ -1,51 +1,34 @@
 /*
- * Ian the goat: paint, placement and motion. Colors from tokens.css; timings from motion.css.
- * Motion follows motion.css: the final state is the default, hidden only under
- * `[data-slide]:not(.in)` with motion on. Idle loops carry `.loop` (pause freezes them, reduced
- * motion never starts them) and only run while Ian's slide is shown.
+ * Ian the goat: placement and motion around the design team's image. Colors from tokens.css;
+ * timings from motion.css. Motion follows motion.css: the final state is the default, hidden only
+ * under `[data-slide]:not(.in)` with motion on. Idle loops carry `.loop` (pause freezes them,
+ * reduced motion never starts them) and only run while Ian's slide is shown.
  */
 
-/* ---- Paint: one class per token color; `ian-c-*` fills, `ian-s-*` strokes, `ian-ln` the outline ---- */
-.ian-c-fur { fill: var(--ian-fur); }
-.ian-c-shade { fill: var(--ian-shade); }
-.ian-c-line { fill: var(--ian-line); }
-.ian-c-horn { fill: var(--ian-horn); }
-.ian-c-horndark { fill: var(--ian-horn-dark); }
-.ian-c-teal { fill: var(--ian-teal); }
-.ian-c-muzzle { fill: var(--ian-muzzle); }
-.ian-c-blush { fill: var(--ian-blush); }
-.ian-c-glass { fill: var(--ian-glass); }
-.ian-c-kumquat { fill: var(--c-kumquat); }
-.ian-c-lime { fill: var(--c-lime); }
-.ian-c-violet { fill: var(--c-violet); }
-.ian-c-violetsoft { fill: var(--c-violet-soft); }
-.ian-c-cyan { fill: var(--c-cyan); }
-.ian-s-fur { stroke: var(--ian-fur); }
-.ian-s-shade { stroke: var(--ian-shade); }
-.ian-s-line { stroke: var(--ian-line); }
-.ian-s-horn { stroke: var(--ian-horn); }
-.ian-s-horndark { stroke: var(--ian-horn-dark); }
-.ian-s-teal { stroke: var(--ian-teal); }
-.ian-s-kumquat { stroke: var(--c-kumquat); }
-.ian-s-lime { stroke: var(--c-lime); }
-.ian-s-violet { stroke: var(--c-violet); }
-.ian-s-violetsoft { stroke: var(--c-violet-soft); }
-.ian-s-cyan { stroke: var(--c-cyan); }
-.ian-ln { stroke: var(--ian-line); stroke-linejoin: round; stroke-linecap: round; }
-.ian-glyph { font-family: var(--font-accent); font-weight: 800; paint-order: stroke; }
+/* ---- The picture: the image fills a 4:5 frame; no background, so nothing paints a box behind him.
+   A size container, so the sparkles fly a share of his width (cqw). ---- */
+.ian { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; }
+.ian-idle, .ian-big, .ian-tremble { width: 100%; height: 100%; transform-origin: 50% 100%; }
+/* Above the sparkles (they come first), so they fly out from behind him. */
+.ian-idle { position: relative; }
+.ian-art { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 
-/* ---- The image: no background, and overflow visible so a prop at the frame's edge isn't cut ---- */
-.ian { display: block; width: 100%; height: auto; overflow: visible; }
-
-/* ---- Silhouette: every part of the bust in one violet fill (inner lines vanish); the glow follows
-   the shape (drop-shadow), never a box. The "?" marks keep their own color. ---- */
-.ian-mono .ian-bob [class*="ian-c-"] { fill: var(--ian-sil-fill); stroke: var(--ian-sil-fill); opacity: 1; }
-.ian-mono .ian-bob [class*="ian-s-"] { stroke: var(--ian-sil-fill); }
+/* ---- Silhouette (until the drumroll mask): the image blacked out; the glow follows the shape
+   (drop-shadow), never a box. The "?" marks sit outside the blacked-out image, in their own color. ---- */
+.ian-mono .ian-art { filter: brightness(0); }
 .ian-mono {
   filter:
     drop-shadow(0 0 1.5px var(--ian-sil-edge))
     drop-shadow(0 0 3px var(--ian-sil-edge))
     drop-shadow(0 0 18px var(--ian-sil-glow));
+}
+.ian-floaters { position: absolute; inset: 0; pointer-events: none; }
+.ian-q {
+  position: absolute;
+  font-family: var(--font-accent);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-violet-soft);
 }
 
 /* ---- Placement: Ian's zone on a slide (the cover). The slide pads its content clear of it. ---- */
@@ -89,35 +72,79 @@
    and the page scroll carries him off; the two cross-fade. Into a slide without Ian, the fast exit. */
 [data-motion]:not([data-motion="reduced"]) [data-slide].out[data-next="ian"] .ian { transition-timing-function: var(--ease-exit); }
 [data-slide]:is(.in, .arriving):not(.out) .ian { animation: ian-in var(--dur-ian-in) var(--ease-spring) var(--ian-at, 0ms) backwards; }
+/* The recap's springier landing: same start, length and fill, so the cross-fade and recapBuildEnd hold. */
+[data-slide]:is(.in, .arriving):not(.out) .s-recap .ian { animation-name: ian-in-recap; }
+/*
+ * A squash-and-stretch landing: he rises (on the rule's --ease-spring, so the cross-fade maths in
+ * slides.test.tsx holds through the 40% opacity point), stretches at the top, squashes on
+ * touchdown (70%), overshoots and settles. Later segments set their own easing, so the spring
+ * doesn't overshoot every segment.
+ */
 @keyframes ian-in {
   from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.8; rotate: -6deg; }
   40% { opacity: 1; }
+  55% { translate: 0 calc(-0.5 * var(--ian-in-y)); scale: 0.94 1.08; rotate: 2deg; animation-timing-function: ease-in; }
+  70% { translate: 0 0; scale: 1.1 0.85; rotate: 0deg; animation-timing-function: ease-out; }
+  84% { translate: 0 calc(-0.2 * var(--ian-in-y)); scale: 0.97 1.04; rotate: -1deg; animation-timing-function: ease-in-out; }
+  to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+/* The recap: higher, a deeper squash and two rebounds. */
+@keyframes ian-in-recap {
+  from { opacity: 0; translate: 0 var(--ian-in-y); scale: 0.7; rotate: -10deg; }
+  40% { opacity: 1; }
+  52% { translate: 0 calc(-1 * var(--ian-in-y)); scale: 0.9 1.14; rotate: 4deg; animation-timing-function: ease-in; }
+  66% { translate: 0 0; scale: 1.16 0.8; rotate: 0deg; animation-timing-function: ease-out; }
+  78% { translate: 0 calc(-0.35 * var(--ian-in-y)); scale: 0.95 1.07; rotate: -2deg; animation-timing-function: ease-in; }
+  88% { translate: 0 0; scale: 1.05 0.95; rotate: 1deg; animation-timing-function: ease-out; }
   to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
 }
 [data-motion="reduced"] .ian { animation: none !important; transition: none !important; }
 
-/* ---- Idle loops: bob, wave, blink, floaters; the silhouette trembles instead of bobbing ---- */
-.ian-bob { animation: ian-bob var(--ian-bob) ease-in-out infinite; }
-.ian-arm { transform-box: view-box; transform-origin: 274px 382px; animation: ian-wave var(--ian-wave) ease-in-out infinite; }
-.ian-eyes { transform-box: fill-box; transform-origin: center; animation: ian-blink var(--ian-blink) linear infinite; }
-.ian-float {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ian-float var(--ian-float-dur, var(--ian-float)) ease-in-out var(--d, 0ms) infinite;
-}
-/* The drumroll's "?" marks: their own, quicker float. */
-.ian-mono .ian-float { --ian-float-dur: var(--ian-float-q); }
+/* ---- Idle loops: the bounce, the big move, drifting sparkles; the silhouette trembles instead ---- */
+/* Two bounces a cycle, swaying left on one and right on the other. */
+.ian-idle { animation: ian-idle calc(2 * var(--ian-idle)) linear infinite; }
+.ian-big { animation: ian-hop var(--ian-big-every) linear infinite; }
+/* Ground art (Titan's fountain, Bleating Edge's shadow): sway, tilt and squash in place; a pulse, no hop. */
+.ian[data-ground] .ian-idle { animation-name: ian-idle-ground; }
+.ian[data-ground] .ian-big { animation-name: ian-pulse; }
+.ian-spark-drift { animation: ian-drift calc(2 * var(--ian-idle)) ease-in-out var(--d, 0ms) infinite; }
+.ian-q { animation: ian-q var(--ian-float-q) ease-in-out var(--d, 0ms) infinite; }
 .ian-tremble { animation: ian-tremble var(--ian-tremble) linear infinite; }
-.ian-mono :is(.ian-bob, .ian-arm, .ian-eyes) { animation: none; }
 /* Loops run only while Ian's slide is shown (and outside a slide, where they're never hidden). */
-[data-slide]:not(.in):not(.arriving) :is(.ian-bob, .ian-arm, .ian-eyes, .ian-float, .ian-tremble) { animation-play-state: paused; }
-@keyframes ian-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(-1 * var(--ian-bob-by)); } }
-@keyframes ian-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: calc(-1 * var(--ian-wave-by)); } }
-/* Shut for about 100 ms of the 4.6 s cycle (2%). */
-@keyframes ian-blink { 0%, 96.9%, 99.1%, 100% { scale: 1 1; } 98% { scale: 1 0.1; } }
-@keyframes ian-float {
-  0%, 100% { translate: 0 0; rotate: calc(-0.5 * var(--ian-float-tilt)); opacity: 0.75; }
-  50% { translate: 0 calc(-1 * var(--ian-float-by)); rotate: calc(0.5 * var(--ian-float-tilt)); opacity: 1; }
+[data-slide]:not(.in):not(.arriving) :is(.ian-idle, .ian-big, .ian-tremble, .ian-q, .ian-spark-drift, .ian-streak) { animation-play-state: paused; }
+@keyframes ian-idle {
+  0%, 50%, 100% { translate: 0 0; rotate: 0deg; scale: 1.04 0.96; animation-timing-function: ease-out; }
+  25% { translate: -4px calc(-1 * var(--ian-bounce-by)); rotate: -3deg; scale: 0.98 1.03; animation-timing-function: ease-in; }
+  75% { translate: 4px calc(-1 * var(--ian-bounce-by)); rotate: 3deg; scale: 0.98 1.03; animation-timing-function: ease-in; }
+}
+@keyframes ian-idle-ground {
+  0%, 50%, 100% { translate: 0 0; rotate: 0deg; scale: 1.03 0.97; animation-timing-function: ease-in-out; }
+  25% { translate: -4px 0; rotate: -3deg; scale: 0.99 1.02; animation-timing-function: ease-in-out; }
+  75% { translate: 4px 0; rotate: 3deg; scale: 0.99 1.02; animation-timing-function: ease-in-out; }
+}
+/* The default big move: still for most of the cycle, then a crouch, a hop with a wiggle and a landing. */
+@keyframes ian-hop {
+  0%, 85% { translate: 0 0; rotate: 0deg; scale: 1; }
+  88% { translate: 0 0; rotate: 0deg; scale: 1.08 0.9; animation-timing-function: ease-out; }
+  92% { translate: 0 calc(-1 * var(--ian-hop-by)); rotate: -7deg; scale: 0.95 1.07; animation-timing-function: ease-in-out; }
+  95% { translate: 0 calc(-0.7 * var(--ian-hop-by)); rotate: 7deg; scale: 1; animation-timing-function: ease-in; }
+  98% { translate: 0 0; rotate: -2deg; scale: 1.07 0.93; animation-timing-function: ease-out; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* Ground art's big move: a glow pulse in the slide's color with a slight swell, in place. */
+@keyframes ian-pulse {
+  0%, 85% { scale: 1; filter: drop-shadow(0 0 0 transparent); }
+  91% { scale: 1.06; filter: drop-shadow(0 0 22px var(--spark, var(--c-teal))); animation-timing-function: ease-in-out; }
+  96% { scale: 0.99; filter: drop-shadow(0 0 10px var(--spark, var(--c-teal))); }
+  100% { scale: 1; filter: drop-shadow(0 0 0 transparent); }
+}
+@keyframes ian-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; scale: 0.6; opacity: 0.35; }
+  50% { translate: 0 -12px; rotate: 45deg; scale: 1; opacity: 0.9; }
+}
+@keyframes ian-q {
+  0%, 100% { translate: 0 0; rotate: -4deg; opacity: 0.75; }
+  50% { translate: 0 -14px; rotate: 4deg; opacity: 1; }
 }
 @keyframes ian-tremble {
   0%, 100% { translate: 0 0; }
@@ -125,3 +152,30 @@
   50% { translate: 1.5px -0.5px; }
   75% { translate: -1px -0.5px; }
 }
+
+/* ---- Sparkles: small stars and dots in the slide's color (`--spark`, slides.css), behind and
+   around him. A burst pops out when he lands (a build: it runs once per arrival and pause lets it
+   finish); a few keep drifting (`.loop`). ---- */
+.ian-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.ian-burst, .ian-spark-drift { position: absolute; width: var(--sz); height: var(--sz); margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); }
+.ian-spark-star {
+  background: var(--spark, var(--c-teal));
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.ian-spark-dot { background: var(--spark, var(--c-teal)); border-radius: 50%; }
+/* The burst starts at his chest, hidden, and flies out a share of his width (--x, --y; cqw). */
+.ian-burst { left: 50%; top: 42%; opacity: 0; }
+[data-slide]:is(.in, .arriving) .ian-burst { animation: ian-burst var(--ian-burst) var(--ease-out) calc(var(--ian-at, 0ms) + 0.7 * var(--dur-ian-in)); }
+/* The recap: a bigger burst, timed with the name reveal (RECAP_STEPS.name, recapText.ts). */
+[data-slide]:is(.in, .arriving) .s-recap .ian-burst { --burst-k: 1.5; animation-delay: calc(var(--lead-letter) + 1 * var(--step-gap)); }
+@keyframes ian-burst {
+  0% { opacity: 0; translate: 0 0; scale: 0.2; rotate: 0deg; }
+  20% { opacity: 1; scale: 1.2; }
+  100% {
+    opacity: 0;
+    translate: calc(var(--x) * 1cqw * var(--burst-k, 1)) calc(var(--y) * 1cqw * var(--burst-k, 1));
+    scale: 0.5;
+    rotate: 90deg;
+  }
+}
+[data-motion="reduced"] .ian-sparkles { display: none; }

@@ -6,7 +6,7 @@ import { mockStats } from '../../data/dev/mockStats';
 import { fail, ok } from '../../data/types';
 import { callouts } from '../../rules/callouts';
 import type { CalloutId } from '../../rules/callouts';
-import { CALLOUT_NAMES, ianLabel } from '../../art/costumes';
+import { CALLOUT_NAMES, ianLabel } from '../../art/costume';
 import { ARCHETYPE_PALETTE, CALLOUT_ROTATION, slidePalette } from '../../bg/palette';
 import { RUNGS } from '../../rules/archetype';
 import type { ArchetypeResult } from '../../rules/archetype';

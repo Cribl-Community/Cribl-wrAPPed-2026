@@ -44,19 +44,6 @@
   /* Top 5's bar strip, under the two lists. */
   --bars-h: clamp(56px, 13vh, 150px);
 
-  /*
-   * Ian the goat (spec "Art plan"): white fur, a dark-teal outline, two-tone teal horns, teal inner
-   * ears and beard. Costume props use the brand colors above.
-   */
-  --ian-fur: #F7FBFB;
-  --ian-shade: #DCE4E8;     /* shadowed fur, steel props */
-  --ian-line: #16343F;      /* the dark-teal outline, eyes and mouth */
-  --ian-horn: #6CCBCB;      /* light teal: the left horn */
-  --ian-horn-dark: #3E8C86; /* dark teal: the right horn */
-  --ian-teal: var(--ian-horn); /* inner ears and beard */
-  --ian-muzzle: #EAF1F2;
-  --ian-blush: var(--c-kumquat);
-  --ian-glass: color-mix(in srgb, var(--c-violet-soft) 70%, var(--ian-fur)); /* lenses */
   /* The drumroll silhouette: a fixed violet palette, so it never hints at the archetype's color. */
   --ian-sil-fill: color-mix(in srgb, var(--c-violet) 24%, var(--c-coal));
   --ian-sil-edge: var(--c-violet-soft);

@@ -1,5 +1,5 @@
 import Ian from '../../art/Ian';
-import { ianLabel } from '../../art/costumes';
+import { ianLabel } from '../../art/costume';
 import Chars from '../motion/Chars';
 import Words from '../motion/Words';
 import { workspaceFromApiUrl } from '../../data/format';
@@ -15,7 +15,7 @@ interface CoverProps extends SlideProps {
 /**
  * Slide 1: "Your 2026 in the main workspace", with a huge multi-color year as the hero. The
  * workspace line is left out when there's no Cloud workspace name. The name shows on screen only.
- * Plain Ian waves from his own zone on the right; the slide pads its copy clear of it (`.s-ian`,
+ * Plain Ian bounces in his own zone on the right; the slide pads its copy clear of it (`.s-ian`,
  * ruling R30), and he arrives after the copy (motion brief: "Ian or marks" last).
  */
 export default function Cover({ story, headingId, apiUrl = window.CRIBL_API_URL }: CoverProps) {
