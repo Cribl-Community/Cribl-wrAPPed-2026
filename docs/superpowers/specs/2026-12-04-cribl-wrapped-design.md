@@ -86,7 +86,7 @@ Audience: Cribl.Cloud admins only. Everyone who opens the app sees the same work
 | 9 | Products in use | The **official logos** (owner, 2026-12-05) for Stream, Edge, Search, Lake (including Lakehouse), Insights, Stream AI, Guard, Detect: all 8 always show, used products first and bright, the rest dim and gray. A product whose read failed is dimmed too (owner, 2026-12-08); it never counts as used, and its screen-reader label says "not confirmed", never "not in use". "N of 8 Cribl products are working for you" | No |
 | – | Callouts | One large page per callout earned (see Callouts) | No |
 | – | Still to explore | Up to 7 products not used yet, each with a **Docs link only** for now (owner, 2026-12-05; Learn more links kept in the table below for later). An outline rocket lifts off behind the list | No |
-| – | Drumroll | "Who were you this year?" with a mystery silhouette of Ian; reveals nothing (see Archetype reveal and closing recap) | No |
+| – | Drumroll | "Who were you this year?" with a mystery silhouette of Ian in the user's archetype costume; no name, no color (see Archetype reveal and closing recap) | No |
 | – | Closing recap | **The reveal:** archetype and level, the trail with the next stop, up to 3 bright spots and the callout badges (see Archetype reveal and closing recap) | **Yes, the only one** |
 
 A slide or stat with no readable data is hidden. If fewer than 3 **stat slides** (slides 2–9 above) have data, a friendly "not enough data yet" screen replaces the story.
@@ -217,8 +217,12 @@ The owner wants the build-up and the reveal split: the slide before the recap is
 
 **Drumroll slide** (right after Still to explore):
 - "One more thing…", then "Who were you this year?" with the letter reveal, then "We added it all up. Your Cribl type is ready." and "Drumroll, please…" with bouncing dots.
-- A **silhouette of plain Ian** (no costume, so the outfit can't spoil it), glowing at the edges and trembling like a drumroll, with "?" marks floating around him.
-- It gives nothing away: no archetype name, no costume, and a **fixed violet palette** (the archetype's own color would hint at it).
+- A **silhouette of Ian in the user's own archetype costume (owner, 2026-12-16)**, glowing at the edges and trembling like a drumroll, with "?" marks floating around him. There are five drumroll silhouettes, one per archetype, and the slide shows the one the recap is about to reveal, so the silhouette's shape matches the Ian who springs in on the recap.
+  - **Why:** the design team's new archetype art (`inspiration/design-team-2026-12-16/`) gives each archetype a very different outline (hard hat and vest, cape and fountain, and so on). A plain-Ian silhouette no longer lines up with the Ian revealed on the recap.
+  - **Trade-off, accepted by the owner:** the shape is a hint. Someone who has seen other people's recaps may guess the archetype from the outline. The owner prefers a silhouette that matches the reveal.
+  - **How it's made (the author's call):** the silhouette is generated from the same archetype image the recap shows: its transparent shape is filled with the fixed violet (for example a CSS mask), not drawn as separate art. A new or replaced archetype image then gets a matching silhouette for free. The costume's colors and details never show.
+  - Previously (2026-12-05): a silhouette of plain Ian, so the outfit couldn't spoil it.
+- It still gives away no name and no color: no archetype name and a **fixed violet palette** (the archetype's own color would hint at it). The outline is the only hint.
 - Reduced motion: still silhouette and still "?" marks. Not shareable.
 
 **The recap is the reveal:** "You were a…" leads in, the archetype name builds letter by letter while Ian springs in wearing the costume, "Level N" pops in last (about 1.1 s), then the one-line description for the archetype, the trail, bright spots and badges.
