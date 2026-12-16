@@ -172,8 +172,10 @@ describe('Ian', () => {
 
   it('the silhouette falls back to the blacked-out image if the mask cannot load', async () => {
     vi.mocked(ianArtInline).mockRejectedValueOnce(new Error('nope'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = render(<Silhouette archetype="titan" />);
     await act(async () => {});
+    expect(warn).toHaveBeenCalledWith('[ian] could not load his silhouette mask', expect.any(Error));
     expect(container.querySelector('.ian-sil')).toBeNull();
     expect(container.querySelector('.ian-tremble img.ian-sil-img')?.getAttribute('src')).toBe(IAN_ART.titan);
   });

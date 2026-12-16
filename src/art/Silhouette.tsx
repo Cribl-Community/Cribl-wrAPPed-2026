@@ -28,7 +28,10 @@ export default function Silhouette({ archetype, label = 'A mystery silhouette of
     let stale = false;
     ianArtInline(archetype).then(
       (url) => { if (!stale) setInline({ id: archetype, url }); },
-      () => { if (!stale) setInline({ id: archetype, url: false }); },
+      (err) => {
+        console.warn('[ian] could not load his silhouette mask', err);
+        if (!stale) setInline({ id: archetype, url: false });
+      },
     );
     return () => { stale = true; };
   }, [archetype]);

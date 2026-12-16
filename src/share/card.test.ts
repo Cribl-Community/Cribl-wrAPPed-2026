@@ -298,6 +298,7 @@ describe('renderCard fit', () => {
   it("draws Ian from the archetype's inline image, never an SVG clone", async () => {
     const f = setupCanvas();
     const c = cardContent(story());
+    vi.mocked(ianArt.ianArtInline).mockClear();
     await renderCard(null, c);
     const img = ianDraw(f)[0] as unknown as HTMLImageElement;
     expect(img.src.startsWith('data:image/webp')).toBe(true);
@@ -307,7 +308,9 @@ describe('renderCard fit', () => {
   it("still renders the card when Ian's image fails to load", async () => {
     const f = setupCanvas();
     vi.mocked(ianArt.ianArtInline).mockRejectedValueOnce(new Error('no art'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const card = await renderCard(null, cardContent(story()));
+    expect(warn).toHaveBeenCalledWith('[ian] could not load his image for the card', expect.any(Error));
     expect(card.width).toBe(CARD_SIZE);
     expect(f.calls.some((x) => x.name === 'drawImage' && x.args[0] instanceof HTMLImageElement)).toBe(false);
   });

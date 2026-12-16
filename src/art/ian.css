@@ -119,7 +119,7 @@
 /* Two bounces a cycle, swaying left on one and right on the other. */
 .ian-idle { animation: ian-idle calc(2 * var(--ian-idle)) linear infinite; }
 .ian-big { animation: ian-hop var(--ian-big-every) linear infinite; }
-/* Ground art (Titan's fountain, Bleating Edge's shadow): sway, tilt and squash in place; a pulse, no hop. */
+/* Ground art (IAN_MOTION.ground: Titan, Bleating Edge, App Enthusiast, Inspector, Data Sleuth): sway, tilt and squash in place; a pulse, no hop. */
 .ian[data-ground] .ian-idle { animation-name: ian-idle-ground; }
 .ian[data-ground] .ian-big { animation-name: ian-pulse; }
 /* Per-callout big moves (data-move, from IAN_MOTION): same cycle, the move in its last ~15%. After the

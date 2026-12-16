@@ -10,7 +10,7 @@ import './slides.css';
 
 interface RecapProps extends SlideProps {
   /**
-   * The Share slot (Task 25 fills it with the share menu). It shows only once the
+   * The Share slot (the share menu). It shows only once the
    * recap has built (slides.css `.s-recap-share`); nothing renders when it's left out, so there's
    * never a dead button.
    */

@@ -128,7 +128,8 @@ async function ianImage(id: RungId, w: number): Promise<{ img: HTMLImageElement;
     img.src = await ianArtInline(id);
     await img.decode();
     return { img, h };
-  } catch {
+  } catch (err) {
+    console.warn('[ian] could not load his image for the card', err);
     return null;
   }
 }
@@ -335,6 +336,11 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent): 
   // ---- Ian, from his archetype's art (transparent, so no box behind him); omitted for an unknown name
   const rung = rungOf(c.archetype);
   const pic = rung ? await ianImage(rung.id, ianW) : null;
+  if (pic) {
+    // A ~3x downscale: smooth it so his outlines don't alias.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
   if (pic) ctx.drawImage(pic.img, (W - ianW) / 2, y, ianW, pic.h);
   y += ianH + 16;
 
