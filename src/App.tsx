@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { ComponentType } from 'react';
 import { bootOnce } from './cache/boot';
 import type { BootDeps, BootState } from './cache/boot';
 import type { Progress, StepId } from './data/load';
@@ -68,8 +69,8 @@ const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
     case 'ai': return <Ai story={story} headingId={headingId} />;
     case 'products': return <Products story={story} headingId={headingId} />;
     case 'explore': return <Explore story={story} headingId={headingId} items={s.items} />;
-    case 'drumroll': return <Drumroll />;
-    case 'recap': return <Recap story={story} headingId={headingId} share={(ian) => <ShareMenu content={cardContent(story)} ian={ian} />} />;
+    case 'drumroll': return <Drumroll archetype={story.archetype.rung.id} />;
+    case 'recap': return <Recap story={story} headingId={headingId} share={() => <ShareMenu content={cardContent(story)} />} />;
     default: return <Callout story={story} headingId={headingId} callout={s.callout} />;
   }
 };
@@ -83,9 +84,19 @@ function StoryView({ stats, staleDays }: { stats: WrappedStats; staleDays?: numb
 
 export default function App({ deps }: { deps?: BootDeps }) {
   const [view, setView] = useState<View>({ kind: 'starting' });
+  // Dev only: ?gallery shows every Ian and silhouette instead of the story. Vite drops this from production builds.
+  const [Gallery, setGallery] = useState<ComponentType | null>(null);
 
   useEffect(() => {
     let live = true;
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('gallery')) {
+      void import('./dev/Gallery').then((m) => {
+        if (live) setGallery(() => m.default);
+      });
+      return () => {
+        live = false;
+      };
+    }
     // Dev only: ?mock=full|sparse|failed|titan|nudges|fresh skips boot. Vite drops this branch from production builds.
     if (import.meta.env.DEV && new URLSearchParams(location.search).has('mock')) {
       const asked = new URLSearchParams(location.search).get('mock');
@@ -106,6 +117,7 @@ export default function App({ deps }: { deps?: BootDeps }) {
     };
   }, [deps]);
 
+  if (Gallery) return <Gallery />;
   if (view.kind === 'starting') return <main className="starting" aria-busy="true" />;
   if (view.kind === 'loading') return <Loading progress={view.progress} slow={view.slow} waiting={view.waiting} details={view.details} />;
   return (

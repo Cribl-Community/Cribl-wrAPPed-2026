@@ -1,7 +1,7 @@
 /**
  * The 1080×1080 share card (spec "The closing recap and share card"), drawn on a canvas as its own
  * composition, not a screenshot: the recap's content, the background's current frame and Ian
- * rasterized from his SVG. Ported from the prototype's `share.ts`. Never any workspace, org or
+ * drawn from his archetype's inline image. Ported from the prototype's `share.ts`. Never any workspace, org or
  * person names: `cardContent` takes only the archetype, the trail, bright spots and callout names.
  *
  * Delivery (spec "Share delivery"): Download and Open use JPEG at 0.92 (about 0.5 MB); Copy uses
@@ -10,7 +10,9 @@
 import { ARCHETYPE_PALETTE } from '../bg/palette';
 import { FALLBACK_ALPHA, PALETTES } from '../bg/shader';
 import type { Palette, RGB } from '../bg/shader';
+import { IAN_ASPECT, ianArtInline } from '../art/ianArt';
 import { RUNGS } from '../rules/archetype';
+import type { RungId } from '../rules/archetype';
 import type { ArchetypeResult, BrightSpot } from '../rules/archetype';
 import type { StoryOk } from '../story/slides/slide';
 import { nextStopText, youWere } from '../story/slides/recapText';
@@ -103,77 +105,32 @@ export function cardTextColors(p: Palette, read: (name: string) => string = read
 
 /** The archetype's palette, as the recap's (ARCHETYPE_PALETTE), from its name. */
 export function cardPalette(archetype: string): Palette {
-  const r = RUNGS.find((x) => x.name === archetype);
+  const r = rungOf(archetype);
   return r ? ARCHETYPE_PALETTE[r.id] : 'teal';
 }
 
 /* ---------------------------------------------------------------- Ian */
 
-/** Computed paint copied onto each part, so the image needs no stylesheet (tokens don't survive serializing). */
-const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'fill-opacity', 'stroke-opacity', 'paint-order'];
-const FONT = ['font-family', 'font-weight', 'font-size'];
-/** View-box margin, in rig units: in an image the viewport clips, and props reach past the rig's frame. */
-const IAN_PAD = 40;
-let cloneSeq = 0;
-
-/**
- * A clean, standalone copy of a live Ian `<svg>` for rasterizing: resolved paint inlined as
- * attributes; every class and inline style dropped, so no animation, transition or CSS transform
- * (bob, wave, blink, `.arriving`) survives, and he stands in his neutral pose; structural
- * `transform` attributes kept; every id renamed uniquely, with its `url(#…)` and `href` references.
- * The live Ian is untouched, and nothing paints a background.
- */
-export function cleanIanClone(svg: SVGSVGElement): SVGSVGElement {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  const src = [svg, ...svg.querySelectorAll('*')];
-  const dst = [clone, ...clone.querySelectorAll('*')];
-  src.forEach((el, i) => {
-    const out = dst[i];
-    const cs = getComputedStyle(el);
-    const props = el.localName === 'text' || el.localName === 'tspan' ? [...PAINT, ...FONT] : PAINT;
-    for (const p of props) {
-      const v = cs.getPropertyValue(p).trim();
-      if (v) out.setAttribute(p, v);
-    }
-    out.removeAttribute('class');
-    out.removeAttribute('style');
-  });
-
-  const prefix = `share-ian-${++cloneSeq}-`;
-  const ids = new Map<string, string>();
-  for (const el of clone.querySelectorAll('[id]')) {
-    const id = `${prefix}${ids.size}`;
-    ids.set(el.id, id);
-    el.id = id;
-  }
-  for (const el of dst) {
-    for (const a of [...el.attributes]) {
-      let v = a.value.replace(/url\(\s*#([^)\s]+)\s*\)/g, (m, id: string) => (ids.has(id) ? `url(#${ids.get(id)})` : m));
-      if (a.localName === 'href' && v.startsWith('#') && ids.has(v.slice(1))) v = `#${ids.get(v.slice(1))}`;
-      if (v !== a.value) el.setAttributeNS(a.namespaceURI, a.name, v);
-    }
-  }
-
-  const [x, y, w, h] = (svg.getAttribute('viewBox') ?? '0 0 400 500').split(/[\s,]+/).map(Number);
-  clone.setAttribute('viewBox', `${x - IAN_PAD} ${y - IAN_PAD} ${w + IAN_PAD * 2} ${h + IAN_PAD * 2}`);
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  return clone;
+/** The rung a card's archetype name belongs to, or undefined for a name no rung has. */
+function rungOf(archetype: string) {
+  return RUNGS.find((x) => x.name === archetype);
 }
 
-/** Ian as an image `w` wide (height from his padded view box), or null if it won't decode. */
-async function ianImage(svg: SVGSVGElement, w: number): Promise<{ img: HTMLImageElement; h: number } | null> {
-  const clone = cleanIanClone(svg);
-  const vb = clone.getAttribute('viewBox')!.split(' ').map(Number);
-  const h = Math.round((w * vb[3]) / vb[2]);
-  clone.setAttribute('width', String(w));
-  clone.setAttribute('height', String(h));
-  const img = new Image(w, h);
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+/**
+ * Ian as an image `w` wide (4:5, from the design team's art as an inline `data:` URL; the sandbox
+ * has no same-origin, so a plain asset URL would taint the canvas), or null if it won't load or
+ * decode. The card still works without him.
+ */
+async function ianImage(id: RungId, w: number): Promise<{ img: HTMLImageElement; h: number } | null> {
   try {
+    const h = Math.round(w / IAN_ASPECT);
+    const img = new Image(w, h);
+    img.src = await ianArtInline(id);
     await img.decode();
     return { img, h };
-  } catch {
-    return null; // the card still works without him
+  } catch (err) {
+    console.warn('[ian] could not load his image for the card', err);
+    return null;
   }
 }
 
@@ -186,7 +143,7 @@ const PAD = 72;
 const INNER = W - PAD * 2;
 /** The archetype line wraps narrower than the full width, so it reads as a line, not a banner. */
 const LINE_MAX_W = 860;
-/** Ian's drawn width (padded view box) on the card: the floor keeps the rig about 140 px wide. */
+/** Ian's drawn width on the card (his art is 4:5): the floor keeps him readable. */
 const IAN_MIN_W = 170;
 const IAN_MAX_W = 330;
 /** The smallest top and bottom margin when the content is tall. */
@@ -325,7 +282,7 @@ function fit(px: number, min: number, max: number, width: (px: number) => number
  * a hairline, the callout badges (hidden when there are none). Ian shrinks to make room for badge
  * rows, and the whole stack is centered. Every family and weight it uses is loaded first.
  */
-export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, ian: SVGSVGElement): Promise<HTMLCanvasElement> {
+export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent): Promise<HTMLCanvasElement> {
   const card = document.createElement('canvas');
   card.width = W;
   card.height = H;
@@ -360,14 +317,9 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   const SPOTS_H = spots.length > 0 ? 36 + 84 + 44 + (hasWindow ? 32 : 0) : startsHere ? 36 + 52 : 0;
   const BADGES_H = rows.length > 0 ? 36 + rows.length * BADGE_H + (rows.length - 1) * BADGE_GAP : 0;
   const rest = TITLE_H + 24 + 16 + LEAD_H + NAME_H + LINE_H + TRAIL_H + NEXT_H + SPOTS_H + BADGES_H;
-  // Ian takes what's left, between a floor that keeps him readable and a ceiling, in his padded
-  // view box's aspect (the rig's own size from his SVG).
-  const vb = ian.viewBox?.baseVal;
-  const rigW = vb && vb.width > 0 ? vb.width : 400;
-  const rigH = vb && vb.height > 0 ? vb.height : 500;
-  const aspect = (rigW + IAN_PAD * 2) / (rigH + IAN_PAD * 2);
-  const ianW = Math.round(Math.min(IAN_MAX_W, Math.max(IAN_MIN_W, (H - PAD * 1.4 - rest) * aspect)));
-  const ianH = Math.round(ianW / aspect);
+  // Ian takes what's left, between a floor that keeps him readable and a ceiling, at his art's 4:5.
+  const ianW = Math.round(Math.min(IAN_MAX_W, Math.max(IAN_MIN_W, (H - PAD * 1.4 - rest) * IAN_ASPECT)));
+  const ianH = Math.round(ianW / IAN_ASPECT);
   // Centered; when it's tight, the margins shrink (never below MIN_MARGIN) rather than Ian.
   let y = Math.max(MIN_MARGIN, (H - (rest + ianH)) / 2);
 
@@ -381,8 +333,14 @@ export async function renderCard(bg: HTMLCanvasElement | null, c: CardContent, i
   spaced.letterSpacing = '0px';
   y += TITLE_H + 24;
 
-  // ---- Ian, from his SVG (no background in the SVG, so no box behind him)
-  const pic = await ianImage(ian, ianW);
+  // ---- Ian, from his archetype's art (transparent, so no box behind him); omitted for an unknown name
+  const rung = rungOf(c.archetype);
+  const pic = rung ? await ianImage(rung.id, ianW) : null;
+  if (pic) {
+    // A ~3x downscale: smooth it so his outlines don't alias.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
   if (pic) ctx.drawImage(pic.img, (W - ianW) / 2, y, ianW, pic.h);
   y += ianH + 16;
 

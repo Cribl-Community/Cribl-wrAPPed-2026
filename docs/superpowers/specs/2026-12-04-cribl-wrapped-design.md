@@ -40,7 +40,7 @@ Audience: Cribl.Cloud admins only. Everyone who opens the app sees the same work
 
 ## Anti-goals (a failure even if it technically works)
 
-- Importing art from `inspiration/`, except the official logos and the two owner-approved marks listed in the Art plan.
+- Importing art from `inspiration/`, except the official logos, the two owner-approved marks and the design team's Ian art (turned into `src/assets/ian/` by `scripts/ian-art/build.mjs`), all listed in the Art plan.
 - A redrawn Cribl or product logo instead of the official file.
 - A gray or white rectangle behind Ian or any share image.
 - The org name, workspace name, or any person's name or email on a share image. There is no toggle.
@@ -86,7 +86,7 @@ Audience: Cribl.Cloud admins only. Everyone who opens the app sees the same work
 | 9 | Products in use | The **official logos** (owner, 2026-12-05) for Stream, Edge, Search, Lake (including Lakehouse), Insights, Stream AI, Guard, Detect: all 8 always show, used products first and bright, the rest dim and gray. A product whose read failed is dimmed too (owner, 2026-12-08); it never counts as used, and its screen-reader label says "not confirmed", never "not in use". "N of 8 Cribl products are working for you" | No |
 | – | Callouts | One large page per callout earned (see Callouts) | No |
 | – | Still to explore | Up to 7 products not used yet, each with a **Docs link only** for now (owner, 2026-12-05; Learn more links kept in the table below for later). An outline rocket lifts off behind the list | No |
-| – | Drumroll | "Who were you this year?" with a mystery silhouette of Ian; reveals nothing (see Archetype reveal and closing recap) | No |
+| – | Drumroll | "Who were you this year?" with a mystery silhouette of Ian in the user's archetype costume; no name, no color (see Archetype reveal and closing recap) | No |
 | – | Closing recap | **The reveal:** archetype and level, the trail with the next stop, up to 3 bright spots and the callout badges (see Archetype reveal and closing recap) | **Yes, the only one** |
 
 A slide or stat with no readable data is hidden. If fewer than 3 **stat slides** (slides 2–9 above) have data, a friendly "not enough data yet" screen replaces the story.
@@ -97,24 +97,24 @@ A slide or stat with no readable data is hidden. If fewer than 3 **stat slides**
 
 ### Callouts
 
-Each callout earned gets its own fun, large page: the name in huge gradient letters next to Ian in that callout's costume. Ian bobs, waves his prop and blinks; all motion stops under reduced motion. Each callout also becomes a badge on the closing recap. Callouts and archetypes are separate (owner, 2026-12-05): callouts are the fun pages, and the archetype is a ranked journey level, shown on its own reveal slide and on the recap.
+Each callout earned gets its own fun, large page: the name in huge gradient letters next to Ian in that callout's costume. Ian springs in with a squash-and-stretch landing and a burst of sparkles, keeps bouncing with a little sway, makes a bigger move every few seconds (a hop with a wiggle, or his own: a dash, a lunge, a pose, a beat) while a few sparkles drift around him; Ian is the design team's art, so the whole image moves and the parts don't (owner, 2026-12-16; see Art plan). All motion stops under reduced motion. Previously (2026-12-05): Ian bobs, waves his prop and blinks. Each callout also becomes a badge on the closing recap. Callouts and archetypes are separate (owner, 2026-12-05): callouts are the fun pages, and the archetype is a ranked journey level, shown on its own reveal slide and on the recap.
 
 Names and thresholds are final (owner, 2026-12-05). Exact rules are in `APP_DEFINITION.md`.
 
 | Callout | Earned when | Window | Ian's costume |
 |---|---|---|---|
-| Pack Rat | 10+ packs installed | Now | Backpack straps, holding a pack cube |
-| Inquisitor | 30+ searches run by people (not apps) | 30d | Magnifying glass, floating "?" |
-| UI Nerd | 6+ dashboards | Now | Round glasses, holding a mini chart |
-| Inspector | 5+ notebooks | Now | Detective hat, holding a notebook |
-| Lord of the Edge | 11+ Edge nodes connected | Now | Crown, cape, scepter |
-| Bleating Edge | Detect on, or Stream AI in use | Now | "Baaa!" bubble, rocket, sparkles |
-| Speedy Searcher | A person searched a dataset on a live Lakehouse engine | 30d | Racing goggles, lightning bolt, speed lines |
-| Data Conductor | 4+ destinations with data, still enabled, not devnull | 30d | Bow tie, baton, music notes |
-| Data Hoarder | A source sent straight (no pipeline or passthru) to a storage destination | Now | Treasure chest and a pile of crates |
-| AI Agent | An AI source (`anthropic_compliance`, `anthropic_enterprise_analytics`, `openai`, `openai_compliance_logs`, `bedrock_s3`) with data, or the `ai-observability` or `ai-infrastructure` app opened | 30d | Secret-agent sunglasses, earpiece, "AI" badge |
-| App Enthusiast | 3+ apps opened, not counting this app or dev builds | 30d | Phone full of app tiles |
-| Bot Buddy | 5+ AI assistant conversations | 30d | Little robot buddy, chat bubbles |
+| Pack Rat | 10+ packs installed | Now | A huge hiking backpack stuffed with gear (bedroll, first-aid kit, water bottle) |
+| Inquisitor | 30+ searches run by people (not apps) | 30d | Standing with a hand on his chin, big "?" marks around him |
+| UI Nerd | 6+ dashboards | Now | Round glasses and a bow tie, at a laptop (Cribl sticker) with little app windows |
+| Inspector | 5+ notebooks | Now | Trench coat and hat, a satchel, taking notes in a notebook |
+| Lord of the Edge | 11+ Edge nodes connected | Now | Powdered wig, ermine-trimmed robe and a gold scepter |
+| Bleating Edge | Detect on, or Stream AI in use | Now | Leaping mid-bleat, "BAAAA" lettering and a ground shadow |
+| Speedy Searcher | A person searched a dataset on a live Lakehouse engine | 30d | Racing goggles and an orange jersey, sprinting with speed streaks |
+| Data Conductor | 4+ destinations with data, still enabled, not devnull | 30d | Tailcoat and red bow tie, baton raised at a music stand |
+| Data Hoarder | A source sent straight (no pipeline or passthru) to a storage destination | Now | Utility vest and goggles, surrounded by stacks of storage drives |
+| AI Agent | An AI source (`anthropic_compliance`, `anthropic_enterprise_analytics`, `openai`, `openai_compliance_logs`, `bedrock_s3`) with data, or the `ai-observability` or `ai-infrastructure` app opened | 30d | Trench coat and sunglasses |
+| App Enthusiast | 3+ apps opened, not counting this app or dev builds | 30d | Sunglasses, hoodie and backpack, holding up a phone full of app tiles |
+| Bot Buddy | 5+ AI assistant conversations | 30d | Sunglasses and headphones, with a little hovering robot waving beside him |
 
 **Nudges (owner, 2026-12-05: keep a few).** A nudge is a friendly, inviting note on the relevant stat slide when a callout's count is **0** (a successful read showing none), for example "No packs yet? Browse the Packs Dispensary" on What you built. Nudges are small notes, not full callout pages, and never appear on the recap. They use Kumquat, never red. A failed read never triggers one. If a nudge would repeat a "still to explore" item, only the explore item shows. **Agreed list (owner, 2026-12-05):**
 
@@ -217,23 +217,27 @@ The owner wants the build-up and the reveal split: the slide before the recap is
 
 **Drumroll slide** (right after Still to explore):
 - "One more thing…", then "Who were you this year?" with the letter reveal, then "We added it all up. Your Cribl type is ready." and "Drumroll, please…" with bouncing dots.
-- A **silhouette of plain Ian** (no costume, so the outfit can't spoil it), glowing at the edges and trembling like a drumroll, with "?" marks floating around him.
-- It gives nothing away: no archetype name, no costume, and a **fixed violet palette** (the archetype's own color would hint at it).
+- A **silhouette of Ian in the user's own archetype costume (owner, 2026-12-16)**, glowing at the edges and trembling like a drumroll, with "?" marks floating around him. There are five drumroll silhouettes, one per archetype, and the slide shows the one the recap is about to reveal, so the silhouette's shape matches the Ian who springs in on the recap.
+  - **Why:** the design team's new archetype art (`inspiration/design-team-2026-12-16/`) gives each archetype a very different outline (hard hat and vest, cape and fountain, and so on). A plain-Ian silhouette no longer lines up with the Ian revealed on the recap.
+  - **Trade-off, accepted by the owner:** the shape is a hint. Someone who has seen other people's recaps may guess the archetype from the outline. The owner prefers a silhouette that matches the reveal.
+  - **How it's made (the author's call):** the silhouette is generated from the same archetype image the recap shows: its transparent shape is filled with the fixed violet (for example a CSS mask), not drawn as separate art. A new or replaced archetype image then gets a matching silhouette for free. The costume's colors and details never show.
+  - Previously (2026-12-05): a silhouette of plain Ian, so the outfit couldn't spoil it.
+- It still gives away no name and no color: no archetype name and a **fixed violet palette** (the archetype's own color would hint at it). The outline is the only hint.
 - Reduced motion: still silhouette and still "?" marks. Not shareable.
 
 **The recap is the reveal:** "You were a…" leads in, the archetype name builds letter by letter while Ian springs in wearing the costume, "Level N" pops in last (about 1.1 s), then the one-line description for the archetype, the trail, bright spots and badges.
 
 #### Ian's archetype costumes (approach 2A: five new costumes)
 
-| Archetype | Costume (author's proposal; the owner may change) |
+| Archetype | Costume (as delivered by the design team, 2026-12-16) |
 |---|---|
-| Pipeline Pro | Hard hat and a wrench |
-| Edge Ranger | Ranger hat and a little compass |
-| Data Sleuth | Deerstalker cap and magnifying glass |
-| Token Tamer | Lion-tamer jacket and a whip of glowing tokens |
-| Telemetry Titan | Armored shoulder pads and a cape with a radar dish |
+| Pipeline Pro | Hard hat and hi-vis vest with a tool belt |
+| Edge Ranger | Ranger hat and uniform, a camping backpack and rope, with binary digits floating behind him |
+| Data Sleuth | Deerstalker cap and a checked cape, a magnifying glass at his hooves |
+| Token Tamer | Top hat, gold sunglasses and a red ringmaster coat with epaulettes, glowing rings around him |
+| Telemetry Titan | A flowing cape, standing on a fountain |
 
-They're built the same way as the callout costumes: a layer on the shared Ian rig, always happy, with no logos.
+They are the design team's finished images, used as delivered, like the callout costumes (owner, 2026-12-16). The delivered art has a chest mark. Previously (2026-12-05): five costume layers on the shared code-drawn Ian rig, always happy, with no logos. The proposed costumes were: Pipeline Pro hard hat and wrench; Edge Ranger ranger hat and compass; Data Sleuth deerstalker and magnifying glass; Token Tamer lion-tamer jacket and a whip of glowing tokens; Telemetry Titan armored shoulder pads and a cape with a radar dish.
 
 #### The closing recap and share card
 
@@ -354,22 +358,21 @@ Use one navigation mechanism, not several that compete: a hand-written wheel, ke
 
 ## Art plan
 
-- **Ian the goat:** a new SVG rig built in code. The prototype version is a front-facing bust:
-  - white fur with a dark-teal outline;
-  - two-tone teal horns;
-  - teal inner ears and beard;
-  - a happy face that blinks;
-  - one raised arm that waves and holds a prop.
-
-  There are **no logo chest marks** (owner: simpler). Twelve costume layers, one per callout, sit on top. The final rig may add legs and a tail for the cover and the recap card. Ian always looks happy.
-- **Ian references:** `inspiration/ian/` may guide proportions, palette and expression; never import or trace it.
+- **Ian the goat (owner, 2026-12-16):** the design team's finished art, used as delivered: 18 PNGs in `inspiration/design-team-2026-12-16/` (one per callout, one per archetype, and a plain Ian), each a full-body goat seen from the side on a transparent background. Exception: Edge Ranger came on solid white; the owner approved removing it by script (2026-12-16), and the edited copy lives in `inspiration/design-team-2026-12-16/edits/` (see its README).
+  - **Pipeline:** `scripts/ian-art/build.mjs` converts them with `cwebp` (1000 px wide, alpha kept, about 2 MB in all) into `src/assets/ian/<costume-id>.webp`. The generated files are committed, so a normal build doesn't need `cwebp`. Swapping in a revised PNG means rerunning the script, not changing code. This folder is an exception to the `inspiration/` import rule, like the official logos.
+  - **In the app:** `src/art/ianArt.ts` maps each costume to its image, its motion (`ground` or free, and its big move) and a lazily loaded `data:` URL. The sandbox has an opaque origin, so CSS masks and canvas drawing can't read a normal asset URL; the drumroll silhouette and the share card use the `data:` URL instead. `<Ian costume label>` renders the image inside motion wrappers (squash-and-stretch landing, a continuous bounce with sway, a big move every 5 to 7 seconds, sparkles in the slide's palette colors). Telemetry Titan (fountain), Bleating Edge (ground shadow), App Enthusiast, Inspector and Edge Ranger (shadows) and Data Sleuth (glass on the floor) sway and squash in place and never hop (the last four found in the live-preview check, 2026-12-16). Reduced motion: still, no sparkles.
+  - **No blinking or waving:** the art is a flat image, so parts don't move. Layered files from the design team (SVG or Lottie) could bring them back later without touching the slides.
+  - **Chest mark:** the delivered art has a chest mark and keeps it. Previously (2026-12-04): "no logo chest marks (owner: simpler)". Superseded, owner 2026-12-16.
+  - **Plain Ian's label** is "Ian the goat" (it said "waving hello" before; the new art doesn't wave).
+  - Previously (2026-12-04): a code-drawn SVG rig (front-facing bust with white fur, a dark-teal outline, two-tone teal horns, a blinking happy face and a waving arm that held a prop) with twelve costume layers. It is gone from the code. Ian always looks happy.
+- **Ian references:** `inspiration/ian/` is old reference only; never import or trace it. The design team's folder above is the one import exception.
 - **Logos:**
   - Always the official files, never redrawn.
   - The Cribl logo and mark are in `inspiration/brand/`. Stream, Edge, Search, Lake, Lakehouse, Detect, Stream AI and Cloud marks are in `inspiration/svg/`. On the dark background, use the White or 2C-White variants.  Insights and Guard have only a mark (below), so on Products their name sits beside the mark.
   - **Insights:** no standalone file exists, so the lightbulb mark was cut from the hero diagram on cribl.io/products/insights/ into `inspiration/svg/Cribl-Insights-Mark-cropped.png` (133 px, transparent corners). It's a raster stopgap; ask brand for an SVG before release.
   - **Guard:** part of Stream, with no product logo. It uses `PROTECT.SECURITY.svg`, a lock in a shield, from the official icon set in `inspiration/Icons/` (owner, 2026-12-05).
   - Copy only the files actually used into `src/assets/`.
-- **Stat icons:** none. The stat slides show numbers and labels only, as in the prototype (owner, 2026-12-06: the icons were distracting). Files in `inspiration/` other than the logos are reference only.
+- **Stat icons:** none. The stat slides show numbers and labels only, as in the prototype (owner, 2026-12-06: the icons were distracting). Files in `inspiration/` other than the logos and the design team's Ian art are reference only.
 
 ## Data
 
@@ -443,7 +446,7 @@ Every stat follows the hide-on-failure rule.
 
 - **Story shell:** a scroll container with a hand-written paged-navigation handler (plus a CSS scroll-snap safety net), IntersectionObserver builds, a progress indicator, ↑/↓ and pause controls.
 - **Shader background:** one fixed WebGL canvas with per-slide color uniforms and a capped DPR. A static frame is used for reduced motion, and the CSS-blob fallback when WebGL isn't available.
-- **Slides:** one component per slide. Callout pages are generated from the rule list, with the Ian rig and a costume per callout.
+- **Slides:** one component per slide. Callout pages are generated from the rule list, with Ian's art for each callout's costume.
 - **Share renderer:** a fixed square 1080×1080 canvas composition of the recap, with bundled fonts and a still shader frame. It never includes the org or workspace name. It offers Download, Copy image and Open image.
 - **Logic:** pure, separately tested modules:
   - the data layer, which turns typed fetchers into one `WrappedStats` object that records which stats are available;

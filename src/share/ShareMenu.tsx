@@ -7,8 +7,6 @@ import './share.css';
 
 interface ShareMenuProps {
   content: CardContent;
-  /** The recap's live Ian, rasterized onto the card; null until he has mounted. */
-  ian: SVGSVGElement | null;
 }
 
 type Action = 'download' | 'copy' | 'open';
@@ -25,7 +23,6 @@ const COPIED = 'Copied. Paste it into Slack, an email or a doc.';
 const COPY_FAILED = "Couldn't copy the image here. Try Open image or Download.";
 const OPENED = 'Opened in a new tab. Save or share it from there.';
 const OPEN_BLOCKED = 'The new tab was blocked. Try Copy image or Download.';
-const NOT_READY = "Ian isn't ready yet. Try again in a moment.";
 const RENDER_FAILED = "Couldn't make the image. Try again.";
 
 /**
@@ -37,7 +34,7 @@ const RENDER_FAILED = "Couldn't make the image. Try again.";
  * without paging the story; Esc closes and returns focus to Share. Results are spoken through a
  * polite live region that's always mounted, in the story's soft text color (never red).
  */
-export default function ShareMenu({ content, ian }: ShareMenuProps) {
+export default function ShareMenu({ content }: ShareMenuProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const card = useRef<Promise<HTMLCanvasElement> | null>(null);
@@ -52,20 +49,16 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
   const show = () => {
     setMessage('');
     jpeg.current = null;
-    if (ian) {
-      const pending = renderCard(snapshotBackground(), content, ian);
-      pending.catch(() => {}); // reported by the option that awaits it
-      card.current = pending;
-      // Pre-encode the JPEG for Open (and keep only this opening's).
-      pending.then((c) => encodeCard(c, 'image/jpeg')).then(
-        (b) => {
-          if (card.current === pending) jpeg.current = b;
-        },
-        () => {},
-      );
-    } else {
-      card.current = null;
-    }
+    const pending = renderCard(snapshotBackground(), content);
+    pending.catch(() => {}); // reported by the option that awaits it
+    card.current = pending;
+    // Pre-encode the JPEG for Open (and keep only this opening's).
+    pending.then((c) => encodeCard(c, 'image/jpeg')).then(
+      (b) => {
+        if (card.current === pending) jpeg.current = b;
+      },
+      () => {},
+    );
     setOpen(true);
   };
 
@@ -91,10 +84,7 @@ export default function ShareMenu({ content, ian }: ShareMenuProps) {
 
   const act = async (id: Action) => {
     const pending = card.current;
-    if (!pending) {
-      setMessage(NOT_READY);
-      return;
-    }
+    if (!pending) return; // the options exist only once the menu has opened and started the card
     // Open with the JPEG ready: no await before window.open, so the click's activation holds.
     if (id === 'open' && jpeg.current) {
       try {

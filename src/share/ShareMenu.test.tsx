@@ -19,15 +19,14 @@ vi.mock('../bg/snapshot', () => ({ snapshotBackground }));
 const { default: ShareMenu, DOWNLOAD_HINT } = await import('./ShareMenu');
 
 const content: CardContent = { title: 'MY 2026 IN CRIBL', archetype: 'Data Sleuth', level: 3, line: "You don't guess. You search.", trail: [], brightSpots: [], badges: ['Pack Rat'] };
-const ian = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 
 beforeEach(() => {
   for (const f of [renderCard, downloadCard, copyCard, openCard, encodeCard, openBlob, snapshotBackground]) f.mockClear();
 });
 afterEach(cleanup);
 
-function setup(withIan: SVGSVGElement | null = ian) {
-  render(<ShareMenu content={content} ian={withIan} />);
+function setup() {
+  render(<ShareMenu content={content} />);
   const share = screen.getByRole('button', { name: 'Share' });
   const status = screen.getByRole('status');
   return { share, status, option: (name: string) => screen.getByRole('button', { name }) };
@@ -46,12 +45,12 @@ describe('ShareMenu', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Download' }));
   });
 
-  it('renders the card once on open, from the background snapshot and the live Ian', () => {
+  it('renders the card once on open, from the background snapshot and the content', () => {
     const bg = document.createElement('canvas');
     snapshotBackground.mockReturnValueOnce(bg);
     fireEvent.click(setup().share);
     expect(renderCard).toHaveBeenCalledOnce();
-    expect(renderCard).toHaveBeenCalledWith(bg, content, ian);
+    expect(renderCard).toHaveBeenCalledWith(bg, content);
   });
 
   it('keeps a polite live region mounted from the start', () => {
@@ -107,15 +106,6 @@ describe('ShareMenu', () => {
     openCard.mockRejectedValueOnce(new Error('blocked'));
     await act(async () => fireEvent.click(option('Open image')));
     expect(status.textContent).toMatch(/blocked/);
-  });
-
-  it('says so when Ian has not mounted yet', async () => {
-    const { share, status, option } = setup(null);
-    fireEvent.click(share);
-    expect(renderCard).not.toHaveBeenCalled();
-    await act(async () => fireEvent.click(option('Download')));
-    expect(downloadCard).not.toHaveBeenCalled();
-    expect(status.textContent).toMatch(/isn't ready/);
   });
 
   it('moves between options with arrows without paging the story, and Esc closes back to Share', () => {

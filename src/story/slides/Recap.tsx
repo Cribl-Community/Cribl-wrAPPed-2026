@@ -1,4 +1,3 @@
-import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import Ian from '../../art/Ian';
 import { ARCHETYPE_PALETTE } from '../../bg/palette';
@@ -11,12 +10,11 @@ import './slides.css';
 
 interface RecapProps extends SlideProps {
   /**
-   * The Share slot (Task 25 fills it with the share menu). Called with the recap's Ian (his
-   * `<svg>`, for the share card to rasterize; null until he has mounted). It shows only once the
+   * The Share slot (the share menu). It shows only once the
    * recap has built (slides.css `.s-recap-share`); nothing renders when it's left out, so there's
    * never a dead button.
    */
-  share?: (ian: SVGSVGElement | null) => ReactNode;
+  share?: () => ReactNode;
 }
 
 /** The longest word in `text`, in letters: the name never breaks inside a word, so it sets the size. */
@@ -37,8 +35,6 @@ export default function Recap({ story, headingId, share }: RecapProps) {
   const palette = ARCHETYPE_PALETTE[a.rung.id];
   const next = nextStopText(a);
   const startsHere = a.level === undefined && a.brightSpots.length === 0;
-  const [ian, setIan] = useState<SVGSVGElement | null>(null);
-  const spot = useCallback((el: HTMLDivElement | null) => setIan(el?.querySelector('svg') ?? null), []);
   const lead = youWere(a.rung.name);
   const shareAt = recapBuildEnd({
     name: a.rung.name,
@@ -87,11 +83,11 @@ export default function Recap({ story, headingId, share }: RecapProps) {
           </ul>
         ) : null}
         {share ? (
-          <div className="s-recap-share" style={{ '--share-at': shareAt } as CSSProperties}>{share(ian)}</div>
+          <div className="s-recap-share" style={{ '--share-at': shareAt } as CSSProperties}>{share()}</div>
         ) : null}
       </div>
       {/* After the copy, so screen readers hear the reveal first. */}
-      <div className="ian-spot" ref={spot}>
+      <div className="ian-spot">
         <Ian costume={a.rung.id} label="Ian the goat in costume" />
       </div>
     </div>

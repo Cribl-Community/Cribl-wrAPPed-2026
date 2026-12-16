@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import Ian from '../../art/Ian';
-import { ianLabel } from '../../art/costumes';
+import { ianLabel } from '../../art/costume';
 import { CALLOUT_ROTATION, slidePalette } from '../../bg/palette';
 import type { Callout as CalloutData } from '../../rules/callouts';
 import Chars from '../motion/Chars';
