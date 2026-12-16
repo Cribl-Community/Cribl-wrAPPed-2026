@@ -9,6 +9,8 @@
 > - The cover names the workspace.
 > - The app id is lowercase `cribl_2026_wrapped`.
 
+> **Update 2026-12-16 (Ian art):** Ian is now the design team's finished art, not a code-drawn rig. The 18 PNGs in `inspiration/design-team-2026-12-16/` are the source; `node scripts/ian-art/build.mjs` (needs `cwebp`) writes `src/assets/ian/<costume-id>.webp`, and `src/art/ianArt.ts` maps costume to image, motion and a lazy `data:` URL (used by the drumroll silhouette and the share card, because the sandbox has an opaque origin). This is the one import exception to "everything in `inspiration/` is reference only" below. Spec: `docs/superpowers/specs/2026-12-16-ian-art-swap-design.md`.
+
 Written 2026-12-04 for the next agent. Read this first, then the design doc.
 
 ## One-paragraph summary
