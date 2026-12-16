@@ -85,7 +85,7 @@ describe('Cover', () => {
 
   it('shows plain Ian with his label, beside the copy', () => {
     const { container, getByRole } = render(<Cover story={story()} headingId="h" apiUrl="https://localhost:9000/api/v1" />);
-    const ian = getByRole('img', { name: 'Ian the goat, waving hello' });
+    const ian = getByRole('img', { name: 'Ian the goat' });
     expect(ian.getAttribute('data-costume')).toBe('plain');
     // Ian is foreground art in his own zone, never inside the text column.
     expect(container.querySelector('.s-inner')?.contains(ian)).toBe(false);

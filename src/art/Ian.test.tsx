@@ -101,7 +101,7 @@ describe('costumes', () => {
   });
 
   it('labels name the archetype, and plain Ian is just Ian', () => {
-    expect(ianLabel('plain')).toBe('Ian the goat, waving hello');
+    expect(ianLabel('plain')).toBe('Ian the goat');
     expect(ianLabel('datasleuth')).toBe('Ian the goat in his Data Sleuth costume');
     expect(ianLabel('titan')).toBe('Ian the goat in his Telemetry Titan costume');
   });
