@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Ian from '../art/Ian';
+import * as ianArt from '../art/ianArt';
 import { mockStats } from '../data/dev/mockStats';
 import { ARCHETYPE_PALETTE } from '../bg/palette';
 import { RUNGS } from '../rules/archetype';
@@ -19,7 +19,6 @@ import {
   cardContent,
   cardPalette,
   cardTextColors,
-  cleanIanClone,
   copyCard,
   downloadCard,
   openBlob,
@@ -27,6 +26,11 @@ import {
   renderCard,
 } from './card';
 import type { CardContent } from './card';
+
+vi.mock('../art/ianArt', async (orig) => ({
+  ...(await orig<typeof import('../art/ianArt')>()),
+  ianArtInline: vi.fn(async () => 'data:image/webp;base64,AAAA'),
+}));
 
 type StoryOk = Extract<Story, { kind: 'story' }>;
 
@@ -39,6 +43,7 @@ function story(kind: Parameters<typeof mockStats>[0] = 'full'): StoryOk {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.mocked(ianArt.ianArtInline).mockImplementation(async () => 'data:image/webp;base64,AAAA');
   vi.useRealTimers();
   delete (window as Partial<Window>).CRIBL_API_URL;
 });
@@ -145,11 +150,6 @@ function setupCanvas() {
   return { ...fake, load };
 }
 
-function ianSvg(costume: 'datasleuth' | 'plain' = 'datasleuth'): SVGSVGElement {
-  const { container } = render(createElement(Ian, { costume, label: 'Ian' }));
-  return container.querySelector('svg')!;
-}
-
 describe('renderCard', () => {
   let c: CardContent;
   beforeEach(() => {
@@ -158,7 +158,7 @@ describe('renderCard', () => {
 
   it('draws the CSS-fallback glows when the background snapshot is null', async () => {
     const f = setupCanvas();
-    const card = await renderCard(null, c, ianSvg());
+    const card = await renderCard(null, c);
     expect([card.width, card.height]).toEqual([CARD_SIZE, CARD_SIZE]);
     expect(f.calls.filter((x) => x.name === 'createRadialGradient')).toHaveLength(2);
     expect(f.calls.find((x) => x.name === 'fillRect')?.args).toEqual([0, 0, CARD_SIZE, CARD_SIZE]);
@@ -170,7 +170,7 @@ describe('renderCard', () => {
     const bg = document.createElement('canvas');
     bg.width = 1600;
     bg.height = 900;
-    await renderCard(bg, c, ianSvg());
+    await renderCard(bg, c);
     const draw = f.calls.find((x) => x.name === 'drawImage' && x.args[0] === bg);
     expect(draw?.args).toEqual([bg, 350, 0, 900, 900, 0, 0, CARD_SIZE, CARD_SIZE]);
     expect(f.calls.some((x) => x.name === 'createRadialGradient')).toBe(false);
@@ -183,7 +183,7 @@ describe('renderCard', () => {
       if (f.texts().length > 0) textBeforeFonts = true;
       return [];
     });
-    await renderCard(null, c, ianSvg());
+    await renderCard(null, c);
     const asked = f.load.mock.calls.map((x) => String((x as unknown[])[0]));
     expect(asked.some((s) => /^800 .*"Wix Madefor Display"/.test(s))).toBe(true);
     expect(asked.some((s) => /^600 .*"Space Grotesk"/.test(s))).toBe(true);
@@ -193,7 +193,7 @@ describe('renderCard', () => {
 
   it('draws the recap: title, lead-in, name, level, trail, next stop, bright spots and badges', async () => {
     const f = setupCanvas();
-    await renderCard(null, c, ianSvg());
+    await renderCard(null, c);
     const t = f.texts();
     expect(t).toContain('MY 2026 IN CRIBL');
     expect(t).toContain(c.archetype);
@@ -206,14 +206,14 @@ describe('renderCard', () => {
       expect(t).toContain(b.label);
     }
     for (const b of c.badges) expect(t).toContain(b);
-    // Ian, rasterized from his SVG.
+    // Ian, from his archetype image.
     expect(f.calls.some((x) => x.name === 'drawImage' && x.args[0] instanceof HTMLImageElement)).toBe(true);
   });
 
   it('says "Your journey starts here" with no level and no bright spots, and hides an empty badge row', async () => {
     const f = setupCanvas();
     const bare: CardContent = { ...c, level: undefined, brightSpots: [], badges: [], nextText: undefined };
-    await renderCard(null, bare, ianSvg());
+    await renderCard(null, bare);
     const t = f.texts();
     expect(t).toContain('Your journey starts here');
     expect(t.some((x) => x.startsWith('Level'))).toBe(false);
@@ -226,7 +226,7 @@ describe('renderCard text state', () => {
     const f = setupCanvas();
     const c = cardContent(story());
     expect(c.trail.length).toBeGreaterThan(1);
-    await renderCard(null, c, ianSvg());
+    await renderCard(null, c);
     for (const t of c.trail) {
       const at = f.calls.findIndex((x) => x.name === 'fillText' && x.args[0] === t.stop);
       const label = f.calls[at];
@@ -241,7 +241,7 @@ describe('renderCard text state', () => {
   it('sets the alignment each block needs, whatever came before', async () => {
     const f = setupCanvas();
     const c = cardContent(story());
-    await renderCard(null, c, ianSvg());
+    await renderCard(null, c);
     const alignOf = (text: string) => f.calls.find((x) => x.name === 'fillText' && x.args[0] === text)?.align;
     expect(alignOf(c.title)).toBe('center');
     expect(alignOf('You were a…')).toBe('center');
@@ -263,7 +263,7 @@ describe('renderCard fit', () => {
   it('wraps the archetype line to at most two lines', async () => {
     const f = setupCanvas();
     const long = Array.from({ length: 40 }, (_, i) => `word${i}`).join(' ');
-    await renderCard(null, { ...cardContent(story()), line: long }, ianSvg());
+    await renderCard(null, { ...cardContent(story()), line: long });
     const rows = f.texts().filter((t) => t.startsWith('word'));
     expect(rows).toHaveLength(2);
     expect(rows[1].endsWith('…')).toBe(true);
@@ -273,7 +273,7 @@ describe('renderCard fit', () => {
     const f = setupCanvas();
     const c = cardContent(story('titan'));
     expect(c.badges).toHaveLength(12);
-    await renderCard(null, { ...c, line: `${c.line} ${c.line}` }, ianSvg());
+    await renderCard(null, { ...c, line: `${c.line} ${c.line}` });
     const [, , , w, h] = ianDraw(f);
     expect(w).toBeGreaterThanOrEqual(170);
     const ys = f.calls.filter((x) => x.name === 'fillText').map((x) => Number(x.args[2]));
@@ -282,74 +282,42 @@ describe('renderCard fit', () => {
     expect(h).toBeGreaterThan(w);
   });
 
-  it("sizes Ian from his SVG's view box", async () => {
+  it('sizes Ian at 4:5 between 170 and 330 px wide', async () => {
     const f = setupCanvas();
-    const svg = ianSvg();
-    svg.setAttribute('viewBox', '0 0 400 250');
-    Object.defineProperty(svg, 'viewBox', { configurable: true, value: { baseVal: { x: 0, y: 0, width: 400, height: 250 } } });
-    await renderCard(null, cardContent(story()), svg);
+    const c = cardContent(story('titan'));
+    await renderCard(null, { ...c, line: `${c.line} ${c.line}` });
     const [, , y, w, h] = ianDraw(f);
-    expect(w / h).toBeCloseTo(480 / 330, 1);
+    expect(w / h).toBeCloseTo(0.8, 2);
+    expect(w).toBeGreaterThanOrEqual(170);
+    expect(w).toBeLessThanOrEqual(330);
     // The layout below him follows the same size: the lead-in sits right under his box.
     const lead = f.calls.find((x) => x.name === 'fillText' && String(x.args[0]).startsWith('You were'))!;
     expect(Number(lead.args[2]) - (y + h)).toBeCloseTo(48, 0);
   });
-});
 
-describe('cleanIanClone', () => {
-  it('drops every class, inline style and animation, and keeps structural transforms', () => {
-    const svg = ianSvg();
-    const clone = cleanIanClone(svg);
-    const all = [clone, ...clone.querySelectorAll('*')];
-    expect(all.some((el) => el.hasAttribute('class'))).toBe(false);
-    expect(all.some((el) => el.hasAttribute('style'))).toBe(false);
-    expect(new XMLSerializer().serializeToString(clone)).not.toMatch(/loop|ian-bob|ian-arm|ian-eyes|ian-float|arriving/);
-    expect(clone.querySelector('[transform="translate(334,250)"]')).not.toBeNull();
-    expect(clone.getAttribute('xmlns')).toBe('http://www.w3.org/2000/svg');
-    // The live Ian is untouched.
-    expect(svg.querySelector('.ian-bob')).not.toBeNull();
+  it("draws Ian from the archetype's inline image, never an SVG clone", async () => {
+    const f = setupCanvas();
+    const c = cardContent(story());
+    await renderCard(null, c);
+    const img = ianDraw(f)[0] as unknown as HTMLImageElement;
+    expect(img.src.startsWith('data:image/webp')).toBe(true);
+    expect(ianArt.ianArtInline).toHaveBeenCalledWith(RUNGS.find((r) => r.name === c.archetype)!.id);
   });
 
-  it('gives every id a fresh name and rewrites its references', () => {
-    const svg = ianSvg('datasleuth');
-    expect(svg.querySelector('clipPath[id]')).not.toBeNull();
-    const a = cleanIanClone(svg);
-    const b = cleanIanClone(svg);
-    const ids = (el: Element) => [...el.querySelectorAll('[id]')].map((x) => x.id);
-    const docIds = new Set(ids(document.body));
-    const aIds = ids(a);
-    expect(aIds.length).toBeGreaterThan(0);
-    expect(new Set(aIds).size).toBe(aIds.length);
-    for (const id of aIds) {
-      expect(docIds.has(id)).toBe(false);
-      expect(ids(b)).not.toContain(id);
-    }
-    const refs = [...new XMLSerializer().serializeToString(a).matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]);
-    expect(refs.length).toBeGreaterThan(0);
-    for (const r of refs) expect(aIds).toContain(r);
+  it("still renders the card when Ian's image fails to load", async () => {
+    const f = setupCanvas();
+    vi.mocked(ianArt.ianArtInline).mockRejectedValueOnce(new Error('no art'));
+    const card = await renderCard(null, cardContent(story()));
+    expect(card.width).toBe(CARD_SIZE);
+    expect(f.calls.some((x) => x.name === 'drawImage' && x.args[0] instanceof HTMLImageElement)).toBe(false);
   });
 
-  it('inlines the resolved paint, so the image needs no stylesheet', () => {
-    const style = document.createElement('style');
-    style.textContent = '.ian-c-fur { fill: rgb(1, 2, 3); } .ian-ln { stroke: rgb(4, 5, 6); }';
-    document.head.append(style);
-    try {
-      const svg = ianSvg('plain');
-      const i = [...svg.querySelectorAll('*')].findIndex((el) => el.classList.contains('ian-c-fur'));
-      const twin = cleanIanClone(svg).querySelectorAll('*')[i];
-      expect(twin.getAttribute('fill')?.replace(/\s/g, '')).toBe('rgb(1,2,3)');
-      expect(twin.getAttribute('stroke')?.replace(/\s/g, '')).toBe('rgb(4,5,6)');
-    } finally {
-      style.remove();
-    }
-  });
-
-  it('pads the view box so props at the edge are not cut, keeping it 4:5-ish around the rig', () => {
-    const vb = cleanIanClone(ianSvg()).getAttribute('viewBox')!.split(/\s+/).map(Number);
-    expect(vb[0]).toBeLessThan(0);
-    expect(vb[1]).toBeLessThan(0);
-    expect(vb[2]).toBeGreaterThan(400);
-    expect(vb[3]).toBeGreaterThan(500);
+  it('skips Ian when the archetype name matches no rung', async () => {
+    const f = setupCanvas();
+    vi.mocked(ianArt.ianArtInline).mockClear();
+    await renderCard(null, { ...cardContent(story()), archetype: 'Nobody' });
+    expect(ianArt.ianArtInline).not.toHaveBeenCalled();
+    expect(f.calls.some((x) => x.name === 'drawImage' && x.args[0] instanceof HTMLImageElement)).toBe(false);
   });
 });
 

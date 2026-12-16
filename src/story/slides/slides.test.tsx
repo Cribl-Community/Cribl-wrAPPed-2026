@@ -1151,25 +1151,22 @@ describe('Recap', () => {
     }
   });
 
-  it('the Share slot renders only when filled, gets Ian\'s svg, and shows only after the build', () => {
+  it('the Share slot renders only when filled, and shows only after the build', () => {
     const empty = render(<Recap story={story()} headingId="h" />);
     expect(empty.container.querySelector('.s-recap-share')).toBeNull();
     expect(empty.container.querySelector('button')).toBeNull();
     empty.unmount();
-    let got: SVGSVGElement | null = null;
     const { container } = render(
       <Recap
         story={story()}
         headingId="h"
-        share={(ian) => <button type="button" onClick={() => { got = ian; }}>Share</button>}
+        share={() => <button type="button">Share</button>}
       />,
     );
     const slot = container.querySelector('.s-recap-share');
     expect(slot).not.toBeNull();
     // Last in the copy, after the badges.
     expect(slot?.parentElement?.lastElementChild).toBe(slot);
-    screen.getByRole('button', { name: 'Share' }).click();
-    expect(got).toBe(container.querySelector('.ian-spot svg'));
     const css = readFileSync('src/story/slides/slides.css', 'utf8');
     // Hidden (so neither focusable nor clickable) until the slide builds; visible by default.
     expect(css).toMatch(/\[data-motion\]:not\(\[data-motion="reduced"\]\) \[data-slide\]:not\(\.in\) \.s-recap-share \{\s*opacity: 0;\s*visibility: hidden;/);

@@ -69,7 +69,7 @@ const slideRenderer = (story: StoryOk) => (s: SlideSpec, headingId: string) => {
     case 'products': return <Products story={story} headingId={headingId} />;
     case 'explore': return <Explore story={story} headingId={headingId} items={s.items} />;
     case 'drumroll': return <Drumroll />;
-    case 'recap': return <Recap story={story} headingId={headingId} share={(ian) => <ShareMenu content={cardContent(story)} ian={ian} />} />;
+    case 'recap': return <Recap story={story} headingId={headingId} share={() => <ShareMenu content={cardContent(story)} />} />;
     default: return <Callout story={story} headingId={headingId} callout={s.callout} />;
   }
 };
