@@ -48,13 +48,13 @@ export const IAN_ASPECT = 4 / 5;
 export type BigMove = 'hop' | 'dash' | 'lunge' | 'rise' | 'beat' | 'pop' | 'pulse';
 
 /**
- * Per-costume motion: `ground` art (Titan's fountain, Bleating Edge's, App Enthusiast's and Inspector's shadows, Data Sleuth's glass on the floor) never moves vertically,
+ * Per-costume motion: `ground` art (Titan's fountain, Bleating Edge's, App Enthusiast's and Inspector's and Edge Ranger's shadows, Data Sleuth's glass on the floor) never moves vertically,
  * and `move` is the big move every few seconds (hop with a wiggle unless the spec says otherwise).
  */
 export const IAN_MOTION: Record<Costume, { ground: boolean; move: BigMove }> = {
   plain: { ground: false, move: 'hop' },
   pipelinepro: { ground: false, move: 'hop' },
-  edgeranger: { ground: false, move: 'hop' },
+  edgeranger: { ground: true, move: 'pulse' },
   datasleuth: { ground: true, move: 'pulse' },
   tokentamer: { ground: false, move: 'hop' },
   titan: { ground: true, move: 'pulse' },
