@@ -21,7 +21,7 @@ We are designing (not yet building) a Spotify-Wrapped-style scroll story for Cri
 
 - **Do not build** (no product code, scaffolding, dependency installs, new projects) until the owner approves the design doc. After approval, the next step is the `superpowers:writing-plans` skill, and nothing else.
 - Capra is explicitly opted out for the visuals (the owner said so). Platform rules in `AGENTS.md` still apply (KV store only for persistence, fetch proxy, every Cribl API path in `config/policies.yml`, GET only, no destructive calls).
-- Everything in `inspiration/` is reference only. Never import, copy into the app, or trace it. New art is drawn fresh as SVG.
+- Everything in `inspiration/` is reference only (except the design team's Ian art; see the 2026-12-16 note). Never import, copy into the app, or trace it. New art is drawn fresh as SVG.
 - Dark only. No theme switcher.
 - Never show fabricated numbers to a real customer. A dev-only mock data layer is allowed but must be excluded from production.
 - Project is not a git repo.
