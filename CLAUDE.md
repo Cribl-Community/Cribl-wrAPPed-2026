@@ -20,7 +20,7 @@ Read these first: the design doc in `docs/superpowers/specs/` (the authority for
 **Owner overrides of the defaults above:**
 - **Capra is opted out for this app's visuals.** It is a dark-only, Cribl-branded scroll story; there is no theme switcher.
 - Platform rules in `AGENTS.md` still apply: KV store only, fetch proxy, `policies.yml`, read-only.
-- Logos must be the **official files** from `inspiration/brand` and `inspiration/svg`. All other `inspiration/` art is reference only.
+- Logos must be the **official files** from `inspiration/brand` and `inspiration/svg`. Ian the goat is the design team's finished art in `inspiration/design-team-2026-12-16/`, built into `src/assets/ian/` by `node scripts/ian-art/build.mjs` (owner, 2026-12-16); owner-approved edits live in its `edits/` folder. All other `inspiration/` art is reference only.
 
 **Learned in the live preview (2026-12-04):**
 - **App id must be lowercase** (`cribl_2026_wrapped`). The platform lowercases ids, and a mixed-case `package.json` name makes every preview API call fail with "Unknown App".
